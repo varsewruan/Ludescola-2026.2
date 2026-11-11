@@ -2,14 +2,22 @@
 
 Ficção interativa em Twine (SugarCube) para a disciplina LUDESCOLA. Um detetive cego monta a cena do crime na mente a partir do que os outros lhe contam.
 
-## Como testar
+## Como testar (recarrega sozinho)
 
-1. Acesse <https://twinery.org> e clique em **Use it online**.
-2. Na Biblioteca, clique em **Importar** (Import) e escolha `escurividencia.twee`.
-3. Abra a história e clique em **Jogar** (Play) ou **Testar** (Test).
-   - **Jogar**: o jogo como o jogador verá.
-   - **Testar**: o mesmo jogo, com um painel de depuração que mostra as variáveis mudando.
-4. Avance as falas clicando, ou com Enter, Espaço ou Z. Para reler falas antigas, role para cima (roda do mouse, seta ↑ ou deslizando o dedo) ou clique numa das folhas empilhadas. Jogue com o som ligado.
+Precisa do Twine instalado (o SugarCube é lido de dentro dele) e do Node.js.
+
+1. Dê dois cliques em `jogar.cmd`. O jogo abre no navegador em <http://localhost:8000>.
+2. Edite e salve `escurividencia.twee`: a página recarrega sozinha em menos de 1 segundo.
+3. Para ver as variáveis mudando, rode `jogar.cmd --teste` (painel de depuração do SugarCube).
+4. Para parar, feche a janela preta do terminal ou aperte Ctrl+C nela.
+
+O `.twee` é a fonte do jogo. O Twine serve para ver o mapa das passagens: importe o `.twee` quando quiser olhar o mapa, mas edite sempre o `.twee` (ou, se editar no Twine, exporte como Twee e substitua o arquivo).
+
+**Sem Twine instalado:** em <https://twinery.org>, **Use it online** > **Importar** > `escurividencia.twee` > **Jogar**.
+
+## Controles
+
+1. Avance as falas clicando, ou com Enter, Espaço ou Z. Para reler falas antigas, role para cima (roda do mouse, seta ↑ ou deslizando o dedo) ou clique numa das folhas empilhadas. Jogue com o som ligado.
 
 ## Dicas de Twine
 
