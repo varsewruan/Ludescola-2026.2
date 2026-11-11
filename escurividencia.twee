@@ -316,6 +316,8 @@ $(document).on(':passagedisplay', function () {
                   .map(function (e) { return { el: e.dataset.el, firme: !!e.dataset.firme }; });
   setup.desenharCena(pend);
   var $opc = $('#passages .opcoes');
+  /* junta os links das escolhas num bloco só, para o CSS poder posicioná-los (lista à esquerda) */
+  $opc.children("a").wrapAll("<div class=\"escolhas\"></div>");
   var falas = itens.filter(function (e) { return e.classList.contains('fala'); });
   if (falas.length) {
     $('<div class="palco"><div class="pilha"></div><div class="caixa"><div class="nome"></div><div class="texto"></div><div class="pos"></div></div><div class="sr" aria-live="polite"></div></div>')
@@ -436,14 +438,15 @@ body { font-family: 'VT323', monospace; font-size: 24px; line-height: 1.3; margi
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* escolhas em lista à esquerda; painel dos sentidos à direita */
-.opcoes { visibility: hidden; margin-top: 10px; display: grid; grid-template-columns: 1fr auto; column-gap: 32px; align-items: start; }
-.opcoes > a { grid-column: 1; }
-.opcoes.mostrar { visibility: visible; }
+.opcoes { margin-top: 10px; display: grid; grid-template-columns: 1fr auto; column-gap: 32px; align-items: start; }
+.escolhas { grid-column: 1; }
+/* esconde cada bloco direto (e não o .opcoes): com "display: contents" o Chrome não repassa a visibilidade herdada */
+.opcoes:not(.mostrar) > * { visibility: hidden; }
 .opcoes a, .opcoes a:visited { display: block; color: #fff; text-decoration: none; padding: 2px 0 2px 1.4em; line-height: 1.25; position: relative; }
 .opcoes a:hover::before, .opcoes a:focus::before { content: '▶'; position: absolute; left: 0; }
 .opcoes a:focus { outline: 1px dotted #fff; }
 .relatorio { grid-column: 1 / -1; }
-.painel-sentidos { grid-column: 2; grid-row: 1 / span 30; text-align: right; border: 3px solid #fff; padding: 8px 14px; min-width: 9em; }
+.painel-sentidos { grid-column: 2; grid-row: 1; text-align: right; border: 3px solid #fff; padding: 8px 14px; min-width: 9em; }
 .painel-sentidos .rotulo { font-size: .8em; letter-spacing: 2px; opacity: .8; }
 .painel-sentidos .contador { font-size: 1.3em; letter-spacing: 6px; margin: 2px 0 4px; }
 .painel-sentidos .esgotado { opacity: .6; }
@@ -461,6 +464,24 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 .relatorio p { margin: 6px 0; }
 
 @media (max-width: 560px) { .opcoes { grid-template-columns: 1fr; } .painel-sentidos { grid-column: 1; grid-row: auto; text-align: left; margin-top: 8px; } }
+
+/* TELAS LARGAS: usa as laterais. Escolhas na coluna da esquerda, cena e diálogo no centro,
+   sentidos na coluna da direita. "display: contents" faz os blocos de dentro da passagem
+   virarem peças da grade da tela. DICA: mude 1280px para ativar em telas menores ou maiores. */
+@media (min-width: 1280px) {
+  #jogo { max-width: none; display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 820px) minmax(220px, 1fr); grid-template-rows: auto auto; column-gap: 40px; align-content: center; }
+  #passages, .passage, .opcoes { display: contents; }
+  #cena { grid-column: 2; grid-row: 1; width: 100%; height: auto; max-height: 60vh; flex: none; }
+  .palco { grid-column: 2; grid-row: 2; }
+  .escolhas, .painel-sentidos { grid-row: 1 / span 2; align-self: center; border: 3px solid #fff; padding: 10px 16px; width: 100%; max-width: 300px; box-sizing: border-box; }
+  .escolhas { grid-column: 1; justify-self: end; }
+  .escolhas::before { content: 'ESCOLHAS'; display: block; font-size: .8em; letter-spacing: 2px; opacity: .8; margin-bottom: 6px; }
+  .painel-sentidos { grid-column: 3; justify-self: start; text-align: left; }
+  .relatorio { grid-column: 3; grid-row: 1 / span 2; align-self: center; max-height: 80vh; }
+  body[data-tags~="inicio"] #passages { grid-column: 2; grid-row: 1 / span 2; }
+  .inicio .escolhas { border: none; max-width: none; padding: 0; }
+  .inicio .escolhas::before { content: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   #cena .tremido, #cena .tremido .var, #cena .tremido path { animation: none; }
   #cena .tremido .var.b { display: none; }
