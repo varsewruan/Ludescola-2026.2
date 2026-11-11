@@ -1,0 +1,58 @@
+# Escurividência — Registro de progresso
+
+Prompts relacionados à progressão do jogo e o que foi feito em cada um (resumido).
+
+## Sessão 1 — 2026-11-10
+
+- **Contexto e ideia inicial:** disciplina LUDESCOLA, ficção interativa no Twine com teor filosófico, escolhas que mudam o enredo e algo para ensinar. Detetive cego, com um auxiliar, que "vê" a cena do crime na mente; estética preto e branco com rabiscos brancos; diálogos e vozes como em Undertale; cena estática que ganha elementos.
+
+Três decisões tomadas: só feedback por enquanto, formato SugarCube e tema percepção e verdade. O feedback cobriu os pontos fortes (a mecânica já carrega o tema, o preto e branco se justifica por Locke), os riscos e sugestões (aprender errando, outros sentidos como forma de checar, desconfiar do auxiliar, silhuetas como preconceito, problema de Molyneux, escopo) e a viabilidade técnica no SugarCube.
+
+- **faça o roteiro com as ramificações**
+
+Roteiro criado com premissa, personagens (Tomé, Bento, Iracema, Lívia, Celso como assassino), sistema de pistas e variáveis, mapa das ramificações em diagrama, os Atos 1, 2 e 3, quatro finais (Verdade, Sorte, Engano, Dúvida) e notas de produção.
+
+- **o desenrolar passará por alterações, mas nada que mude a história por completo. O jogo terá relatórios finais mostrando a filosofia por trás.**
+
+Roteiro atualizado com os relatórios finais e a nota de "roteiro vivo". Sugestão: montar os relatórios a partir das variáveis do jogo.
+
+- **por onde começamos?** / **twine no navegador, pode.**
+
+Protótipo do Ato 1 criado em `.twee`: rabiscos em SVG, falas com bipes, as armadilhas da janela e do relógio, 3 usos de sentidos e uma prévia do relatório.
+
+- **vamos debater o nome do jogo. pensei em algo que fosse paradoxal**
+
+Sugestões de nomes paradoxais em três grupos (ver sem olhos, conhecimento, visual). Recomendados: "Ver para Crer" e "Sombras Brancas".
+
+- **pensei em coisas que misturam palavras... ajude-me**
+
+Sugestões de palavras-valise: Escurividente, Trevidência, Ouvidência, Olhouvido, Rabiscena, Sombrança, VERdade.
+
+- **e vidência sombria? ou escura-vidência**
+
+Comparação: "(E)vidência Sombria" tem leitura dupla, mas só na escrita; "Escuravidência" é o avesso de clarividência e fica melhor sem hífen.
+
+- **vidência vem de vidente, não de evidência. faz sentido?**
+
+Confirmado: vidência vem de vidente, evidência vem de *evidentia*, e as duas têm a mesma raiz latina, *videre* ("ver").
+
+- **melhor "escurividencia" pra representar o avesso de clari...** / **sim, troque nos dois**
+
+Nome definido: **Escurividência**, porque "escuri-" espelha "clari-". Título trocado no jogo e no roteiro.
+
+- **como testo? aproveite os espaços para deixar breves dicas do que fazer e/ou de como usar o twine**
+
+Passo a passo de teste no Twine, comentários "DICA" nas passagens e README com instruções e cuidados.
+
+- **importei e as arestas estão praticamente todas sobrepostas. isso pode dar problema?**
+
+A sobreposição é só visual e fica para as últimas etapas. Foram corrigidos dois links quebrados reais, causados por exemplos de link dentro dos comentários.
+
+- **primeiras impressões: o jogo cria uma página rolável... falas anteriores ao rolar para cima, novas direto no centro, caixas minimizadas empilhando no máximo 4.**
+
+Tela refeita sem rolagem: a cena fica em cima e a caixa de diálogo fica fixa embaixo. As falas anteriores viram até 4 folhas empilhadas, que podem ser relidas rolando para cima, com a seta ↑, deslizando o dedo ou clicando numa folha. As opções ficaram em duas colunas.
+
+## Pendências para as últimas etapas
+
+- Organizar o mapa de passagens no Twine (setas sobrepostas).
+- Mover o projeto para fora do OneDrive.
