@@ -59,6 +59,14 @@ Escurividência
 /* quebras de linha nas passagens não viram <br>: o layout fica por conta do CSS */
 Config.passages.nobr = true;
 
+/* A partida em andamento fica salva na sessão do navegador e volta a cada recarga. Se o StoryInit mudou
+   (variável nova), essa partida antiga não tem as variáveis novas e quebra: então ela é descartada. */
+(function () {
+  var t = Story.get('StoryInit').text, h = 0;
+  for (var i = 0; i < t.length; i++) h = (Math.imul(31, h) + t.charCodeAt(i)) | 0;
+  if (session.get('versaoInit') !== h) { session.delete('state'); session.set('versaoInit', h); }
+})();
+
 var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- VOZES (bipes estilo Undertale) ----------
