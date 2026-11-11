@@ -595,6 +595,8 @@ body { font-family: 'VT323', monospace; font-size: 24px; line-height: 1.3; margi
 .caixa-pensa > * { position: relative; }
 .caixa-pensa > svg.nuvem { position: absolute; left: -3px; top: -3px; overflow: visible; pointer-events: none; }
 .caixa-pensa > svg.nuvem * { fill: #000; stroke: #fff; stroke-width: 3; }
+/* as folhas retas apareciam entre as ondas da nuvem: some a pilha enquanto a fala é pensamento */
+.palco:has(.caixa-pensa) .pilha { visibility: hidden; }
 .caixa.antiga .texto { opacity: .6; }
 .caixa .pos { position: absolute; right: 12px; top: 4px; font-size: .7em; opacity: .7; font-style: normal; }
 .caixa.espera::after { content: '▼'; position: absolute; right: 10px; bottom: 2px; animation: pisca 1s steps(1) infinite; }
