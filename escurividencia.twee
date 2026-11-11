@@ -13,8 +13,10 @@ Escurividência
 
 :: StoryInterface
 <!-- DICA: este é o "esqueleto" da tela. Ele substitui a barra lateral padrão do SugarCube.
+     #navegacao = barra ◀ CÔMODO ▶ acima da cena (preenchida pela div class="nav" de cada parede).
      #cena = desenho mental (SVG). #passages = onde cada passagem aparece. Não apague o #passages. -->
 <div id="jogo">
+  <div id="navegacao"></div>
   <svg id="cena" viewBox="0 0 800 420" role="img" aria-label="Cena imaginada: vazia"></svg>
   <div id="passages"></div>
 </div>
@@ -118,10 +120,11 @@ Macro.add('fala', {
 Macro.add('desenha', {
   handler: function () {
     var el = this.args[0], firme = this.args[1] === 'firme', V = State.variables;
+    var novo = !V.cena.includes(el);   /* novo na cena: fica escondido até a conversa chegar aqui */
     V.cena.pushUnique(el);
     V.desenhos.pushUnique(el);
     if (firme) V.firme.pushUnique(el);
-    $('<span class="desenho" hidden>').attr('data-el', el).attr('data-firme', firme ? '1' : '').appendTo(this.output);
+    $('<span class="desenho" hidden>').attr('data-el', el).attr('data-firme', firme ? '1' : '').attr('data-novo', novo ? '1' : '').appendTo(this.output);
   }
 });
 
@@ -304,7 +307,6 @@ setup.provasColetadas = function () {
   return setup.contarProvas([V.relogioForjado && 'relogio', V.carroCelso && 'carro', V.deslize && 'deslize', V.motivo && 'motivo', V.lamaCelso && 'lama']);
 };
 
-setup._vistos = new Set();    /* elementos que já apareceram */
 setup._estados = new Set();   /* "elemento|f" ou "elemento|t": cada estado é traçado uma vez */
 
 /* Firme: um traço limpo com um eco fino.
@@ -358,7 +360,7 @@ setup.desenharCena = function (pend) {
   var V = State.variables, ns = 'http://www.w3.org/2000/svg';
   svg.textContent = '';
   var visiveis = V.cena.filter(function (el) {
-    return !pend.some(function (p) { return p.el === el && !setup._vistos.has(el); });
+    return !pend.some(function (p) { return p.el === el && p.novo; });
   });
   visiveis.forEach(function (el) {
     var firmeAdiado = pend.some(function (p) { return p.el === el && p.firme; });
@@ -377,7 +379,6 @@ setup.desenharCena = function (pend) {
         p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 1200, easing: 'ease-out', fill: 'forwards' });
       });
     }
-    setup._vistos.add(el);
     setup._estados.add(estado);
   });
   var d = visiveis.map(function (el) { return setup.desc[el]; }).filter(Boolean);
@@ -492,9 +493,13 @@ $(document).on(':passagedisplay', function () {
   setup._digitando = false;
   var itens = $('#passages').find('.fala, .desenho').toArray();
   var pend = itens.filter(function (e) { return e.classList.contains('desenho') && !e.dataset.apaga; })
-                  .map(function (e) { return { el: e.dataset.el, firme: !!e.dataset.firme }; });
+                  .map(function (e) { return { el: e.dataset.el, firme: !!e.dataset.firme, novo: !!e.dataset.novo }; });
   setup.desenharCena(pend);
   var $opc = $('#passages .opcoes');
+  /* a barra de navegação mora fora da passagem (acima da cena): cada parede manda a sua */
+  var $nav = $('#navegacao').removeClass('mostrar').empty().append($('#passages .nav').children());
+  $nav.find('a').first().attr('aria-label', 'Virar à esquerda');
+  $nav.find('a').last().attr('aria-label', 'Virar à direita');
   /* junta os links das escolhas num bloco só, para o CSS poder posicioná-los (lista à esquerda) */
   $opc.children("a").wrapAll("<div class=\"escolhas\"></div>");
   var falas = itens.filter(function (e) { return e.classList.contains('fala'); });
@@ -508,7 +513,7 @@ $(document).on(':passagedisplay', function () {
 
   function prox() {
     if (tok !== setup._tok) return;
-    if (i >= itens.length) { $opc.addClass('mostrar'); $opc.find('a').first().trigger('focus'); return; }
+    if (i >= itens.length) { $opc.addClass('mostrar'); $nav.addClass('mostrar'); $opc.find('a').first().trigger('focus'); return; }
     var it = itens[i++];
     if (it.classList.contains('desenho')) {
       /* apagar só aqui (e não na macro) mantém o rabisco visível até este ponto da conversa */
@@ -549,6 +554,12 @@ $(document).on('click', '#passages', function (e) {
 $(document).on('keydown', function (e) {
   if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); rever(-1); return; }
   if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); rever(1); return; }
+  /* ← → giram para a parede vizinha (só quando a barra de navegação já está liberada) */
+  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && $('#navegacao').hasClass('mostrar')) {
+    var $a = $('#navegacao a')[e.key === 'ArrowLeft' ? 'first' : 'last']();
+    if ($a.length) { e.preventDefault(); $a.trigger('click'); }
+    return;
+  }
   if ((e.key === 'Enter' || e.key === ' ' || e.key === 'z' || e.key === 'Z') && !$(e.target).is('a, button, input')) {
     e.preventDefault();
     avancar();
@@ -586,6 +597,12 @@ window.addEventListener('touchend', function (e) {
 html, body { background: #000; color: #fff; height: 100%; overflow: hidden; }
 body { font-family: 'VT323', monospace; font-size: 24px; line-height: 1.3; margin: 0; }
 #jogo { height: 100vh; height: 100dvh; max-width: 860px; margin: 0 auto; padding: 12px 16px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
+#navegacao { flex: none; display: flex; justify-content: center; align-items: center; gap: 28px; min-height: 1.8em; font-size: 1.5em; letter-spacing: 6px; }
+#navegacao a, #navegacao a:visited { color: #fff; text-decoration: none; padding: 0 10px; }
+#navegacao a:hover, #navegacao a:focus { outline: 1px dotted #fff; }
+#navegacao:not(.mostrar) a { visibility: hidden; }
+.nav { display: none; }
+body[data-tags~="inicio"] #navegacao { display: none; }
 #cena { flex: 0 1 52vh; min-height: 140px; width: 100%; display: block; margin-bottom: 4px; }
 #passages { flex: 0 0 auto; margin: 0; padding: 0; }
 .passage { font-size: 1em; line-height: 1.3; }   /* o SugarCube usa 1.75 por padrão, alto demais para a lista */
@@ -667,16 +684,17 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
    sentidos na coluna da direita. "display: contents" faz os blocos de dentro da passagem
    virarem peças da grade da tela. DICA: mude 1280px para ativar em telas menores ou maiores. */
 @media (min-width: 1280px) {
-  #jogo { max-width: none; display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 820px) minmax(220px, 1fr); grid-template-rows: auto auto; column-gap: 40px; align-content: center; }
+  #jogo { max-width: none; display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 820px) minmax(220px, 1fr); grid-template-rows: auto auto auto; column-gap: 40px; align-content: center; }
   #passages, .passage, .opcoes { display: contents; }
-  #cena { grid-column: 2; grid-row: 1; width: 100%; height: auto; max-height: 60vh; flex: none; }
-  .palco { grid-column: 2; grid-row: 2; }
-  .escolhas, .painel-sentidos { grid-row: 1 / span 2; align-self: center; border: 3px solid #fff; padding: 10px 16px; width: 100%; max-width: 300px; box-sizing: border-box; }
+  #navegacao { grid-column: 2; grid-row: 1; }
+  #cena { grid-column: 2; grid-row: 2; width: 100%; height: auto; max-height: 60vh; flex: none; }
+  .palco { grid-column: 2; grid-row: 3; }
+  .escolhas, .painel-sentidos { grid-row: 2 / span 2; align-self: center; border: 3px solid #fff; padding: 10px 16px; width: 100%; max-width: 300px; box-sizing: border-box; }
   .escolhas { grid-column: 1; justify-self: end; }
   .escolhas::before { content: 'ESCOLHAS'; display: block; font-size: .8em; letter-spacing: 2px; opacity: .8; margin-bottom: 6px; }
   .painel-sentidos { grid-column: 3; justify-self: start; text-align: left; }
-  .relatorio { grid-column: 3; grid-row: 1 / span 2; align-self: center; max-height: 80vh; }
-  body[data-tags~="inicio"] #passages { grid-column: 2; grid-row: 1 / span 2; }
+  .relatorio { grid-column: 3; grid-row: 2 / span 2; align-self: center; max-height: 80vh; }
+  body[data-tags~="inicio"] #passages { grid-column: 2; grid-row: 1 / span 3; }
   .inicio .escolhas { border: none; max-width: none; padding: 0; }
   .inicio .escolhas::before { content: none; }
 }
@@ -708,10 +726,12 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 :: AtelieN
 /* DICA: o ateliê é um cubo de 4 paredes (AtelieN, AtelieL, AtelieS, AtelieO). Cada parede é uma passagem:
-   setup.verParede(passage()) desenha só o que Bento já descreveu nela. Girar = ir para a parede vizinha.
-   Na primeira visita Bento descreve a parede; nas seguintes, uma linha curta só para situar. */
+   setup.verParede(passage()) desenha só o que Bento já descreveu nela. Girar = ir para a parede vizinha:
+   a div class="nav" vira a barra ◀ CÔMODO ▶ acima da cena (setas do teclado também giram).
+   Na primeira visita a cena começa vazia (tela preta) e Bento descreve a parede; nas seguintes, uma linha curta. */
 <<run setup.verParede(passage())>>
 <<if visited() is 1>>
+<<set $cena to []>>
 <<fala "bento" "Estamos dentro, detetive. Uma sala quadrada.">>
 <<desenha "parede" "firme">>
 <<fala "bento" "Na parede do fundo, um quadro grande. No chão, na frente dele, um cavalete caído.">>
@@ -722,11 +742,10 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<else>>
 <<fala "narr" "Ateliê. Parede do fundo.">>
 <</if>>
+<div class="nav">[[◀|AtelieO]]<span class="lugar">ATELIÊ</span>[[▶|AtelieL]]</div>
 <div class="opcoes">
 [[O quadro|Quadro]]
 [[O cavalete|Cavalete]]
-[[◀ Virar à esquerda|AtelieO]]
-[[Virar à direita ▶|AtelieL]]
 [[Ouvir|OuvirAtelie]]
 <<include "PainelPrancheta">>
 </div>
@@ -735,16 +754,16 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 :: AtelieL
 <<run setup.verParede(passage())>>
 <<if visited() is 1>>
+<<set $cena to []>>
 <<fala "bento" "Na parede da direita, uma janela.">>
 <<desenha "parede" "firme">>
 <<desenha "janela">>
 <<else>>
 <<fala "narr" "Ateliê. Parede da direita.">>
 <</if>>
+<div class="nav">[[◀|AtelieN]]<span class="lugar">ATELIÊ</span>[[▶|AtelieS]]</div>
 <div class="opcoes">
 [[A janela|Janela]]
-[[◀ Virar à esquerda|AtelieN]]
-[[Virar à direita ▶|AtelieS]]
 [[Ouvir|OuvirAtelie]]
 <<include "PainelPrancheta">>
 </div>
@@ -753,6 +772,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 :: AtelieS
 <<run setup.verParede(passage())>>
 <<if visited() is 1>>
+<<set $cena to []>>
 <<fala "bento" "A porta por onde entramos. Ao lado dela, um avental pendurado num prego.">>
 <<desenha "parede" "firme">>
 <<desenha "porta">>
@@ -760,11 +780,10 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<else>>
 <<fala "narr" "Ateliê. Parede da porta.">>
 <</if>>
+<div class="nav">[[◀|AtelieL]]<span class="lugar">ATELIÊ</span>[[▶|AtelieO]]</div>
 <div class="opcoes">
 [[O avental|Avental]]
 [[Sair para o corredor|FimAto1]]
-[[◀ Virar à esquerda|AtelieL]]
-[[Virar à direita ▶|AtelieO]]
 [[Ouvir|OuvirAtelie]]
 <<include "PainelPrancheta">>
 </div>
@@ -773,6 +792,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 :: AtelieO
 <<run setup.verParede(passage())>>
 <<if visited() is 1>>
+<<set $cena to []>>
 <<fala "bento" "Na parede da esquerda, uma mesa de tintas.">>
 <<desenha "parede" "firme">>
 <<desenha "mesa">>
@@ -782,12 +802,11 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<else>>
 <<fala "narr" "Ateliê. Parede da esquerda.">>
 <</if>>
+<div class="nav">[[◀|AtelieS]]<span class="lugar">ATELIÊ</span>[[▶|AtelieN]]</div>
 <div class="opcoes">
 [[A mesa|Mesa]]
 [[O corpo|Corpo]]
 [[O relógio|Relogio]]
-[[◀ Virar à esquerda|AtelieS]]
-[[Virar à direita ▶|AtelieN]]
 [[Ouvir|OuvirAtelie]]
 <<include "PainelPrancheta">>
 </div>

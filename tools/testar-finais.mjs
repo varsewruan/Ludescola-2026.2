@@ -105,6 +105,23 @@ conf('nota já anotada não aparece como escolha', !r.links.some(l => l.startsWi
 r = await pr({ prancheta: [], desenhos: ['parede','janela','corpo','relogio','quadro'], cena: [] }, 'AtelieN');
 conf('parede mostra só o que já foi descrito nela', JSON.stringify(r.cena.sort()) === '["parede","quadro"]', r);
 
+// barra de navegação: clique na seta e tecla → giram para a parede vizinha
+const girar = async (inicio, acao) => (await cmd('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: `(async () => {
+  var State = SugarCube.State, Engine = SugarCube.Engine;
+  Object.assign(State.variables, { desenhos: ['parede'] }); Engine.play('${inicio}'); Engine.play('${inicio}');
+  await new Promise(r => setTimeout(r, 2500));
+  const nome = document.querySelector('#navegacao .lugar') && document.querySelector('#navegacao .lugar').textContent;
+  ${acao}
+  await new Promise(r => setTimeout(r, 300));
+  return nome + ' → ' + State.passage;
+})()` })).result.result.value;
+r = await girar('AtelieO', "$('#navegacao a').last().trigger('click');");
+conf('seta ▶ da barra gira (esquerda → fundo)', r === 'ATELIÊ → AtelieN', r);
+r = await girar('AtelieO', "document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));");
+conf('tecla ← gira (esquerda → porta)', r === 'ATELIÊ → AtelieS', r);
+r = await girar('Quadro', "");
+conf('fora das paredes a barra fica vazia', r === 'null → Quadro', r);
+
 console.log(falhas ? falhas + ' falha(s)' : 'tudo certo');
 chrome.kill();
 process.exit(falhas ? 1 : 0);
