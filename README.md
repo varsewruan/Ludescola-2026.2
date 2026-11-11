@@ -36,11 +36,11 @@ O `.twee` é a fonte do jogo. O Twine serve para ver o mapa das passagens: impor
 - As duas armadilhas: aceitar ou questionar Bento na janela e no relógio.
 - O ateliê em 4 paredes: girar, examinar cada elemento, tocar e cheirar à vontade, ouvir a sala.
 - A prancheta de Bento (8 linhas): anotar, folha cheia, apagar uma linha para anotar outra.
-- O sentido único do Ato 2 (aproximar-se de Celso), que ainda é do formato antigo.
+- As anotações das conversas do Ato 2 (opcionais, como no ateliê).
 - As silhuetas imaginadas pela voz e a correção de Bento.
 - As pistas condicionais: o cheiro de chuva em Iracema (só com a janela sentida), o tom com Lívia e o deslize de Celso (só se a hora foi guardada).
 - A reconstrução: rabiscos que vieram de conclusões aceitas piscam.
-- A acusação e as caixas de marcar das provas, com as duas iscas.
+- A acusação pela prancheta: sublinhar em vermelho as linhas que Tomé vai citar; Celso responde a cada uma.
 - Os quatro finais (Verdade, Sorte, Engano, Dúvida) e o relatório com as pistas encontradas e as que faltaram.
 
 Roteiro completo: documento "Escurividência — Roteiro" no Claude.

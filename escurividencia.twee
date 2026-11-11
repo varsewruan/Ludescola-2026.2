@@ -28,13 +28,11 @@ Escurividência
    Para vê-las mudando enquanto joga, use o botão "Testar" (Test) do Twine: abre o painel de depuração. */
 <<set $cena to []>>
 <<set $firme to []>>
-<<set $sentidos to 3>>
 <<set $interpretacoes to 0>>
 <<set $relogioForjado to false>>
 <<set $janelaAberta to false>>
 <<set $tintaFresca to false>>
 <<set $revelouHora to false>>
-<<set $sentidosMax to 3>>
 <<set $cenaAtelie to []>>
 <<set $desenhos to []>>
 <<set $prancheta to []>>
@@ -48,6 +46,7 @@ Escurividência
 <<set $lamaCelso to false>>
 <<set $deslize to false>>
 <<set $citadas to []>>
+<<set $marcadas to []>>
 <<set $provas to 0>>
 <<set $acusado to "">>
 <<set $final to "">>
@@ -245,7 +244,7 @@ setup.verParede = function (p) {
   V.cena = setup.paredes[p].filter(function (e) { return V.desenhos.includes(e); });
 };
 
-/* DICA: tudo o que pode ir para a prancheta. sentido: true = Tomé conferiu (◆); sem isso = relato (◇).
+/* DICA: tudo o que pode ir para a prancheta. sentido: true = Tomé conferiu com os sentidos; sem isso = relato.
    Pista, distração ou nada: o jogo não diz. $foco = elemento selecionado (laço vermelho); cada passagem
    de elemento o define, e setup.verParede o limpa. Quem decide o que anotar é o jogador. */
 setup.LINHAS = 8;
@@ -274,7 +273,15 @@ setup.notas = {
   avental_seco:     { texto: 'Avental seco, manchas antigas', sentido: true },
   avental_cheiro:   { texto: 'Avental cheira a cigarro', sentido: true },
   silencio:         { texto: 'Nenhum tique-taque no ateliê', sentido: true },
-  chuva:            { texto: 'Só a chuva no telhado do ateliê', sentido: true }
+  chuva:            { texto: 'Só a chuva no telhado do ateliê', sentido: true },
+  /* Ato 2 (testemunhas) */
+  iracema_cozinha:  { texto: 'Iracema: na cozinha a noite toda' },
+  carro:            { texto: 'Iracema viu o carro de Celso nos fundos, 20h30' },
+  livia_briga:      { texto: 'Lívia brigou com o pai às 19h30' },
+  motivo:           { texto: 'Celso vendia cópias de Lívia como originais' },
+  celso_galeria:    { texto: 'Celso: na galeria das 21h às 21h30' },
+  celso_hora:       { texto: 'Celso disse: morte às 21h10' },
+  lama:             { texto: 'Sapatos de Celso molhados, cheiro de terra', sentido: true }
 };
 
 /* <<anotar "nota">> : escolha "Anotar: ..." (some se a nota já está na prancheta).
@@ -301,15 +308,70 @@ setup.pistas = [
   { v: 'deslize', nome: 'Celso sabia a hora', dica: 'guarde a hora do relógio e pergunte a Celso' },
   { v: 'lamaCelso', nome: 'Lama nos sapatos de Celso', dica: 'aproxime-se de Celso' }
 ];
-/* provas válidas contra Celso; a lama só vale se a janela aberta foi confirmada */
-function valeProva(p) {
-  return ['relogio', 'carro', 'deslize', 'motivo'].includes(p) || (p === 'lama' && State.variables.janelaAberta);
-}
-setup.contarProvas = function (citadas) { return citadas.filter(valeProva).length; };
-setup.provasColetadas = function () {
-  var V = State.variables;
-  return setup.contarProvas([V.relogioForjado && 'relogio', V.carroCelso && 'carro', V.deslize && 'deslize', V.motivo && 'motivo', V.lamaCelso && 'lama']);
+/* ---------- ACUSAÇÃO: provas são linhas da prancheta ----------
+   Válidas contra Celso: a coroa do relógio, o carro, o motivo, a hora dita por Celso (só se ninguém
+   tinha contado a hora a ele: $deslize) e a lama (só se uma linha citada confirma a janela aberta). */
+setup.provaValida = function (id, citadas) {
+  if (['relogio_coroa', 'carro', 'motivo'].includes(id)) return true;
+  if (id === 'celso_hora') return !!State.variables.deslize;
+  if (id === 'lama') return citadas.includes('janela_aberta') || citadas.includes('janela_terra');
+  return false;
 };
+setup.contarProvas = function (citadas) {
+  return citadas.filter(function (id) { return setup.provaValida(id, citadas); }).length;
+};
+/* quantas provas válidas a prancheta tem (final Dúvida: ele tinha as peças?) */
+setup.provasColetadas = function () { return setup.contarProvas(State.variables.prancheta); };
+/* resposta de Celso a cada linha citada; o que não tem resposta própria recebe a genérica */
+setup.resposta = function (id, citadas) {
+  var r = {
+    relogio_coroa: 'Alguém mexeu no relógio. Não eu.',
+    carro: 'Uma senhora que mentiu a noite toda sobre onde estava?',
+    motivo: 'Falsificações pintadas pela filha dele, detetive.',
+    celso_hora: State.variables.deslize ? 'Foi um palpite.' : 'Foi o que me disseram, detetive.',
+    lama: setup.provaValida('lama', citadas) ? '...' : 'Chove lá fora. Todo mundo aqui tem lama nos sapatos.',
+    celso_galeria: 'Exato. Trinta pessoas me viram.',
+    relogio_quebrado: 'Nove e dez. Eu estava na galeria, detetive.',
+    relogio_parado: 'Nove e dez. Eu estava na galeria, detetive.',
+    corpo: 'Tinta azul. A cor da Lívia, não a minha.',
+    livia_briga: 'Pois é. Quem brigou com ele foi ela.',
+    iracema_cozinha: 'Então pergunte a ela, não a mim.',
+    janela_fechada: 'Fechada? Então ninguém saiu por ali.'
+  };
+  return r[id] || 'E o que isso tem a ver comigo?';
+};
+
+/* ---------- SUBLINHAR NA PRANCHETA ----------
+   Na acusação, cada linha da prancheta vira um "checkbox": tocar (ou Enter/Espaço) sublinha com um risco
+   vermelho rápido e torto, como Bento riscando às pressas; tocar de novo apaga. Índices em $marcadas. */
+function sublinhar(li) {
+  var ns = 'http://www.w3.org/2000/svg', w = li.offsetWidth, rand = rng(Date.now() ^ (Number(li.dataset.i) * 7919));
+  var x0 = -6 + rand() * 8, x1 = w * (0.86 + rand() * 0.18), y0 = 2 + rand() * 4, y1 = 1 + rand() * 7;
+  var pts = [[x0, y0], [(x0 + x1) / 2, (y0 + y1) / 2 + (rand() - 0.5) * 5], [x1, y1]];
+  var svg = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+  svg.setAttribute('class', 'risco');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('width', w);
+  svg.setAttribute('height', 10);
+  p.setAttribute('d', rabisco(pts, rand, 2.2, 22, 10));
+  svg.appendChild(p);
+  li.appendChild(svg);
+  if (!reduz) {
+    var L = p.getTotalLength();
+    p.style.strokeDasharray = L;
+    p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 220, easing: 'ease-in' });
+  }
+}
+function marcarLinha(li) {
+  var V = State.variables, i = Number(li.dataset.i), k = V.marcadas.indexOf(i);
+  if (k < 0) { V.marcadas.push(i); sublinhar(li); }
+  else { V.marcadas.splice(k, 1); $(li).find('svg.risco').remove(); }
+  li.setAttribute('aria-checked', String(k < 0));
+}
+$(document).on('click', '.prancheta.marcando li[data-i]', function (e) { e.stopImmediatePropagation(); marcarLinha(this); });
+$(document).on('keydown', '.prancheta.marcando li[data-i]', function (e) {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopImmediatePropagation(); marcarLinha(this); }
+});
 
 setup._estados = new Set();   /* "elemento|f" ou "elemento|t": cada estado é traçado uma vez */
 
@@ -431,7 +493,24 @@ setup.desenharCena = function (pend) {
   Object.keys(atuais).forEach(function (el) { atuais[el].remove(); });
   var d = visiveis.map(function (el) { return setup.desc[el]; }).filter(Boolean);
   svg.setAttribute('aria-label', 'Cena imaginada: ' + (d.length ? d.join('; ') : 'vazia'));
+  centralizar();
 };
+
+/* O que importa fica no centro: sem nada desenhado, as escolhas ocupam o lugar da cena (telas largas).
+   Quando algo é desenhado, elas deslizam de volta para a lateral (animação FLIP: mede antes e depois). */
+function centralizar() {
+  var svg = document.getElementById('cena'), jogo = document.getElementById('jogo');
+  if (!svg || !jogo) return;
+  var vazio = svg.children.length === 0;
+  if (jogo.classList.contains('cena-vazia') === vazio) return;
+  var esc = document.querySelector('#passages .escolhas'), antes = esc && esc.getBoundingClientRect();
+  jogo.classList.toggle('cena-vazia', vazio);
+  if (esc && antes.width && !reduz) {
+    var depois = esc.getBoundingClientRect();
+    esc.animate([{ transform: 'translate(' + (antes.left - depois.left) + 'px, ' + (antes.top - depois.top) + 'px)' }, { transform: 'none' }],
+      { duration: 500, easing: 'ease-in-out' });
+  }
+}
 
 
 /* ---------- CONDUTOR DO DIÁLOGO ----------
@@ -694,9 +773,6 @@ body[data-tags~="inicio"] #navegacao { display: none; }
 .caixa.espera::after { content: '▼'; position: absolute; right: 10px; bottom: 2px; animation: pisca 1s steps(1) infinite; }
 @keyframes pisca { 50% { opacity: 0; } }
 #cena .tremido.duvida { animation: inclina var(--dur, 2.4s) ease-in-out infinite alternate, pisca 1.2s steps(1) infinite; }
-/* caixas de marcar das provas: mesmo quadro do painel de sentidos */
-.provas label { display: block; text-align: left; padding: 2px 0; cursor: pointer; }
-.provas input { accent-color: #fff; margin-right: 8px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* escolhas em lista à esquerda; painel dos sentidos à direita */
@@ -706,20 +782,27 @@ body[data-tags~="inicio"] #navegacao { display: none; }
 .opcoes:not(.mostrar) > * { visibility: hidden; }
 .opcoes a, .opcoes a:visited { display: block; color: #fff; text-decoration: none; padding: 2px 0 2px 1.4em; line-height: 1.25; position: relative; }
 .opcoes a:hover::before, .opcoes a:focus::before { content: '▶'; position: absolute; left: 0; }
+/* linha fina à esquerda de cada escolha: mostra onde cada uma começa e termina (mesmo quebrando linha) */
+.opcoes a, .opcoes a:visited { background: linear-gradient(#fff, #fff) no-repeat 1.05em 3px / 1px calc(100% - 6px); margin-bottom: 14px; }
+.opcoes a:last-child { margin-bottom: 0; }
 .opcoes a:focus { outline: 1px dotted #fff; }
+/* o SugarCube pinta links em foco/hover de azul sublinhado (html[data-outlines] a:focus): aqui ficam brancos */
+html .opcoes a:hover, html .opcoes a:focus, html #navegacao a:hover, html #navegacao a:focus { color: #fff; text-decoration: none; }
 .relatorio { grid-column: 1 / -1; }
 .painel-sentidos { grid-column: 2; grid-row: 1; text-align: right; border: 3px solid #fff; padding: 8px 14px; min-width: 9em; }
 .painel-sentidos .rotulo { font-size: .8em; letter-spacing: 2px; opacity: .8; }
-.painel-sentidos .contador { font-size: 1.3em; letter-spacing: 6px; margin: 2px 0 4px; }
-.painel-sentidos .esgotado { opacity: .6; }
 /* prancheta: folha com setup.LINHAS linhas; as vazias são só o traço da linha */
 .prancheta ol { list-style: none; margin: 4px 0 0; padding: 0; text-align: left; font-size: .8em; }
-.prancheta li { border-bottom: 1px solid rgba(255,255,255,.45); min-height: 1.35em; padding: 2px 0; line-height: 1.25; }
+.prancheta li.marcavel { cursor: pointer; }
+.prancheta li.marcavel:hover, .prancheta li.marcavel:focus { outline: 1px dotted #fff; }
+.prancheta svg.risco { position: absolute; left: 0; bottom: -4px; overflow: visible; pointer-events: none; }
+.prancheta svg.risco path { fill: none; stroke: #e0281e; stroke-width: 2; stroke-linecap: round; }
+.prancheta li { position: relative; border-bottom: 1px solid rgba(255,255,255,.45); min-height: 1.35em; padding: 2px 0; line-height: 1.25; }
 
 .titulo { font-size: 3em; text-align: center; margin: 1em 0 .2em; letter-spacing: 4px; }
 .aviso { opacity: .6; text-align: center; font-size: .8em; margin-top: 2em; }
 .inicio .opcoes { grid-template-columns: 1fr; }
-.inicio .opcoes a { text-align: center; padding-left: 0; }
+.inicio .opcoes a { text-align: center; padding-left: 0; background: none; }
 /* tela inicial (passagem com a tag "inicio"): sem cena, título no centro da tela */
 body[data-tags~="inicio"] #cena { display: none; }
 body[data-tags~="inicio"] #passages { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; }
@@ -741,6 +824,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
   .palco { grid-column: 2; grid-row: 3; }
   .escolhas, .painel-sentidos { grid-row: 2 / span 2; align-self: center; border: 3px solid #fff; padding: 10px 16px; width: 100%; max-width: 300px; box-sizing: border-box; }
   .escolhas { grid-column: 1; justify-self: end; }
+  #jogo.cena-vazia .escolhas { grid-column: 2; grid-row: 2; justify-self: center; align-self: center; }
   .escolhas::before { content: 'ESCOLHAS'; display: block; font-size: .8em; letter-spacing: 2px; opacity: .8; margin-bottom: 6px; }
   .painel-sentidos { grid-column: 3; justify-self: start; text-align: left; }
   .relatorio { grid-column: 3; grid-row: 2 / span 2; align-self: center; max-height: 80vh; }
@@ -1229,12 +1313,13 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 
 :: PainelPrancheta
-/* DICA: a prancheta de Bento, sempre à direita. ◆ = Tomé conferiu com os sentidos; ◇ = relato. */
-<div class="painel-sentidos prancheta">
+/* DICA: a prancheta de Bento, sempre à direita. Com _marcar verdadeiro (acusação), as linhas viram
+   caixas de marcar: tocar sublinha em vermelho (ver SUBLINHAR NA PRANCHETA, no JavaScript). */
+<div @class="'painel-sentidos prancheta' + (_marcar ? ' marcando' : '')">
 <div class="rotulo">PRANCHETA</div>
 <ol>
 <<for _i to 0; _i lt setup.LINHAS; _i++>>
-<<if _i lt $prancheta.length>><<set _n to setup.notas[$prancheta[_i]]>><li><<= _n.sentido ? "◆" : "◇">> <<= _n.texto>></li><<else>><li class="vazia"></li><</if>>
+<<if _i lt $prancheta.length>><<set _n to setup.notas[$prancheta[_i]]>><<if _marcar>><li class="marcavel" @data-i="_i" role="checkbox" aria-checked="false" tabindex="0"><<= _n.texto>></li><<else>><li><<= _n.texto>></li><</if>><<else>><li class="vazia"></li><</if>>
 <</for>>
 </ol>
 </div>
@@ -1257,14 +1342,13 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 :: Sala
 /* DICA: hub do Ato 2. Na primeira visita, o desenho do ateliê é guardado em $cenaAtelie
-   (o Ato 3 o traz de volta) e o Ato 2 ganha 1 sentido novo, só para "Aproximar-se" de Celso.
+   (o Ato 3 o traz de volta). As pistas das conversas são anotações opcionais, como no ateliê.
    A cena é limpa a cada visita: cada entrevista desenha a sua silhueta. */
 <<if visited() is 1>><<set $cenaAtelie to setup.paredes.AtelieO.filter(e => $desenhos.includes(e))>><</if>>
 <<set $cena to []>>
 <<if visited() is 1>>
 <<fala "narr" "A sala de estar. Cheiro de café frio e três respirações diferentes.">>
 <<fala "tome" "Vá me dizendo como cada um é, Bento.">>
-<<set $sentidos to 1, $sentidosMax to 1>>
 <<elseif visited("Iracema", "Livia", "Celso") lt 3>>
 <<fala "tome" "Quem falta?">>
 <<else>>
@@ -1276,6 +1360,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<if not visited("Celso")>>[[O marchand|Celso]]<</if>>
 
 <<if visited("Iracema", "Livia", "Celso") gt 0>>[[Encerrar as entrevistas|Reconstrucao]]<</if>>
+<<include "PainelPrancheta">>
 </div>
 
 
@@ -1296,7 +1381,9 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <div class="opcoes">
 <<if $janelaAberta and not visited("IracemaChuva")>>[[A senhora cheira a chuva.|IracemaChuva]]<</if>>
 <<if not visited("IracemaCerteza")>>[[A senhora tem certeza?|IracemaCerteza]]<</if>>
+<<anotar "iracema_cozinha">>
 [[Obrigado.|Sala]]
+<<include "PainelPrancheta">>
 </div>
 
 
@@ -1307,17 +1394,26 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 :: IracemaChuva
 <<set $carroCelso to true>>
+<<if visited() gt 1>>
+<<fala "iracema" "Foi isso, doutor. O carro do seu Celso, nos fundos.">>
+<<else>>
 <<fala "tome" "A senhora cheira a chuva, dona Iracema. Esteve lá fora?">>
 <<fala "iracema" "...">>
 <<fala "iracema" "Saí às oito, doutor. Minha irmã está doente. Voltei às quinze para as dez. Se o patrão soubesse, me mandava embora.">>
 <<fala "iracema" "Lá pelas oito e meia, eu já no ponto do ônibus, vi um carro parado na rua dos fundos. O carro do seu Celso.">>
 <<fala "pensa" "Mentiu por medo do emprego, não por culpa.">>
-<div class="opcoes">[[Voltar à conversa|Iracema]]</div>
+<</if>>
+<div class="opcoes">
+<<anotar "carro">>
+[[Voltar à conversa|Iracema]]
+<<include "PainelPrancheta">>
+</div>
 
 
 :: Livia
 /* DICA: escolha de tom. Empatia abre o motivo ($motivo); pressão fecha a testemunha.
    As duas voltam direto para a sala: não há segunda chance com Lívia. */
+<<if visited() is 1>>
 <<desenha "liviaVoz">>
 <<fala "livia" "Briguei com ele, sim. Às sete e meia. Depois fui embora.">>
 <<fala "livia" "A tinta azul nas mãos dele... é minha.">>
@@ -1326,19 +1422,32 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<apaga "liviaVoz">>
 <<desenha "livia">>
 <<fala "tome" "Meus pêsames, senhora Brandão.">>
+<<else>>
+<<fala "narr" "Lívia espera, de olhos baixos.">>
+<</if>>
 <div class="opcoes">
 [[Ninguém aqui decidiu nada ainda. Por que brigaram?|LiviaEmpatia]]
 [[A tinta é sua. A briga foi sua. Por que eu não acreditaria que foi você?|LiviaPressao]]
+<<anotar "livia_briga">>
+<<include "PainelPrancheta">>
 </div>
 
 
 :: LiviaEmpatia
 <<set $motivo to true>>
+<<if visited() gt 1>>
+<<fala "livia" "É isso. Agora o senhor sabe.">>
+<<else>>
 <<fala "livia" "Eu pintava cópias. Dos quadros do meu pai, de outros pintores. O Celso vendia como originais.">>
 <<fala "livia" "Meu pai descobriu. Pintou aquela caverna em dois dias e me disse: tudo o que vendemos são sombras.">>
 <<fala "livia" "Amanhã ele ia contar tudo. Denunciar o Celso. E me denunciar junto.">>
 <<fala "tome" "Então o Celso tinha muito a perder amanhã.">>
-<div class="opcoes">[[Voltar à sala|Sala]]</div>
+<</if>>
+<div class="opcoes">
+<<anotar "motivo">>
+[[Voltar à sala|Sala]]
+<<include "PainelPrancheta">>
+</div>
 
 
 :: LiviaPressao
@@ -1350,7 +1459,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 :: Celso
 /* DICA: o deslize depende de $revelouHora (escolhido no fim do Ato 1).
-   "Aproximar-se" gasta o único sentido do Ato 2. */
+   Os sentidos são livres: "Aproximar-se" sempre pode. */
 <<if visited() is 1>>
 <<desenha "celsoVoz">>
 <<fala "celso" "Uma tragédia. Eu estava na galeria das nove às nove e meia, há trinta pessoas que me viram.">>
@@ -1365,14 +1474,17 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <</if>>
 <div class="opcoes">
 <<if not visited("CelsoHora")>>[[A que horas o senhor acha que ele morreu?|CelsoHora]]<</if>>
-<<if $sentidos gt 0>>[[Aproximar-se|CelsoPerto]]<</if>>
+<<if not visited("CelsoPerto")>>[[Aproximar-se|CelsoPerto]]<</if>>
+<<anotar "celso_galeria">>
 [[Obrigado, senhor Marinho.|Sala]]
-<<include "PainelSentidos">>
+<<include "PainelPrancheta">>
 </div>
 
 
 :: CelsoHora
-<<if not $revelouHora>>
+<<if visited() gt 1>>
+<<fala "celso" "Já disse, detetive. Nove e dez.">>
+<<elseif not $revelouHora>>
 <<if $desenhos.includes("relogio")>><<set $deslize to true>><</if>>
 <<fala "celso" "Ora, às nove e dez, não? Quando eu estava na galeria.">>
 <<fala "tome" "Hum.">>
@@ -1380,18 +1492,29 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "celso" "Às nove e dez, como o seu assistente disse.">>
 <<fala "tome" "Como o meu assistente disse. Claro.">>
 <</if>>
-<div class="opcoes">[[Voltar à conversa|Celso]]</div>
+<div class="opcoes">
+<<anotar "celso_hora">>
+[[Voltar à conversa|Celso]]
+<<include "PainelPrancheta">>
+</div>
 
 
 :: CelsoPerto
-<<set $sentidos-->>
 <<set $lamaCelso to true>>
+<<if visited() gt 1>>
+<<fala "celso" "Mais alguma coisa, detetive?">>
+<<else>>
 <<fala "narr" "Tomé dá dois passos à frente. O chão range sob os pés de Celso.">>
 <<fala "tome" "Seus sapatos fazem barulho de água, senhor Marinho. E o senhor cheira a terra de jardim.">>
 <<desenha "sapatos" "firme">>
 <<fala "celso" "Chove lá fora, detetive.">>
 <<fala "tome" "Na rua da frente há calçada. Terra, só no jardim dos fundos.">>
-<div class="opcoes">[[Voltar à conversa|Celso]]</div>
+<</if>>
+<div class="opcoes">
+<<anotar "lama">>
+[[Voltar à conversa|Celso]]
+<<include "PainelPrancheta">>
+</div>
 
 
 :: Reconstrucao
@@ -1437,76 +1560,31 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 
 :: Justificativa
-/* DICA: <<checkbox "_var" falso verdadeiro>> cria uma caixa de marcar. As variáveis _ somem ao
-   trocar de passagem, por isso o link copia as marcadas para $citadas antes de navegar.
-   Só aparecem as provas coletadas; as duas iscas aparecem sempre. */
+/* DICA: a acusação usa a prancheta. _marcar transforma as linhas em caixas de marcar (sublinhado vermelho);
+   o link copia as linhas marcadas para $citadas. Só dá para citar o que foi anotado. */
+<<set $marcadas to []>>
 <<fala "celso" "Eu? E com base em quê, detetive?">>
-<<fala "narr" "Marque as provas que Tomé vai citar.">>
+<<fala "narr" "Sublinhe na prancheta as linhas que Tomé vai citar.">>
 <div class="opcoes">
-<div class="painel-sentidos provas">
-<div class="rotulo">PROVAS</div>
-<<if $relogioForjado>><label><<checkbox "_cRelogio" false true>>O relógio forjado</label><</if>>
-<<if $carroCelso>><label><<checkbox "_cCarro" false true>>O carro nos fundos</label><</if>>
-<<if $deslize>><label><<checkbox "_cDeslize" false true>>Ele sabia a hora</label><</if>>
-<<if $motivo>><label><<checkbox "_cMotivo" false true>>As falsificações</label><</if>>
-<<if $lamaCelso>><label><<checkbox "_cLama" false true>>A lama nos sapatos</label><</if>>
-<label><<checkbox "_cTinta" false true>>A tinta azul</label>
-<label><<checkbox "_cFrio" false true>>Ele parece frio</label>
-</div>
-<<link "Apresentar as provas" "Defesa">>
-<<set $citadas to []>>
-<<if _cRelogio>><<run $citadas.push("relogio")>><</if>>
-<<if _cCarro>><<run $citadas.push("carro")>><</if>>
-<<if _cDeslize>><<run $citadas.push("deslize")>><</if>>
-<<if _cMotivo>><<run $citadas.push("motivo")>><</if>>
-<<if _cLama>><<run $citadas.push("lama")>><</if>>
-<<if _cTinta>><<run $citadas.push("tinta")>><</if>>
-<<if _cFrio>><<run $citadas.push("frio")>><</if>>
-<</link>>
+<<link "Citar as linhas sublinhadas" "Defesa">><<set $citadas to $marcadas.slice().sort((x, y) => x - y).map(i => $prancheta[i])>><</link>>
+<<set _marcar to true>><<include "PainelPrancheta">>
 </div>
 
 
 :: Defesa
-/* DICA: cada prova válida soma 1 em $provas (a lama só vale com a janela sentida).
-   Verdade exige 3 ou mais E o relógio: sem ele, o álibi das nove e dez continua de pé. */
+/* DICA: Tomé lê cada linha citada e Celso responde (setup.resposta). Cada linha válida soma 1 em $provas
+   (setup.provaValida). Verdade exige 3 ou mais E a coroa do relógio: sem ela, o álibi das nove e dez fica de pé. */
 <<set $provas to setup.contarProvas($citadas)>>
 <<if $citadas.length is 0>>
 <<fala "tome" "...">>
 <<fala "celso" "Nada? Então boa noite, detetive.">>
 <</if>>
-<<if $citadas.includes("relogio")>>
-<<fala "tome" "O relógio tem o vidro inteiro e a coroa puxada. Ele não parou na queda. Alguém o parou nas nove e dez.">>
-<<fala "celso" "Alguém. Não eu.">>
-<</if>>
-<<if $citadas.includes("carro")>>
-<<fala "tome" "Dona Iracema viu o seu carro na rua dos fundos, às oito e meia.">>
-<<fala "celso" "Uma senhora que mentiu a noite toda sobre onde estava?">>
-<</if>>
-<<if $citadas.includes("deslize")>>
-<<fala "tome" "O senhor sabia a hora do relógio antes que alguém contasse.">>
-<<fala "celso" "Foi um palpite.">>
-<</if>>
-<<if $citadas.includes("motivo")>>
-<<fala "tome" "Ernesto ia denunciar as suas falsificações amanhã.">>
-<<fala "celso" "Falsificações pintadas pela filha dele, detetive.">>
-<</if>>
-<<if $citadas.includes("lama")>>
-<<fala "tome" "Terra de jardim nos seus sapatos.">>
-<<if $janelaAberta>>
-<<fala "tome" "E a janela do ateliê, aberta para esse jardim.">>
-<<fala "celso" "...">>
-<<else>>
-<<fala "celso" "E daí? Ninguém provou que alguém passou pelo jardim.">>
-<</if>>
-<</if>>
-<<if $citadas.includes("tinta")>>
-<<fala "celso" "A tinta azul é da Lívia. O senhor acusa o homem errado, ou cita a prova errada.">>
-<</if>>
-<<if $citadas.includes("frio")>>
-<<fala "celso" "Frio? O senhor nem pode me ver, detetive.">>
-<</if>>
+<<for _id range $citadas>>
+<<fala "tome" `setup.notas[_id].texto + "."`>>
+<<fala "celso" `setup.resposta(_id, $citadas)`>>
+<</for>>
 <div class="opcoes">
-<<if $provas gte 3 and $citadas.includes("relogio")>>[[Esperar a resposta dele|FinalVerdade]]<<else>>[[Esperar a resposta dele|FinalSorte]]<</if>>
+<<if $provas gte 3 and $citadas.includes("relogio_coroa")>>[[Esperar a resposta dele|FinalVerdade]]<<else>>[[Esperar a resposta dele|FinalSorte]]<</if>>
 </div>
 
 
@@ -1605,14 +1683,4 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <</for>>
 </div>
 <<link "Jogar de novo">><<run Engine.restart()>><</link>>
-</div>
-
-
-:: PainelSentidos
-/* DICA: contador do sentido extra do Ato 2 (aproximar-se de Celso). Some quando o Ato 2 for refeito
-   em cômodos: lá os sentidos são livres. */
-<div class="painel-sentidos">
-<div class="rotulo">SENTIDOS</div>
-<div class="contador"><<print "◆".repeat($sentidos) + "◇".repeat(Math.max(0, $sentidosMax - $sentidos))>></div>
-<<if $sentidos lte 0>><div class="esgotado">esgotados</div><</if>>
 </div>

@@ -76,6 +76,14 @@ Decisões: cômodos como cubos de 4 paredes; uma prancheta de 8 linhas onde Bent
 
 Feito o ateliê: 4 paredes vistas de frente (fundo, direita, porta, esquerda), cada elemento com tocar, cheirar e uma nota possível, distrações com o mesmo peso das pistas, armadilhas da janela e do relógio e a prancheta sempre à vista. Por enquanto a porta leva ao Ato 2 antigo, e a escolha sobre a hora deixou de entregar o truque.
 
+- **ajustes de tela e lógica do ateliê** (vários pedidos)
+
+Pensamentos e narração fora da pilha, da releitura e do contador; barra ◀ CÔMODO ▶ acima da cena (setas do teclado giram); primeira visita a cada parede com tela preta; rabiscos antigos não reiniciam o tremido; paredes nomeadas pelo que têm; laço vermelho no elemento selecionado; escolhas no centro quando não há cena; nada é citado antes de o jogador conhecer (ex.: "tique-taque" só depois do relógio).
+
+- **sem losango nas anotações; marcar provas = sublinhar em vermelho, impreciso**
+
+A acusação passou a usar a prancheta: na Justificativa, as linhas viram caixas de marcar e tocar sublinha com um risco vermelho torto. Só dá para citar o que foi anotado; Celso responde a cada linha. As pistas do Ato 2 viraram anotações opcionais, e o contador de sentidos do Ato 2 acabou (sentidos livres).
+
 ## Pendências para as últimas etapas
 
 - Organizar o mapa de passagens no Twine (setas sobrepostas).

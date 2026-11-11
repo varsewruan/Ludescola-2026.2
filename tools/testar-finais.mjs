@@ -37,14 +37,15 @@ const ir = (passagem, vars) => ev(`(async () => {
   return {
     erros: [...p.querySelectorAll('.error-view, .error')].map(e => e.textContent).join(' | '),
     links: [...p.querySelectorAll('a[data-passage]')].map(a => a.dataset.passage),
-    caixas: p.querySelectorAll('.provas input').length,
+    caixas: p.querySelectorAll('.prancheta li[data-i]').length,
     provas: State.variables.provas, final: State.variables.final,
     texto: p.textContent.slice(0, 0)
   };
 })()`);
 
-const tudo = { relogioForjado: true, janelaAberta: true, carroCelso: true, motivo: true, deslize: true, lamaCelso: true };
-const nada = { relogioForjado: false, janelaAberta: false, carroCelso: false, motivo: false, deslize: false, lamaCelso: false };
+const tudo = { relogioForjado: true, janelaAberta: true, carroCelso: true, motivo: true, deslize: true, lamaCelso: true,
+  prancheta: ['relogio_coroa', 'carro', 'celso_hora', 'motivo', 'lama', 'janela_aberta', 'corpo', 'avental'] };
+const nada = { relogioForjado: false, janelaAberta: false, carroCelso: false, motivo: false, deslize: false, lamaCelso: false, prancheta: [] };
 let falhas = 0;
 const conf = (nome, cond, info) => { console.log((cond ? 'ok   ' : 'FALHA') + ' ' + nome + (cond ? '' : ' ' + JSON.stringify(info))); if (!cond) falhas++; };
 
@@ -53,13 +54,14 @@ r = await ir('Sala', { cenaAtelie: ['sala', 'relogio', 'tranca'], interpretacoes
 r = await ir('Reconstrucao', { ...tudo, interpretacoes: 1, cenaAtelie: ['sala', 'relogio', 'tranca'] });
 conf('Reconstrucao sem erro e leva à Acusacao', !r.erros && r.links.includes('Acusacao'), r);
 r = await ir('Acusacao', {}); conf('Acusacao tem 4 saídas', r.links.length === 4, r);
-r = await ir('Justificativa', tudo); conf('Justificativa: 5 provas + 2 iscas', r.caixas === 7 && !r.erros, r);
-r = await ir('Justificativa', nada); conf('Justificativa sem provas: só 2 iscas', r.caixas === 2, r);
-r = await ir('Defesa', { ...tudo, citadas: ['relogio', 'carro', 'deslize'] }); conf('3 provas com relógio → Verdade', r.provas === 3 && r.links[0] === 'FinalVerdade', r);
-r = await ir('Defesa', { ...tudo, citadas: ['carro', 'deslize', 'motivo', 'lama'] }); conf('4 provas sem relógio → Sorte', r.provas === 4 && r.links[0] === 'FinalSorte', r);
-r = await ir('Defesa', { ...tudo, janelaAberta: false, citadas: ['relogio', 'carro', 'lama'] }); conf('lama sem janela não conta → Sorte', r.provas === 2 && r.links[0] === 'FinalSorte', r);
-r = await ir('Defesa', { ...tudo, citadas: ['relogio', 'tinta', 'frio'] }); conf('iscas não contam → Sorte', r.provas === 1 && r.links[0] === 'FinalSorte', r);
-r = await ir('Defesa', { ...tudo, citadas: [] }); conf('nenhuma prova → Sorte', r.provas === 0 && r.links[0] === 'FinalSorte', r);
+r = await ir('Justificativa', tudo); conf('Justificativa: cada linha da prancheta é marcável', r.caixas === 8 && !r.erros, r);
+r = await ir('Justificativa', nada); conf('Justificativa com prancheta vazia: nada para marcar', r.caixas === 0 && !r.erros, r);
+r = await ir('Defesa', { ...tudo, citadas: ['relogio_coroa', 'carro', 'celso_hora'] }); conf('3 provas com a coroa → Verdade', r.provas === 3 && r.links[0] === 'FinalVerdade', r);
+r = await ir('Defesa', { ...tudo, citadas: ['carro', 'celso_hora', 'motivo', 'lama', 'janela_aberta'] }); conf('4 provas sem a coroa → Sorte', r.provas === 4 && r.links[0] === 'FinalSorte', r);
+r = await ir('Defesa', { ...tudo, citadas: ['relogio_coroa', 'carro', 'lama'] }); conf('lama sem citar a janela não conta → Sorte', r.provas === 2 && r.links[0] === 'FinalSorte', r);
+r = await ir('Defesa', { ...tudo, deslize: false, citadas: ['relogio_coroa', 'carro', 'celso_hora'] }); conf('hora de Celso sem deslize não conta → Sorte', r.provas === 2 && r.links[0] === 'FinalSorte', r);
+r = await ir('Defesa', { ...tudo, citadas: ['relogio_coroa', 'corpo', 'avental'] }); conf('linhas sem relação não contam → Sorte', r.provas === 1 && r.links[0] === 'FinalSorte' && !r.erros, r);
+r = await ir('Defesa', { ...tudo, citadas: [] }); conf('nenhuma linha → Sorte', r.provas === 0 && r.links[0] === 'FinalSorte', r);
 for (const [f, nome] of [['FinalVerdade', 'verdade'], ['FinalSorte', 'sorte'], ['FinalEngano', 'engano'], ['FinalDuvida', 'duvida']]) {
   r = await ir(f, { ...tudo, acusado: 'Lívia', cena: ['sala', 'tranca'] }); conf(f + ' marca $final e leva ao relatório', r.final === nome && r.links[0] === 'Relatorio' && !r.erros, r);
   r = await ir('Relatorio', {}); conf('Relatorio (' + nome + ') sem erro', !r.erros, r);
@@ -71,10 +73,12 @@ const verdadeCena = await ev(`Object.assign(State.variables, {cena: ['sala','tra
 conf('Verdade apaga tranca/rachadura e firma o resto', verdadeCena === '[["sala","relogio"],["sala","relogio"]]', verdadeCena);
 
 r = await ev(`(async () => { Object.assign(State.variables, ${JSON.stringify(tudo)}); Engine.play('Justificativa'); await new Promise(r => setTimeout(r, 300));
-  const ins = [...document.querySelectorAll('.provas input')]; ins[0].click(); ins[2].click(); ins[5].click();
+  const li = [...document.querySelectorAll('.prancheta li[data-i]')];
+  li[2].click(); li[0].click(); li[6].click(); li[6].click(); li[1].click();
+  const riscos = document.querySelectorAll('.prancheta svg.risco').length;
   document.querySelector('.opcoes a').click(); await new Promise(r => setTimeout(r, 300));
-  return JSON.stringify([State.variables.citadas, State.variables.provas, SugarCube.State.passage]); })()`);
-conf('marcar caixas e apresentar → $citadas', r === '[["relogio","deslize","tinta"],2,"Defesa"]', r);
+  return JSON.stringify([riscos, State.variables.citadas, State.variables.provas, SugarCube.State.passage]); })()`);
+conf('sublinhar linhas (e desmarcar uma) → citadas em ordem', r === '[3,["relogio_coroa","carro","celso_hora"],3,"Defesa"]', r);
 
 // ---------- ateliê em paredes e prancheta ----------
 const titulos = (await cmd('Runtime.evaluate', { expression: 'SugarCube.Story.lookupWith(p => /^(Atelie|Tocar|Cheirar|Ouvir|Quadro|Cavalete|Janela|Corpo|Relogio|Mesa|Avental)/.test(p.title)).map(p => p.title)', returnByValue: true })).result.result.value;
@@ -138,8 +142,9 @@ r = await ver('OuvirAtelie', semRelogio); conf('ouvir sem conhecer o relógio: s
 r = await ver('OuvirAtelie', comRelogio); conf('ouvir conhecendo o relógio: nenhum tique-taque', /tique/.test(r.falas), r);
 r = await ver('FimAto1', semRelogio); conf('saída sem conhecer o relógio: não pergunta da hora', !/hora/.test(r.falas) && r.links === 'Ir até a sala', r);
 r = await ver('FimAto1', comRelogio); conf('saída conhecendo o relógio: pergunta da hora', /hora do relógio/.test(r.falas), r);
-r = await ver('CelsoHora', semRelogio); conf('Celso diz a hora, mas sem relógio conhecido não há deslize', r.deslize === false && !r.erros, r);
+// a primeira visita decide o deslize; as seguintes só repetem a hora
 r = await ver('CelsoHora', comRelogio); conf('Celso diz a hora com relógio conhecido: deslize, sem Tomé apontar', r.deslize === true && !/Ninguém disse/.test(r.falas), r);
+r = await ver('CelsoHora', semRelogio); conf('revisita a Celso não cria deslize', r.deslize === false && !r.erros, r);
 r = await ver('Reconstrucao', { ...semRelogio, cenaAtelie: [], relogioForjado: false, janelaAberta: false, interpretacoes: 0 });
 conf('reconstrução não cita relógio nem janela desconhecidos', !/relógio|janela/i.test(r.falas) && !r.erros, r);
 
