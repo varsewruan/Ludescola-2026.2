@@ -9,7 +9,7 @@ Ficção interativa em Twine (SugarCube) para a disciplina LUDESCOLA. Um detetiv
 3. Abra a história e clique em **Jogar** (Play) ou **Testar** (Test).
    - **Jogar**: o jogo como o jogador verá.
    - **Testar**: o mesmo jogo, com um painel de depuração que mostra as variáveis mudando.
-4. Avance as falas clicando, ou com Enter, Espaço ou Z. Jogue com o som ligado.
+4. Avance as falas clicando, ou com Enter, Espaço ou Z. Para reler falas antigas, role para cima (roda do mouse, seta ↑ ou deslizando o dedo) ou clique numa das folhas empilhadas. Jogue com o som ligado.
 
 ## Dicas de Twine
 

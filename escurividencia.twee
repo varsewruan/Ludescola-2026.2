@@ -189,18 +189,55 @@ setup.desenharCena = function (pend) {
   svg.setAttribute('aria-label', 'Cena imaginada: ' + (d.length ? d.join('; ') : 'vazia'));
 };
 
-/* ---------- CONDUTOR DO DIÁLOGO ---------- */
+/* ---------- CONDUTOR DO DIÁLOGO ----------
+   As falas da passagem ficam escondidas (são só dados). Uma única caixa no fundo da tela
+   mostra a fala atual; as anteriores viram "folhas" empilhadas acima dela (no máximo 4 visíveis).
+   DICA: role para cima (roda do mouse, deslizar o dedo, seta ↑) para reler falas antigas. */
 var PONT = /[.,!?…:;—]/;
+var MAX_FOLHAS = 4;
+setup._log = [];        /* histórico de falas do jogo inteiro: {quem, texto} */
+setup._ver = -1;        /* índice da fala mostrada na caixa */
 setup._digitando = false;
 setup._pular = false;
 setup._aguardando = null;
+
+function vozDe(quem) { return setup.vozes[quem] || setup.vozes.narr; }
+
+/* desenha a pilha de folhas e a caixa com a fala de índice setup._ver (já completa) */
+function mostrarFala() {
+  var $p = $('#passages .palco');
+  if (!$p.length || setup._ver < 0) return;
+  var f = setup._log[setup._ver], atual = setup._log.length - 1;
+  var $pilha = $p.find('.pilha').empty();
+  var antes = Math.min(MAX_FOLHAS, setup._ver);
+  for (var k = 1; k <= antes; k++) {
+    $('<div class="folha">').attr('data-k', k)
+      .css({ top: (MAX_FOLHAS - k) * 11 + 'px', left: k * 12 + 'px', right: k * 12 + 'px', zIndex: 10 - k })
+      .appendTo($pilha);
+  }
+  var $c = $p.find('.caixa').attr('class', 'caixa caixa-' + f.quem);
+  $c.toggleClass('antiga', setup._ver < atual);
+  $c.find('.nome').text(vozDe(f.quem).nome);
+  $c.find('.texto').text(f.texto);
+  $c.find('.pos').text(setup._ver < atual ? '↑ relendo ' + (setup._ver + 1) + ' de ' + (atual + 1) + ' · role para baixo para voltar' : '');
+}
+
+function rever(passo) {
+  if (setup._digitando || setup._log.length === 0) return;
+  var novo = Math.max(0, Math.min(setup._log.length - 1, setup._ver + passo));
+  if (novo === setup._ver) return;
+  setup._ver = novo;
+  $('#passages .palco .caixa').removeClass('espera');
+  mostrarFala();
+  if (setup._ver === setup._log.length - 1 && setup._aguardando) $('#passages .palco .caixa').addClass('espera');
+}
 
 function digitar(el, texto, freq, tok, fim) {
   if (reduz) { el.textContent = texto; return fim(); }
   var n = 0;
   setup._digitando = true;
   (function passo() {
-    if (tok !== setup._tok) return;
+    if (tok !== setup._tok) { setup._digitando = false; return; }
     if (setup._pular) { setup._pular = false; el.textContent = texto; setup._digitando = false; return fim(); }
     n++;
     el.textContent = texto.slice(0, n);
@@ -215,13 +252,18 @@ $(document).on(':passagedisplay', function () {
   var tok = setup._tok = {};
   setup._pular = false;
   setup._aguardando = null;
+  setup._digitando = false;
   var itens = $('#passages').find('.fala, .desenho').toArray();
   var pend = itens.filter(function (e) { return e.classList.contains('desenho'); })
                   .map(function (e) { return { el: e.dataset.el, firme: !!e.dataset.firme }; });
   setup.desenharCena(pend);
-  $(itens).filter('.fala').hide();
   var $opc = $('#passages .opcoes');
-  var i = 0, $ultima = null;
+  var falas = itens.filter(function (e) { return e.classList.contains('fala'); });
+  if (falas.length) {
+    $('<div class="palco"><div class="pilha"></div><div class="caixa"><div class="nome"></div><div class="texto"></div><div class="pos"></div></div><div class="sr" aria-live="polite"></div></div>')
+      .insertBefore(falas[0]);
+  }
+  var i = 0;
 
   function prox() {
     if (tok !== setup._tok) return;
@@ -232,44 +274,79 @@ $(document).on(':passagedisplay', function () {
       setup.desenharCena(pend);
       return setTimeout(prox, reduz ? 0 : 900);
     }
-    if ($ultima) $ultima.addClass('lida');
-    $ultima = $(it).show();
-    var v = setup.vozes[it.dataset.quem] || setup.vozes.narr;
-    digitar($ultima.find('.texto')[0], $ultima.find('.texto').attr('data-texto'), v.freq, tok, function () {
-      if (i >= itens.length) return prox();
-      if (itens[i].classList.contains('desenho')) return prox();
-      $ultima.addClass('espera');
-      var $esta = $ultima;
-      setup._aguardando = function () { $esta.removeClass('espera'); prox(); };
+    var quem = it.dataset.quem, texto = $(it).find('.texto').attr('data-texto');
+    setup._log.push({ quem: quem, texto: texto });
+    if (setup._log.length > 200) setup._log.shift();
+    setup._ver = setup._log.length - 1;
+    mostrarFala();
+    var $c = $('#passages .palco .caixa');
+    $('#passages .palco .sr').text((vozDe(quem).nome ? vozDe(quem).nome + ': ' : '') + texto);
+    digitar($c.find('.texto')[0], texto, vozDe(quem).freq, tok, function () {
+      if (i >= itens.length || itens[i].classList.contains('desenho')) return prox();
+      $c.addClass('espera');
+      setup._aguardando = function () { $c.removeClass('espera'); prox(); };
     });
   }
   prox();
 });
 
 function avancar() {
+  /* relendo uma fala antiga? o primeiro avanço só volta para a fala atual */
+  if (setup._ver >= 0 && setup._ver < setup._log.length - 1) { rever(setup._log.length); return; }
   if (setup._aguardando) { var f = setup._aguardando; setup._aguardando = null; f(); }
   else if (setup._digitando) setup._pular = true;
 }
-$(document).on('click', '#passages', function (e) { if (!$(e.target).closest('a').length) avancar(); });
+
+$(document).on('click', '#passages', function (e) {
+  if ($(e.target).closest('a').length) return;
+  var $folha = $(e.target).closest('.folha');
+  if ($folha.length) { rever(-Number($folha.attr('data-k'))); return; }
+  avancar();
+});
 $(document).on('keydown', function (e) {
+  if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); rever(-1); return; }
+  if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); rever(1); return; }
   if ((e.key === 'Enter' || e.key === ' ' || e.key === 'z' || e.key === 'Z') && !$(e.target).is('a, button, input')) {
     e.preventDefault();
     avancar();
   }
 });
 
+/* roda do mouse e toque: um passo por gesto (com intervalo, para o touchpad não pular várias falas) */
+var ultimoGiro = 0;
+function girar(dir) {
+  var agora = Date.now();
+  if (agora - ultimoGiro < 180) return;
+  ultimoGiro = agora;
+  rever(dir);
+}
+window.addEventListener('wheel', function (e) {
+  if ($(e.target).closest('.relatorio').length) return;   /* o relatório rola normalmente */
+  if (Math.abs(e.deltaY) < 4) return;
+  girar(e.deltaY < 0 ? -1 : 1);
+}, { passive: true });
+var toqueY = null;
+window.addEventListener('touchstart', function (e) { toqueY = e.touches[0].clientY; }, { passive: true });
+window.addEventListener('touchend', function (e) {
+  if (toqueY === null) return;
+  var dy = e.changedTouches[0].clientY - toqueY;
+  toqueY = null;
+  if (Math.abs(dy) > 40) girar(dy > 0 ? -1 : 1);   /* dedo para baixo = rolar para cima */
+}, { passive: true });
+
 
 :: Story Stylesheet [stylesheet]
 /* DICA: no Twine, fica em História > Folha de estilo (Story > Stylesheet). Todo o visual preto e branco está aqui. */
 @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
 
-html, body { background: #000; color: #fff; }
+/* a tela nunca rola: cena em cima (encolhe se precisar), diálogo e opções embaixo */
+html, body { background: #000; color: #fff; height: 100%; overflow: hidden; }
 body { font-family: 'VT323', monospace; font-size: 24px; line-height: 1.3; margin: 0; }
-#jogo { max-width: 860px; margin: 0 auto; padding: 16px; }
-#passages { margin: 0; padding: 0; }
+#jogo { height: 100vh; height: 100dvh; max-width: 860px; margin: 0 auto; padding: 12px 16px; box-sizing: border-box; display: flex; flex-direction: column; }
+#cena { flex: 1 1 0; min-height: 120px; width: 100%; display: block; }
+#passages { flex: 0 0 auto; margin: 0; padding: 0; }
 .passage { font-size: 1em; }
 
-#cena { width: 100%; height: auto; display: block; margin-bottom: 8px; }
 #cena path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #cena path.eco { stroke-width: 1; opacity: .45; }
 #cena .tremido { opacity: .75; animation: tremor .4s steps(2) infinite; }
@@ -277,32 +354,41 @@ body { font-family: 'VT323', monospace; font-size: 24px; line-height: 1.3; margi
 @keyframes tremor { 0% { transform: translate(0, 0); } 50% { transform: translate(.8px, -.6px); } 100% { transform: translate(-.6px, .7px); } }
 @keyframes tracar { to { stroke-dashoffset: 0; } }
 
-.fala { display: none; border: 3px solid #fff; padding: 10px 16px; margin: 8px 0; min-height: 2.4em; position: relative; cursor: pointer; }
-.fala .nome { font-size: .8em; letter-spacing: 2px; margin-bottom: 2px; }
-.fala-narr { border-style: dashed; font-style: italic; }
-.fala.lida { opacity: .4; }
-.fala.espera::after { content: '▼'; position: absolute; right: 10px; bottom: 2px; animation: pisca 1s steps(1) infinite; }
+/* falas: os elementos da macro são só dados; o que aparece é o .palco */
+.fala { display: none; }
+.palco { position: relative; padding-top: 44px; margin-top: 8px; }
+.folha { position: absolute; height: 24px; border: 3px solid #fff; background: #000; cursor: pointer; }
+.caixa { position: relative; z-index: 20; background: #000; border: 3px solid #fff; padding: 10px 16px 14px; min-height: 4.4em; cursor: pointer; }
+.caixa .nome { font-size: .8em; letter-spacing: 2px; min-height: 1em; }
+.caixa-narr { border-style: dashed; font-style: italic; }
+.caixa.antiga .texto { opacity: .6; }
+.caixa .pos { position: absolute; right: 12px; top: 4px; font-size: .7em; opacity: .7; font-style: normal; }
+.caixa.espera::after { content: '▼'; position: absolute; right: 10px; bottom: 2px; animation: pisca 1s steps(1) infinite; }
 @keyframes pisca { 50% { opacity: 0; } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.opcoes { visibility: hidden; margin-top: 12px; }
+/* opções em duas colunas, como os menus do Undertale */
+.opcoes { visibility: hidden; margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
 .opcoes.mostrar { visibility: visible; }
-.opcoes a, .opcoes a:visited { display: block; color: #fff; text-decoration: none; padding: 4px 0 4px 1.4em; position: relative; }
+.opcoes a, .opcoes a:visited { display: block; color: #fff; text-decoration: none; padding: 3px 0 3px 1.4em; position: relative; }
 .opcoes a:hover::before, .opcoes a:focus::before { content: '▶'; position: absolute; left: 0; }
 .opcoes a:focus { outline: 1px dotted #fff; }
-.sentidos { margin-top: 10px; opacity: .8; }
+.sentidos, .relatorio { grid-column: 1 / -1; }
+.sentidos { margin-top: 6px; opacity: .8; }
 
 .titulo { font-size: 3em; text-align: center; margin: 1em 0 .2em; letter-spacing: 4px; }
 .aviso { opacity: .6; text-align: center; font-size: .8em; margin-top: 2em; }
+.inicio .opcoes { grid-template-columns: 1fr; }
 .inicio .opcoes a { text-align: center; padding-left: 0; }
-.relatorio { border: 3px double #fff; padding: 12px 16px; margin-top: 12px; }
+.relatorio { border: 3px double #fff; padding: 12px 16px; margin: 4px 0 8px; max-height: 40vh; overflow-y: auto; }
 .relatorio h2 { margin: 0 0 8px; font-weight: normal; letter-spacing: 2px; }
 .relatorio p { margin: 6px 0; }
 
+@media (max-width: 560px) { .opcoes { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) {
   #cena .tremido { animation: none; }
-  .fala.espera::after { animation: none; }
+  .caixa.espera::after { animation: none; }
 }
-
 
 :: Inicio
 /* DICA: passagem inicial (marcada com o foguete verde no mapa do Twine).
