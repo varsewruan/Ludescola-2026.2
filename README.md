@@ -5,7 +5,7 @@ Ficção interativa em Twine (SugarCube) para a disciplina LUDESCOLA. Um detetiv
 ## Como testar
 
 1. Acesse <https://twinery.org> e clique em **Use it online**.
-2. Na Biblioteca, clique em **Importar** (Import) e escolha `rabiscos-no-escuro.twee`.
+2. Na Biblioteca, clique em **Importar** (Import) e escolha `escurividencia.twee`.
 3. Abra a história e clique em **Jogar** (Play) ou **Testar** (Test).
    - **Jogar**: o jogo como o jogador verá.
    - **Testar**: o mesmo jogo, com um painel de depuração que mostra as variáveis mudando.
