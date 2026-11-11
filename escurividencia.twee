@@ -740,7 +740,8 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 /* DICA: o ateliê é um cubo de 4 paredes (AtelieN, AtelieL, AtelieS, AtelieO). Cada parede é uma passagem:
    setup.verParede(passage()) desenha só o que Bento já descreveu nela. Girar = ir para a parede vizinha:
    a div class="nav" vira a barra ◀ CÔMODO ▶ acima da cena (setas do teclado também giram).
-   Na primeira visita a cena começa vazia (tela preta) e Bento descreve a parede; nas seguintes, uma linha curta. */
+   Na primeira visita a cena começa vazia (tela preta) e Bento descreve a parede; nas seguintes, uma linha curta.
+   As paredes se chamam pelo que têm (do quadro, da janela...), nunca por direita/esquerda: isso muda conforme o giro. */
 <<run setup.verParede(passage())>>
 <<if visited() is 1>>
 <<set $cena to []>>
@@ -752,7 +753,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "tome" "Trouxe a prancheta?">>
 <<fala "bento" "Trouxe. Uma folha, oito linhas.">>
 <<else>>
-<<fala "narr" "Ateliê. Parede do fundo.">>
+<<fala "narr" "Ateliê. Parede do quadro.">>
 <</if>>
 <div class="nav">[[◀|AtelieO]]<span class="lugar">ATELIÊ</span>[[▶|AtelieL]]</div>
 <div class="opcoes">
@@ -767,11 +768,11 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<run setup.verParede(passage())>>
 <<if visited() is 1>>
 <<set $cena to []>>
-<<fala "bento" "Na parede da direita, uma janela.">>
+<<fala "bento" "Nesta parede, uma janela.">>
 <<desenha "parede" "firme">>
 <<desenha "janela">>
 <<else>>
-<<fala "narr" "Ateliê. Parede da direita.">>
+<<fala "narr" "Ateliê. Parede da janela.">>
 <</if>>
 <div class="nav">[[◀|AtelieN]]<span class="lugar">ATELIÊ</span>[[▶|AtelieS]]</div>
 <div class="opcoes">
@@ -805,14 +806,14 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<run setup.verParede(passage())>>
 <<if visited() is 1>>
 <<set $cena to []>>
-<<fala "bento" "Na parede da esquerda, uma mesa de tintas.">>
+<<fala "bento" "Nesta parede, uma mesa de tintas.">>
 <<desenha "parede" "firme">>
 <<desenha "mesa">>
 <<fala "bento" "No chão, na frente da mesa... o corpo. E um relógio de bolso perto da cabeça dele.">>
 <<desenha "corpo">>
 <<desenha "relogio">>
 <<else>>
-<<fala "narr" "Ateliê. Parede da esquerda.">>
+<<fala "narr" "Ateliê. Parede da mesa.">>
 <</if>>
 <div class="nav">[[◀|AtelieS]]<span class="lugar">ATELIÊ</span>[[▶|AtelieN]]</div>
 <div class="opcoes">
