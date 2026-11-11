@@ -108,18 +108,39 @@ function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (Math.imul(
 function circ(cx, cy, r, n) { n = n || 16; var p = []; for (var i = 0; i <= n; i++) { var a = i / n * Math.PI * 2; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return p; }
 function arco(cx, cy, rx, ry, n) { n = n || 14; var p = []; for (var i = 0; i <= n; i++) { var a = Math.PI * (1 - i / n); p.push([cx + rx * Math.cos(a), cy - ry * Math.sin(a)]); } return p; }
 
-/* traço tremido de mão: subdivide cada segmento e desloca os pontos um pouco */
-function rabisco(pts, rand) {
+/* Traço de mão. amp = quanto os pontos fogem da linha; passo = distância entre pontos;
+   sobra = quanto o traço passa do fim (rabisco apressado). Curvas suaves pelos pontos médios. */
+function rabisco(pts, rand, amp, passo, sobra) {
+  pts = pts.slice();
+  var fechado = pts.length > 2 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1];
+  if (sobra) {
+    var a = pts[0], b = pts[1], y = pts[pts.length - 1], z = pts[pts.length - 2];
+    if (fechado) {
+      /* forma fechada: continua além do começo, como quem não sabe onde parar */
+      var t0 = 0.15 + rand() * 0.3;
+      pts.push([a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0]);
+    } else {
+      var d1 = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, d2 = Math.hypot(y[0] - z[0], y[1] - z[1]) || 1;
+      var s1 = sobra * rand(), s2 = sobra * rand();
+      pts.unshift([a[0] - (b[0] - a[0]) / d1 * s1, a[1] - (b[1] - a[1]) / d1 * s1]);
+      pts.push([y[0] + (y[0] - z[0]) / d2 * s2, y[1] + (y[1] - z[1]) / d2 * s2]);
+    }
+  }
   var out = [];
   for (var k = 0; k < pts.length - 1; k++) {
     var x1 = pts[k][0], y1 = pts[k][1], x2 = pts[k + 1][0], y2 = pts[k + 1][1];
-    var n = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / 18));
+    var n = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / passo));
     for (var j = (k ? 1 : 0); j <= n; j++) {
       var t = j / n;
-      out.push([x1 + (x2 - x1) * t + (rand() - 0.5) * 2.4, y1 + (y2 - y1) * t + (rand() - 0.5) * 2.4]);
+      out.push([x1 + (x2 - x1) * t + (rand() - 0.5) * amp, y1 + (y2 - y1) * t + (rand() - 0.5) * amp]);
     }
   }
-  return 'M' + out.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L');
+  var f = function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); };
+  var d = 'M' + f(out[0]);
+  for (var i = 1; i < out.length - 1; i++) {
+    d += ' Q' + f(out[i]) + ' ' + f([(out[i][0] + out[i + 1][0]) / 2, (out[i][1] + out[i + 1][1]) / 2]);
+  }
+  return d + ' L' + f(out[out.length - 1]);
 }
 
 setup.formas = {
@@ -148,7 +169,51 @@ setup.desc = {
   coroa: 'a coroa do relógio puxada para fora', mesa: 'uma mesa de tintas à esquerda', marca: 'uma marca redonda vazia na mesa'
 };
 
-setup._desenhados = new Set();
+setup._vistos = new Set();    /* elementos que já apareceram */
+setup._estados = new Set();   /* "elemento|f" ou "elemento|t": cada estado é traçado uma vez */
+
+/* Firme: um traço limpo com um eco fino.
+   Tremido: duas versões (a e b) de rabiscos confusos que se alternam; cada versão tem
+   3 passadas com espessuras diferentes, que passam do ponto e se cruzam. O CSS faz o resto:
+   alterna as versões, engrossa/afina e inclina o grupo. */
+function grupoFirme(ns, el) {
+  var g = document.createElementNS(ns, 'g'), rand = rng(hash(el));
+  (setup.formas[el] || []).forEach(function (pts) {
+    for (var pass = 0; pass < 2; pass++) {
+      var p = document.createElementNS(ns, 'path');
+      p.setAttribute('d', rabisco(pts, rand, 2.4, 18, 0));
+      if (pass) p.setAttribute('class', 'eco');
+      g.appendChild(p);
+    }
+  });
+  return g;
+}
+function grupoTremido(ns, el) {
+  var g = document.createElementNS(ns, 'g'), r0 = rng(hash(el) ^ 0x5bd1e995);
+  g.style.setProperty('--dur', (1.8 + r0() * 1.6).toFixed(2) + 's');
+  g.style.animationDelay = (-r0() * 3).toFixed(2) + 's';
+  ['a', 'b'].forEach(function (v, iv) {
+    var sub = document.createElementNS(ns, 'g'), rand = rng(hash(el) + iv * 7919);
+    sub.setAttribute('class', 'var ' + v);
+    (setup.formas[el] || []).forEach(function (pts) {
+      /* a bagunça cresce com o tamanho do traço: objetos pequenos continuam legíveis */
+      var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
+      var diag = Math.hypot(Math.max.apply(null, xs) - Math.min.apply(null, xs), Math.max.apply(null, ys) - Math.min.apply(null, ys));
+      var amp = Math.min(10, Math.max(3, diag * 0.06)), sobra = Math.min(22, Math.max(4, diag * 0.14));
+      ['grosso', 'medio', 'fino'].forEach(function (cls) {
+        var dx = (rand() - 0.5) * amp * 0.8, dy = (rand() - 0.5) * amp * 0.8;
+        var desloc = pts.map(function (p) { return [p[0] + dx, p[1] + dy]; });
+        var p = document.createElementNS(ns, 'path');
+        p.setAttribute('d', rabisco(desloc, rand, amp, 12, sobra));
+        p.setAttribute('class', cls);
+        p.style.animationDelay = (-rand() * 2).toFixed(2) + 's';
+        sub.appendChild(p);
+      });
+    });
+    g.appendChild(sub);
+  });
+  return g;
+}
 
 /* pend = rabiscos desta passagem que ainda não chegaram na conversa */
 setup.desenharCena = function (pend) {
@@ -158,32 +223,25 @@ setup.desenharCena = function (pend) {
   var V = State.variables, ns = 'http://www.w3.org/2000/svg';
   svg.textContent = '';
   var visiveis = V.cena.filter(function (el) {
-    return !pend.some(function (p) { return p.el === el && !setup._desenhados.has(el); });
+    return !pend.some(function (p) { return p.el === el && !setup._vistos.has(el); });
   });
   visiveis.forEach(function (el) {
     var firmeAdiado = pend.some(function (p) { return p.el === el && p.firme; });
     var firme = V.firme.includes(el) && !firmeAdiado;
-    var g = document.createElementNS(ns, 'g');
-    g.setAttribute('class', firme ? 'firme' : 'tremido');
-    var rand = rng(hash(el));
-    (setup.formas[el] || []).forEach(function (pts) {
-      for (var pass = 0; pass < 2; pass++) {
-        var p = document.createElementNS(ns, 'path');
-        p.setAttribute('d', rabisco(pts, rand));
-        if (pass) p.setAttribute('class', 'eco');
-        g.appendChild(p);
-      }
-    });
+    var g = firme ? grupoFirme(ns, el) : grupoTremido(ns, el);
+    g.classList.add(firme ? 'firme' : 'tremido');
     svg.appendChild(g);
-    if (!setup._desenhados.has(el) && !reduz) {
+    var estado = el + (firme ? '|f' : '|t');
+    if (!setup._estados.has(estado) && !reduz) {
+      /* traça o rabisco na hora em que ele surge (ou quando é confirmado e fica firme) */
       g.querySelectorAll('path').forEach(function (p) {
         var L = p.getTotalLength();
         p.style.strokeDasharray = L;
-        p.style.strokeDashoffset = L;
+        p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 1200, easing: 'ease-out', fill: 'forwards' });
       });
-      g.classList.add('novo');
     }
-    setup._desenhados.add(el);
+    setup._vistos.add(el);
+    setup._estados.add(estado);
   });
   var d = visiveis.map(function (el) { return setup.desc[el]; }).filter(Boolean);
   svg.setAttribute('aria-label', 'Cena imaginada: ' + (d.length ? d.join('; ') : 'vazia'));
@@ -348,11 +406,21 @@ body { font-family: 'VT323', monospace; font-size: 24px; line-height: 1.3; margi
 .passage { font-size: 1em; }
 
 #cena path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#cena path.eco { stroke-width: 1; opacity: .45; }
-#cena .tremido { opacity: .75; animation: tremor .4s steps(2) infinite; }
-#cena .novo path { animation: tracar 1.2s ease-out forwards; }
-@keyframes tremor { 0% { transform: translate(0, 0); } 50% { transform: translate(.8px, -.6px); } 100% { transform: translate(-.6px, .7px); } }
-@keyframes tracar { to { stroke-dashoffset: 0; } }
+
+/* certeza: traço limpo */
+#cena .firme path.eco { stroke-width: 1; opacity: .45; }
+
+/* incerteza: rabisco confuso que inclina, alterna entre duas versões e muda de espessura.
+   DICA: ajuste os graus de "inclina", a velocidade de "ferve" e as espessuras de "respira". */
+#cena .tremido { transform-box: fill-box; transform-origin: center; animation: inclina var(--dur, 2.4s) ease-in-out infinite alternate; }
+#cena .tremido .var { animation: ferve .7s steps(1) infinite; }
+#cena .tremido .var.b { animation-delay: -.35s; }
+#cena .tremido path.grosso { stroke-width: 4; animation: respira 1.4s ease-in-out infinite alternate; }
+#cena .tremido path.medio  { stroke-width: 2.5; animation: respira 1.1s ease-in-out infinite alternate-reverse; }
+#cena .tremido path.fino   { stroke-width: 1.2; opacity: .7; }
+@keyframes inclina { from { transform: rotate(-2.5deg) translate(-2px, 1px); } to { transform: rotate(2.5deg) translate(2px, -1px); } }
+@keyframes ferve { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes respira { from { stroke-width: 1.2; } to { stroke-width: 5; } }
 
 /* falas: os elementos da macro são só dados; o que aparece é o .palco */
 .fala { display: none; }
@@ -386,7 +454,8 @@ body { font-family: 'VT323', monospace; font-size: 24px; line-height: 1.3; margi
 
 @media (max-width: 560px) { .opcoes { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) {
-  #cena .tremido { animation: none; }
+  #cena .tremido, #cena .tremido .var, #cena .tremido path { animation: none; }
+  #cena .tremido .var.b { display: none; }
   .caixa.espera::after { animation: none; }
 }
 
