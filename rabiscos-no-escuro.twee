@@ -355,7 +355,8 @@ body { font-family: 'VT323', monospace; font-size: 24px; line-height: 1.3; margi
    <<fala "quem" "texto">>      caixa de diálogo (quem = tome, bento, narr...)
    <<desenha "elemento">>       rabisco tremido surge naquele momento da conversa
    <<desenha "elemento" "firme">> rabisco confirmado pelos sentidos
-   <div class="opcoes">[[texto do link|NomeDaPassagem]]</div>  escolhas, mostradas no fim das falas
+   <div class="opcoes"> + link de colchetes duplos (texto do link | NomeDaPassagem) + </div>  escolhas, mostradas no fim das falas
+   (links reais não podem ficar em comentários: o Twine os desenha no mapa como setas quebradas)
    Evite aspas duplas (") dentro do texto das falas. */
 <<fala "bento" "Um homem caído de bruços, perto do centro da sala. Ferida na cabeça.">>
 <<desenha "corpo">>
@@ -515,7 +516,8 @@ body { font-family: 'VT323', monospace; font-size: 24px; line-height: 1.3; margi
 
 
 :: FimAto1
-/* DICA: link com "setter": [[texto|Passagem][$variavel to valor]] muda a variável ao clicar. */
+/* DICA: link com "setter": depois do link de colchetes duplos, um terceiro par de colchetes com
+   $variavel to valor muda a variável ao clicar. Veja os dois links abaixo. */
 <<fala "bento" "Os moradores esperam na sala, detetive. A governanta, a filha e o marchand.">>
 <<fala "bento" "Conto pra eles a hora do relógio?">>
 <div class="opcoes">
