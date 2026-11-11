@@ -28,11 +28,14 @@ O `.twee` é a fonte do jogo. O Twine serve para ver o mapa das passagens: impor
 - **Testar a partir de qualquer ponto:** selecione uma passagem e use **Testar a partir daqui** (Test From Here). As variáveis começam como definidas em `StoryInit`.
 - **Comentários `/* DICA: ... */`** dentro das passagens explicam como cada parte funciona. Eles não aparecem no jogo.
 
-## O que testar no protótipo (Ato 1)
+## O que testar no protótipo (Atos 1 e 2)
 
 - O traço dos rabiscos e o tremor do que ainda não foi confirmado.
 - O ritmo do texto e o som dos bipes.
 - As duas armadilhas: aceitar ou questionar Bento na janela e no relógio.
-- Os 3 usos de sentidos e a prévia do relatório no fim.
+- Os 3 usos de sentidos no Ato 1 e o sentido único do Ato 2 (aproximar-se de Celso).
+- As silhuetas imaginadas pela voz e a correção de Bento.
+- As pistas condicionais: o cheiro de chuva em Iracema (só com a janela sentida), o tom com Lívia e o deslize de Celso (só se a hora foi guardada).
+- A prévia do relatório no fim.
 
 Roteiro completo: documento "Escurividência — Roteiro" no Claude.

@@ -52,6 +52,12 @@ A sobreposição é só visual e fica para as últimas etapas. Foram corrigidos 
 
 Tela refeita sem rolagem: a cena fica em cima e a caixa de diálogo fica fixa embaixo. As falas anteriores viram até 4 folhas empilhadas, que podem ser relidas rolando para cima, com a seta ↑, deslizando o dedo ou clicando numa folha. As opções ficaram em duas colunas.
 
+## Sessão 2 — 2026-11-11
+
+- **vamos para o próximo passo**
+
+Ato 2 criado: hub da sala e entrevistas com Iracema, Lívia e Celso, cada um com voz própria (altura e velocidade). A silhueta imaginada pela voz aparece e é apagada quando Bento corrige. Pistas: carro de Celso (só com a janela sentida), motivo (só com empatia), deslize da hora (só se a hora foi guardada) e lama nos sapatos (o sentido único do Ato 2). O relatório de prévia cobre os dois atos e cita os ídolos da tribo de Bacon nas silhuetas.
+
 ## Pendências para as últimas etapas
 
 - Organizar o mapa de passagens no Twine (setas sobrepostas).

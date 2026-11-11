@@ -32,6 +32,12 @@ Escurividência
 <<set $janelaAberta to false>>
 <<set $tintaFresca to false>>
 <<set $revelouHora to false>>
+<<set $sentidosMax to 3>>
+<<set $cenaAtelie to []>>
+<<set $carroCelso to false>>
+<<set $motivo to false>>
+<<set $lamaCelso to false>>
+<<set $deslize to false>>
 
 
 :: Story JavaScript [script]
@@ -46,11 +52,15 @@ Config.passages.nobr = true;
 var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- VOZES (bipes estilo Undertale) ----------
-   DICA: freq = altura do bipe em Hz (grave ~100, agudo ~400). Personagem novo = linha nova aqui. */
+   DICA: freq = altura do bipe em Hz (grave ~100, agudo ~400); vel = ms por letra (padrão 32).
+   Personagem novo = linha nova aqui. */
 setup.vozes = {
-  tome:  { nome: 'TOMÉ',  freq: 110 },
-  bento: { nome: 'BENTO', freq: 330 },
-  narr:  { nome: '',      freq: 0 }
+  tome:    { nome: 'TOMÉ',    freq: 110 },
+  bento:   { nome: 'BENTO',   freq: 330, vel: 24 },
+  iracema: { nome: 'IRACEMA', freq: 85,  vel: 55 },
+  livia:   { nome: 'LÍVIA',   freq: 420, vel: 38 },
+  celso:   { nome: 'CELSO',   freq: 220 },
+  narr:    { nome: '',        freq: 0 }
 };
 
 var audio = null;
@@ -92,6 +102,13 @@ Macro.add('desenha', {
     V.cena.pushUnique(el);
     if (firme) V.firme.pushUnique(el);
     $('<span class="desenho" hidden>').attr('data-el', el).attr('data-firme', firme ? '1' : '').appendTo(this.output);
+  }
+});
+
+/* <<apaga "elemento">> : o rabisco some neste ponto da conversa (ex.: silhueta imaginada errada) */
+Macro.add('apaga', {
+  handler: function () {
+    $('<span class="desenho" hidden>').attr('data-el', this.args[0]).attr('data-apaga', '1').appendTo(this.output);
   }
 });
 
@@ -157,7 +174,15 @@ setup.formas = {
   rachadura: [[[510,366],[522,378],[516,389]], [[528,368],[524,382]]],
   coroa: [[[520,359],[520,348]], [[514,348],[526,348]]],
   mesa: [[[60,250],[175,238],[195,268],[72,282],[60,250]], [[72,282],[74,345]], [[195,268],[192,330]], [[60,250],[62,305]], [[95,258],[125,252]], [[105,266],[140,259]]],
-  marca: [circ(165,252,8,10)]
+  marca: [circ(165,252,8,10)],
+  /* silhuetas do Ato 2: "...Voz" = o que Tomé imagina pela voz; sem sufixo = o que Bento descreve */
+  iracemaVoz: [circ(400,95,34,18), [[330,140],[470,140],[500,330],[300,330],[330,140]], [[340,330],[335,410]], [[460,330],[465,410]], [[330,150],[275,300]], [[470,150],[525,300]]],
+  iracema: [circ(370,250,15,14), [[380,262],[425,270],[445,320],[455,410],[385,410],[392,320],[380,262]], [[395,300],[350,330],[345,410]]],
+  liviaVoz: [circ(400,250,20,14), [[385,272],[415,272],[425,350],[375,350],[385,272]], [[390,350],[390,410]], [[410,350],[410,410]], [[385,280],[360,330]], [[415,280],[440,330]]],
+  livia: [circ(400,85,20,14), [[380,80],[372,150]], [[420,80],[428,150]], [[385,108],[415,108],[440,410],[360,410],[385,108]], [[388,120],[365,160],[392,98]], [[412,120],[435,160],[408,98]]],
+  celsoVoz: [circ(400,215,22,14), [[380,240],[420,240],[450,320],[430,380],[370,380],[350,320],[380,240]], [[385,380],[385,410]], [[415,380],[415,410]], [[378,255],[330,300]], [[422,255],[470,300]]],
+  celso: [circ(400,40,18,14), [[375,62],[425,62],[425,260],[375,260],[375,62]], [[385,260],[385,410]], [[415,260],[415,410]], [[375,70],[365,240]], [[425,70],[435,240]]],
+  sapatos: [[[365,400],[390,404],[392,412],[362,412],[365,400]], [[410,404],[435,400],[438,412],[408,412],[410,404]]]
 };
 
 /* texto alternativo da cena para leitores de tela */
@@ -166,7 +191,11 @@ setup.desc = {
   cavalete: 'um cavalete tombado', quadro: 'um quadro na parede do fundo', caverna: 'no quadro, uma caverna com sombras',
   janela: 'uma janela na parede direita', tranca: 'uma tranca na janela, que ninguém viu', fresta: 'a janela entreaberta',
   relogio: 'um relógio de bolso no chão, às nove e dez', rachadura: 'rachaduras no vidro do relógio, que ninguém viu',
-  coroa: 'a coroa do relógio puxada para fora', mesa: 'uma mesa de tintas à esquerda', marca: 'uma marca redonda vazia na mesa'
+  coroa: 'a coroa do relógio puxada para fora', mesa: 'uma mesa de tintas à esquerda', marca: 'uma marca redonda vazia na mesa',
+  iracemaVoz: 'um homem enorme, imaginado pela voz', iracema: 'uma senhora pequena e curvada, de bengala',
+  liviaVoz: 'uma criança, imaginada pela voz', livia: 'uma mulher adulta, com as mãos no rosto',
+  celsoVoz: 'um homem baixo e gentil, imaginado pela voz', celso: 'um homem alto e rígido, mãos nos bolsos',
+  sapatos: 'sapatos encharcados de lama'
 };
 
 setup._vistos = new Set();    /* elementos que já apareceram */
@@ -290,7 +319,8 @@ function rever(passo) {
   if (setup._ver === setup._log.length - 1 && setup._aguardando) $('#passages .palco .caixa').addClass('espera');
 }
 
-function digitar(el, texto, freq, tok, fim) {
+function digitar(el, texto, voz, tok, fim) {
+  var freq = voz.freq, vel = voz.vel || 32;
   if (reduz) { el.textContent = texto; return fim(); }
   var n = 0;
   setup._digitando = true;
@@ -302,7 +332,7 @@ function digitar(el, texto, freq, tok, fim) {
     var c = texto.charAt(n - 1);
     if (/[A-Za-zÀ-ÿ0-9]/.test(c) && n % 2) bipe(freq);
     if (n >= texto.length) { setup._digitando = false; return fim(); }
-    setTimeout(passo, PONT.test(c) ? 180 : 32);
+    setTimeout(passo, PONT.test(c) ? 180 : vel);
   })();
 }
 
@@ -312,7 +342,7 @@ $(document).on(':passagedisplay', function () {
   setup._aguardando = null;
   setup._digitando = false;
   var itens = $('#passages').find('.fala, .desenho').toArray();
-  var pend = itens.filter(function (e) { return e.classList.contains('desenho'); })
+  var pend = itens.filter(function (e) { return e.classList.contains('desenho') && !e.dataset.apaga; })
                   .map(function (e) { return { el: e.dataset.el, firme: !!e.dataset.firme }; });
   setup.desenharCena(pend);
   var $opc = $('#passages .opcoes');
@@ -330,7 +360,9 @@ $(document).on(':passagedisplay', function () {
     if (i >= itens.length) { $opc.addClass('mostrar'); $opc.find('a').first().trigger('focus'); return; }
     var it = itens[i++];
     if (it.classList.contains('desenho')) {
-      pend.shift();
+      /* apagar só aqui (e não na macro) mantém o rabisco visível até este ponto da conversa */
+      if (it.dataset.apaga) State.variables.cena.delete(it.dataset.el);
+      else pend.shift();
       setup.desenharCena(pend);
       return setTimeout(prox, reduz ? 0 : 900);
     }
@@ -341,7 +373,7 @@ $(document).on(':passagedisplay', function () {
     mostrarFala();
     var $c = $('#passages .palco .caixa');
     $('#passages .palco .sr').text((vozDe(quem).nome ? vozDe(quem).nome + ': ' : '') + texto);
-    digitar($c.find('.texto')[0], texto, vozDe(quem).freq, tok, function () {
+    digitar($c.find('.texto')[0], texto, vozDe(quem), tok, function () {
       if (i >= itens.length || itens[i].classList.contains('desenho')) return prox();
       $c.addClass('espera');
       setup._aguardando = function () { $c.removeClass('espera'); prox(); };
@@ -706,14 +738,155 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "bento" "Os moradores esperam na sala, detetive. A governanta, a filha e o marchand.">>
 <<fala "bento" "Conto pra eles a hora do relógio?">>
 <div class="opcoes">
-[[Conte.|FimPrototipo][$revelouHora to true]]
-[[Guarde. Quem souber a hora sem ouvir de nós, sabe demais.|FimPrototipo][$revelouHora to false]]
+[[Conte.|Sala][$revelouHora to true]]
+[[Guarde. Quem souber a hora sem ouvir de nós, sabe demais.|Sala][$revelouHora to false]]
 </div>
+
+
+:: Sala
+/* DICA: hub do Ato 2. Na primeira visita, o desenho do ateliê é guardado em $cenaAtelie
+   (o Ato 3 o traz de volta) e o Ato 2 ganha 1 sentido novo, só para "Aproximar-se" de Celso.
+   A cena é limpa a cada visita: cada entrevista desenha a sua silhueta. */
+<<if visited() is 1>><<set $cenaAtelie to clone($cena)>><</if>>
+<<set $cena to []>>
+<<if visited() is 1>>
+<<fala "narr" "A sala de estar. Cheiro de café frio e três respirações diferentes.">>
+<<fala "tome" "Antes de cada um falar, eu já vou ter desenhado um rosto. Me corrija, Bento.">>
+<<set $sentidos to 1, $sentidosMax to 1>>
+<<elseif visited("Iracema", "Livia", "Celso") lt 3>>
+<<fala "tome" "Quem falta?">>
+<<else>>
+<<fala "bento" "Já ouvimos os três, detetive.">>
+<</if>>
+<div class="opcoes">
+<<if not visited("Iracema")>>[[A governanta|Iracema]]<</if>>
+<<if not visited("Livia")>>[[A filha|Livia]]<</if>>
+<<if not visited("Celso")>>[[O marchand|Celso]]<</if>>
+
+<<if visited("Iracema", "Livia", "Celso") gt 0>>[[Encerrar as entrevistas|FimPrototipo]]<</if>>
+</div>
+
+
+:: Iracema
+/* DICA: a silhueta imaginada (iracemaVoz) é desenhada antes da fala e apagada com <<apaga>>
+   quando Bento corrige. "A senhora cheira a chuva" só existe se a janela foi sentida no Ato 1. */
+<<if visited() is 1>>
+<<desenha "iracemaVoz">>
+<<fala "iracema" "Fiquei na cozinha a noite toda, doutor. Não ouvi nada. Achei o patrão às dez.">>
+<<fala "tome" "Voz de fundo de poço. Um homem grande, imagino.">>
+<<fala "bento" "É uma senhora baixinha, detetive. Curvada, de bengala.">>
+<<apaga "iracemaVoz">>
+<<desenha "iracema">>
+<<fala "tome" "A voz desenhou um gigante. Eu acreditei no desenho.">>
+<<else>>
+<<fala "iracema" "Mais alguma coisa, doutor?">>
+<</if>>
+<div class="opcoes">
+<<if $janelaAberta and not visited("IracemaChuva")>>[[A senhora cheira a chuva.|IracemaChuva]]<</if>>
+<<if not visited("IracemaCerteza")>>[[A senhora tem certeza?|IracemaCerteza]]<</if>>
+[[Obrigado.|Sala]]
+</div>
+
+
+:: IracemaCerteza
+<<fala "iracema" "Tenho, doutor.">>
+<<fala "tome" "Certeza não é prova. Mas também não é mentira.">>
+<div class="opcoes">[[Voltar à conversa|Iracema]]</div>
+
+
+:: IracemaChuva
+<<set $carroCelso to true>>
+<<fala "tome" "A senhora cheira a chuva, dona Iracema. O mesmo cheiro que entrava pela janela do ateliê.">>
+<<fala "iracema" "...">>
+<<fala "iracema" "Saí às oito, doutor. Minha irmã está doente. Voltei às quinze para as dez. Se o patrão soubesse, me mandava embora.">>
+<<fala "iracema" "Lá pelas oito e meia, eu já no ponto do ônibus, vi um carro parado na rua dos fundos. O carro do seu Celso.">>
+<<fala "tome" "Ela mentiu por medo, não por culpa. E a mentira escondia a melhor coisa que ela viu.">>
+<div class="opcoes">[[Voltar à conversa|Iracema]]</div>
+
+
+:: Livia
+/* DICA: escolha de tom. Empatia abre o motivo ($motivo); pressão fecha a testemunha.
+   As duas voltam direto para a sala: não há segunda chance com Lívia. */
+<<desenha "liviaVoz">>
+<<fala "livia" "Briguei com ele, sim. Às sete e meia. Depois fui embora.">>
+<<fala "livia" "A tinta azul nas mãos dele... é minha.">>
+<<fala "tome" "Voz fina, tremendo. Uma menina.">>
+<<fala "bento" "É uma mulher adulta, detetive. Está chorando.">>
+<<apaga "liviaVoz">>
+<<desenha "livia">>
+<<fala "tome" "Choro afina a voz. E eu afinei a idade junto.">>
+<div class="opcoes">
+[[Ninguém aqui decidiu nada ainda. Por que brigaram?|LiviaEmpatia]]
+[[A tinta é sua. A briga foi sua. Por que eu não acreditaria que foi você?|LiviaPressao]]
+</div>
+
+
+:: LiviaEmpatia
+<<set $motivo to true>>
+<<fala "livia" "Eu pintava cópias. Dos quadros do meu pai, de outros pintores. O Celso vendia como originais.">>
+<<fala "livia" "Meu pai descobriu. Pintou aquela caverna em dois dias e me disse: tudo o que vendemos são sombras.">>
+<<fala "livia" "Amanhã ele ia contar tudo. Denunciar o Celso. E me denunciar junto.">>
+<<fala "tome" "Um quadro novo, uma denúncia marcada. Agora há um motivo nesta casa que não é seu.">>
+<div class="opcoes">[[Voltar à sala|Sala]]</div>
+
+
+:: LiviaPressao
+<<fala "livia" "Pense o que quiser.">>
+<<fala "narr" "Lívia cruza os braços e não diz mais nada.">>
+<<fala "tome" "A tinta, a briga, o choro. Tudo aponta para ela. Talvez aponte demais.">>
+<div class="opcoes">[[Voltar à sala|Sala]]</div>
+
+
+:: Celso
+/* DICA: o deslize depende de $revelouHora (escolhido no fim do Ato 1).
+   "Aproximar-se" gasta o único sentido do Ato 2. */
+<<if visited() is 1>>
+<<desenha "celsoVoz">>
+<<fala "celso" "Uma tragédia. Eu estava na galeria das nove às nove e meia, há trinta pessoas que me viram.">>
+<<fala "celso" "Cheguei aqui agora, quando soube.">>
+<<fala "tome" "Voz macia, sem pressa. Um homem baixo, gentil.">>
+<<fala "bento" "É alto, detetive. Muito rígido. Não tira as mãos dos bolsos.">>
+<<apaga "celsoVoz">>
+<<desenha "celso">>
+<<fala "tome" "Gentileza na voz não diz nada do corpo. Nem da consciência.">>
+<<else>>
+<<fala "celso" "Algo mais, detetive?">>
+<</if>>
+<div class="opcoes">
+<<if not visited("CelsoHora")>>[[A que horas o senhor acha que ele morreu?|CelsoHora]]<</if>>
+<<if $sentidos gt 0>>[[Aproximar-se|CelsoPerto]]<</if>>
+[[Obrigado, senhor Marinho.|Sala]]
+<<set _semLink to true>><<include "PainelSentidos">>
+</div>
+
+
+:: CelsoHora
+<<if not $revelouHora>>
+<<set $deslize to true>>
+<<fala "celso" "Ora, às nove e dez, não? Quando eu estava na galeria.">>
+<<fala "narr" "Silêncio.">>
+<<fala "tome" "Ninguém disse a hora para ele, Bento. Ninguém.">>
+<<else>>
+<<fala "celso" "Às nove e dez, como o seu assistente disse.">>
+<<fala "tome" "Como o meu assistente disse. Claro.">>
+<</if>>
+<div class="opcoes">[[Voltar à conversa|Celso]]</div>
+
+
+:: CelsoPerto
+<<set $sentidos-->>
+<<set $lamaCelso to true>>
+<<fala "narr" "Tomé dá dois passos à frente. O chão range sob os pés de Celso.">>
+<<fala "tome" "Seus sapatos fazem barulho de água, senhor Marinho. E o senhor cheira a terra de jardim.">>
+<<desenha "sapatos" "firme">>
+<<fala "celso" "Chove lá fora, detetive.">>
+<<fala "tome" "Na rua da frente há calçada. Terra, só no jardim dos fundos.">>
+<div class="opcoes">[[Voltar à conversa|Celso]]</div>
 
 
 :: FimPrototipo
 /* DICA: semente do relatório final. Cada <<if>> lê uma variável e escolhe o texto filosófico. */
-<<fala "narr" "Fim do protótipo do Ato 1.">>
+<<fala "narr" "Fim do protótipo dos Atos 1 e 2.">>
 <div class="opcoes">
 <div class="relatorio">
 <h2>RELATÓRIO (PRÉVIA)</h2>
@@ -726,6 +899,11 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <p>Janela aberta: <<if $janelaAberta>>descoberta<<else>>não descoberta<</if>></p>
 <p>Tinta fresca no quadro: <<if $tintaFresca>>descoberta<<else>>não descoberta<</if>></p>
 <p>Hora do relógio: <<if $revelouHora>>contada às testemunhas<<else>>guardada em segredo<</if>></p>
+<p>Antes de ouvir uma descrição, Tomé desenhou cada testemunha pela voz e errou todas: um gigante, uma criança, um homem gentil. Francis Bacon chamou isso de ídolos da tribo: a mente humana completa o que percebe com o que espera, e toma o próprio palpite por percepção. A imaginação não espera os fatos chegarem; ela os antecipa, às vezes com preconceito.</p>
+<p>Carro de Celso nos fundos: <<if $carroCelso>>descoberto<<else>>não descoberto<</if>></p>
+<p>Motivo (as falsificações): <<if $motivo>>descoberto<<else>>não descoberto<</if>></p>
+<p>Deslize de Celso sobre a hora: <<if $deslize>>percebido<<else>>não aconteceu<</if>></p>
+<p>Lama nos sapatos de Celso: <<if $lamaCelso>>descoberta<<else>>não descoberta<</if>></p>
 </div>
 <<link "Recomeçar">><<run Engine.restart()>><</link>>
 </div>
@@ -736,6 +914,6 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
    Com _semLink verdadeiro, mostra só o contador (sem o link "Usar os sentidos"). */
 <div class="painel-sentidos">
 <div class="rotulo">SENTIDOS</div>
-<div class="contador"><<print "◆".repeat($sentidos) + "◇".repeat(Math.max(0, 3 - $sentidos))>></div>
+<div class="contador"><<print "◆".repeat($sentidos) + "◇".repeat(Math.max(0, $sentidosMax - $sentidos))>></div>
 <<if $sentidos lte 0>><div class="esgotado">esgotados</div><<elseif not _semLink>>[[Usar os sentidos|Sentidos]]<</if>>
 </div>
