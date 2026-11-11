@@ -124,7 +124,16 @@ conf('seta ▶ da barra gira (esquerda → fundo)', r === 'ATELIÊ → AtelieN',
 r = await girar('AtelieO', "document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));");
 conf('tecla ← gira (esquerda → porta)', r === 'ATELIÊ → AtelieS', r);
 r = await girar('Quadro', "");
-conf('fora das paredes a barra fica vazia', r === 'null → Quadro', r);
+conf('de perto de um objeto: barra só com o nome, sem setas', r === 'ATELIÊ → Quadro', r);
+r = (await cmd('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: `(async () => {
+  var State = SugarCube.State, Engine = SugarCube.Engine;
+  Object.assign(State.variables, { desenhos: ['parede', 'mesa', 'corpo', 'relogio', 'coroa'] }); Engine.play('AtelieO'); Engine.play('Relogio');
+  await new Promise(r => setTimeout(r, 900));
+  const svg = document.getElementById('cena');
+  return JSON.stringify({ perto: svg.getAttribute('viewBox') !== '0 0 800 420' && svg.classList.contains('perto'),
+    visiveis: [...svg.querySelectorAll(':scope > g:not(.fora)')].map(g => g.dataset.el).sort(), setas: document.querySelectorAll('#navegacao a').length });
+})()` })).result.result.value;
+conf('selecionar o relógio: câmera se aproxima e só ele (e partes) fica à vista', r === '{"perto":true,"visiveis":["coroa","relogio"],"setas":0}', r);
 
 // ---------- lacunas de lógica: nada se apoia no que o jogador ainda não conhece ----------
 const ver = async (passo, vars) => (await cmd('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: `(async () => {
@@ -147,6 +156,26 @@ r = await ver('CelsoHora', comRelogio); conf('Celso diz a hora com relógio conh
 r = await ver('CelsoHora', semRelogio); conf('revisita a Celso não cria deslize', r.deslize === false && !r.erros, r);
 r = await ver('Reconstrucao', { ...semRelogio, cenaAtelie: [], relogioForjado: false, janelaAberta: false, interpretacoes: 0 });
 conf('reconstrução não cita relógio nem janela desconhecidos', !/relógio|janela/i.test(r.falas) && !r.erros, r);
+
+// ---------- reiniciar com confirmação ----------
+const reini = async acao => (await cmd('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: `(async () => {
+  var State = SugarCube.State, Engine = SugarCube.Engine;
+  Object.assign(State.variables, { prancheta: ['quadro'], desenhos: ['parede'] }); Engine.play('AtelieN');
+  await new Promise(r => setTimeout(r, 300));
+  document.getElementById('reiniciar').click();
+  const aberto = !document.getElementById('confirmar').hidden;
+  ${acao}
+  await new Promise(r => setTimeout(r, 300));
+  return JSON.stringify({ aberto, fechado: document.getElementById('confirmar') ? document.getElementById('confirmar').hidden : null, passagem: State.passage });
+})()` })).result.result.value;
+r = await reini("document.querySelector('#confirmar .nao').click();");
+conf('reiniciar → Não: fecha e continua na partida', r === '{"aberto":true,"fechado":true,"passagem":"AtelieN"}', r);
+r = await reini("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));");
+conf('reiniciar → Esc: fecha e continua na partida', r === '{"aberto":true,"fechado":true,"passagem":"AtelieN"}', r);
+await ev("document.getElementById('reiniciar').click(); document.querySelector('#confirmar .sim').click();");
+await sleep(2500);
+r = await ev("JSON.stringify([State.passage, State.variables.prancheta.length])");
+conf('reiniciar → Sim: volta ao início com a prancheta vazia', r === '["Inicio",0]', r);
 
 console.log(falhas ? falhas + ' falha(s)' : 'tudo certo');
 chrome.kill();

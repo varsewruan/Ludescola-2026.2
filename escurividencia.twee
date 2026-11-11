@@ -14,11 +14,19 @@ Escurividência
 :: StoryInterface
 <!-- DICA: este é o "esqueleto" da tela. Ele substitui a barra lateral padrão do SugarCube.
      #navegacao = barra ◀ CÔMODO ▶ acima da cena (preenchida pela div class="nav" de cada parede).
+     #reiniciar + #confirmar = botão de recomeçar, com confirmação.
      #cena = desenho mental (SVG). #passages = onde cada passagem aparece. Não apague o #passages. -->
 <div id="jogo">
   <div id="navegacao"></div>
   <svg id="cena" viewBox="0 0 800 420" role="img" aria-label="Cena imaginada: vazia"></svg>
   <div id="passages"></div>
+</div>
+<button id="reiniciar" type="button">↺ REINICIAR</button>
+<div id="confirmar" role="alertdialog" aria-modal="true" aria-labelledby="confirmar-texto" hidden>
+  <div class="caixa-confirmar">
+    <p id="confirmar-texto">Recomeçar do início? Tudo o que foi visto e anotado nesta partida se perde.</p>
+    <div class="botoes"><button type="button" class="nao">Não</button><button type="button" class="sim">Sim, recomeçar</button></div>
+  </div>
 </div>
 
 
@@ -245,7 +253,7 @@ setup.verParede = function (p) {
 };
 
 /* DICA: tudo o que pode ir para a prancheta. sentido: true = Tomé conferiu com os sentidos; sem isso = relato.
-   Pista, distração ou nada: o jogo não diz. $foco = elemento selecionado (laço vermelho); cada passagem
+   Pista, distração ou nada: o jogo não diz. $foco = objeto selecionado (cena de perto); cada passagem
    de elemento o define, e setup.verParede o limpa. Quem decide o que anotar é o jogador. */
 setup.LINHAS = 8;
 setup.notas = {
@@ -418,35 +426,52 @@ function grupoTremido(ns, el) {
   return g;
 }
 
-/* ---------- ELEMENTO SELECIONADO ($foco) ----------
-   Um laço vermelho e fino em volta do elemento, como caneta circulando. Fica DENTRO do grupo do
-   elemento: se ele treme, o laço treme junto (uma versão em cada variante do tremido); se é firme, fica parado. */
-function laco(el, rand) {
+/* ---------- CENA DE PERTO ($foco) ----------
+   Selecionar um objeto é como Tomé chegar perto dele: a "câmera" (viewBox do SVG) se aproxima do objeto
+   e de suas partes, e o resto da parede some. Os rabiscos são os mesmos, com o mesmo estado (tremido ou firme).
+   DICA: setup.grupos diz quais rabiscos fazem parte de cada objeto. */
+setup.grupos = {
+  quadro: ['quadro', 'caverna'],
+  cavalete: ['cavalete'],
+  janela: ['janela', 'tranca', 'fresta'],
+  corpo: ['corpo', 'manchas'],
+  relogio: ['relogio', 'rachadura', 'coroa'],
+  mesa: ['mesa', 'marca'],
+  avental: ['avental']
+};
+var VISTA_INTEIRA = [0, 0, 800, 420];
+/* enquadra o objeto com folga, mantendo a proporção da tela (800x420) */
+function vistaDe(foco) {
+  var grupo = setup.grupos[foco];
+  if (!grupo) return VISTA_INTEIRA;
   var xs = [], ys = [];
-  (setup.formas[el] || []).forEach(function (pts) { pts.forEach(function (q) { xs.push(q[0]); ys.push(q[1]); }); });
-  var cx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, cy = (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
-  var rx = (Math.max.apply(null, xs) - Math.min.apply(null, xs)) / 2 + 16, ry = (Math.max.apply(null, ys) - Math.min.apply(null, ys)) / 2 + 14;
-  var ini = rand() * Math.PI * 2, pts = [];
-  for (var i = 0; i <= 30; i++) {   /* um pouco mais de uma volta: a caneta passa do ponto */
-    var a = ini + i / 30 * Math.PI * 2.15;
-    pts.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]);
-  }
-  return pts;
-}
-function marcarFoco(g, el, ns) {
-  var alvos = g.classList.contains('firme') ? [g] : Array.prototype.slice.call(g.querySelectorAll('.var'));
-  alvos.forEach(function (alvo, k) {
-    var rand = rng(hash(el) + 101 * (k + 1)), p = document.createElementNS(ns, 'path');
-    p.setAttribute('d', rabisco(laco(el, rand), rand, alvos.length > 1 ? 5 : 2, 14, 0));
-    p.setAttribute('class', 'foco');
-    alvo.appendChild(p);
-    if (!reduz) {
-      var L = p.getTotalLength();
-      p.style.strokeDasharray = L;
-      p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 500, easing: 'ease-out', fill: 'forwards' });
-    }
+  grupo.forEach(function (el) {
+    (setup.formas[el] || []).forEach(function (pts) { pts.forEach(function (q) { xs.push(q[0]); ys.push(q[1]); }); });
   });
+  var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+  var folga = Math.max(x1 - x0, y1 - y0) * 0.3 + 24, w = x1 - x0 + folga * 2, h = y1 - y0 + folga * 2;
+  if (w / h > 800 / 420) h = w * 420 / 800; else w = h * 800 / 420;
+  return [(x0 + x1 - w) / 2, (y0 + y1 - h) / 2, w, h];
 }
+/* aproxima ou afasta a câmera aos poucos */
+function moverVista(svg, alvo) {
+  var de = (svg.getAttribute('viewBox') || '0 0 800 420').split(/\s+/).map(Number);
+  if (de.every(function (v, i) { return Math.abs(v - alvo[i]) < 0.5; })) return;
+  var tok = svg._vista = {};
+  if (reduz) { svg.setAttribute('viewBox', alvo.join(' ')); svg.style.setProperty('--k', (alvo[2] / 800).toFixed(4)); return; }
+  var t0 = performance.now();
+  (function passo(agora) {
+    if (svg._vista !== tok) return;
+    var t = Math.min(1, (agora - t0) / 600), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    var vb = de.map(function (v, i) { return v + (alvo[i] - v) * e; });
+    svg.setAttribute('viewBox', vb.map(function (v) { return v.toFixed(2); }).join(' '));
+    svg.style.setProperty('--k', (vb[2] / 800).toFixed(4));
+    if (t < 1) requestAnimationFrame(passo);
+  })(t0);
+}
+/* nome do cômodo para a barra, a partir da parede (AtelieN → ATELIÊ) */
+setup.comodos = { Atelie: 'ATELIÊ' };
+setup.nomeComodo = function (parede) { return setup.comodos[String(parede).replace(/[NLSO]$/, '')] || ''; };
 
 /* pend = rabiscos desta passagem que ainda não chegaram na conversa */
 /* Atualiza a cena sem redesenhar o que já está lá: refazer tudo reiniciava o tremido dos rabiscos antigos
@@ -456,6 +481,9 @@ setup.desenharCena = function (pend) {
   var svg = document.getElementById('cena');
   if (!svg) return;
   var V = State.variables, ns = 'http://www.w3.org/2000/svg';
+  var grupo = setup.grupos[V.foco];
+  svg.classList.toggle('perto', !!grupo);
+  moverVista(svg, vistaDe(V.foco));
   var atuais = {};
   Array.prototype.forEach.call(svg.children, function (g) { atuais[g.getAttribute('data-el')] = g; });
   var visiveis = V.cena.filter(function (el) {
@@ -483,15 +511,13 @@ setup.desenharCena = function (pend) {
       }
       setup._estados.add(estado);
     }
-    /* laço vermelho: entra quando o elemento é selecionado, sai quando deixa de ser */
-    var temFoco = !!g.querySelector('.foco');
-    if (V.foco === el && !temFoco) marcarFoco(g, el, ns);
-    if (V.foco !== el && temFoco) g.querySelectorAll('.foco').forEach(function (f) { f.remove(); });
+    /* de perto: o que não é do objeto selecionado some (com transição) */
+    g.classList.toggle('fora', !!grupo && !grupo.includes(el));
     /* _piscar (variável temporária da passagem) = rabiscos que piscam: "isto eu nunca verifiquei" */
     g.classList.toggle('duvida', (State.temporary.piscar || []).includes(el));
   });
   Object.keys(atuais).forEach(function (el) { atuais[el].remove(); });
-  var d = visiveis.map(function (el) { return setup.desc[el]; }).filter(Boolean);
+  var d = visiveis.filter(function (el) { return !grupo || grupo.includes(el); }).map(function (el) { return setup.desc[el]; }).filter(Boolean);
   svg.setAttribute('aria-label', 'Cena imaginada: ' + (d.length ? d.join('; ') : 'vazia'));
   centralizar();
 };
@@ -512,6 +538,13 @@ function centralizar() {
   }
 }
 
+
+/* ---------- REINICIAR (com confirmação) ---------- */
+function fecharConfirmar() { $('#confirmar').attr('hidden', true); $('#reiniciar').trigger('focus'); }
+$(document).on('click', '#reiniciar', function () { $('#confirmar').removeAttr('hidden').find('.nao').trigger('focus'); });
+$(document).on('click', '#confirmar .nao', fecharConfirmar);
+$(document).on('click', '#confirmar .sim', function () { Engine.restart(); });
+$(document).on('click', '#confirmar', function (e) { if (e.target === this) fecharConfirmar(); });   /* clicar fora cancela */
 
 /* ---------- CONDUTOR DO DIÁLOGO ----------
    As falas da passagem ficam escondidas (são só dados). Uma única caixa no fundo da tela
@@ -626,6 +659,8 @@ $(document).on(':passagedisplay', function () {
   var $opc = $('#passages .opcoes');
   /* a barra de navegação mora fora da passagem (acima da cena): cada parede manda a sua */
   var $nav = $('#navegacao').removeClass('mostrar').empty().append($('#passages .nav').children());
+  /* de perto de um objeto: sem setas de girar, só o nome do cômodo */
+  if (!$nav.children().length && setup.grupos[State.variables.foco]) $nav.append($('<span class="lugar">').text(setup.nomeComodo(State.variables.parede)));
   $nav.find('a').first().attr('aria-label', 'Virar à esquerda');
   $nav.find('a').last().attr('aria-label', 'Virar à direita');
   /* junta os links das escolhas num bloco só, para o CSS poder posicioná-los (lista à esquerda) */
@@ -680,6 +715,7 @@ $(document).on('click', '#passages', function (e) {
   avancar();
 });
 $(document).on('keydown', function (e) {
+  if (!$('#confirmar').is('[hidden]')) { if (e.key === 'Escape') fecharConfirmar(); return; }
   if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); rever(-1); return; }
   if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); rever(1); return; }
   /* ← → giram para a parede vizinha (só quando a barra de navegação já está liberada) */
@@ -725,6 +761,16 @@ window.addEventListener('touchend', function (e) {
 html, body { background: #000; color: #fff; height: 100%; overflow: hidden; }
 body { font-family: 'VT323', monospace; font-size: 24px; line-height: 1.3; margin: 0; }
 #jogo { height: 100vh; height: 100dvh; max-width: 860px; margin: 0 auto; padding: 12px 16px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
+#reiniciar { position: fixed; top: 10px; left: 12px; z-index: 50; background: #000; color: #fff; border: 2px solid #fff; font: inherit; font-size: .75em; letter-spacing: 2px; padding: 4px 10px; cursor: pointer; opacity: .6; }
+#reiniciar:hover, #reiniciar:focus { opacity: 1; outline: 1px dotted #fff; outline-offset: 2px; }
+body[data-tags~="inicio"] #reiniciar { display: none; }
+#confirmar { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.8); display: flex; align-items: center; justify-content: center; padding: 16px; }
+#confirmar[hidden] { display: none; }
+.caixa-confirmar { background: #000; border: 3px solid #fff; padding: 16px 20px; max-width: 420px; }
+.caixa-confirmar p { margin: 0 0 14px; line-height: 1.4; }
+.caixa-confirmar .botoes { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
+.caixa-confirmar button { background: #000; color: #fff; border: 2px solid #fff; font: inherit; padding: 6px 14px; cursor: pointer; }
+.caixa-confirmar button:hover, .caixa-confirmar button:focus { background: #fff; color: #000; }
 #navegacao { flex: none; display: flex; justify-content: center; align-items: center; gap: 28px; min-height: 1.8em; font-size: 1.5em; letter-spacing: 6px; }
 #navegacao a, #navegacao a:visited { color: #fff; text-decoration: none; padding: 0 10px; }
 #navegacao a:hover, #navegacao a:focus { outline: 1px dotted #fff; }
@@ -735,23 +781,26 @@ body[data-tags~="inicio"] #navegacao { display: none; }
 #passages { flex: 0 0 auto; margin: 0; padding: 0; }
 .passage { font-size: 1em; line-height: 1.3; }   /* o SugarCube usa 1.75 por padrão, alto demais para a lista */
 
-#cena path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#cena path.foco { stroke: #e0281e; stroke-width: 1.3; }
+#cena path { fill: none; stroke: #fff; stroke-width: calc(2px * var(--k, 1)); stroke-linecap: round; stroke-linejoin: round; }
+/* cena de perto: a câmera aproxima e o resto some. --k (largura da vista / 800) afina os traços na mesma
+   proporção do zoom, para não engrossarem; as espessuras acima são multiplicadas por ele. */
+#cena > g { transition: opacity .4s; }
+#cena > g.fora { opacity: 0; }
 
 /* certeza: traço limpo */
-#cena .firme path.eco { stroke-width: 1; opacity: .45; }
+#cena .firme path.eco { stroke-width: calc(1px * var(--k, 1)); opacity: .45; }
 
 /* incerteza: rabisco confuso que inclina, alterna entre duas versões e muda de espessura.
    DICA: ajuste os graus de "inclina", a velocidade de "ferve" e as espessuras de "respira". */
 #cena .tremido { transform-box: fill-box; transform-origin: center; animation: inclina var(--dur, 2.4s) ease-in-out infinite alternate; }
 #cena .tremido .var { animation: ferve .7s steps(1) infinite; }
 #cena .tremido .var.b { animation-delay: -.35s; }
-#cena .tremido path.grosso { stroke-width: 4; animation: respira 1.4s ease-in-out infinite alternate; }
-#cena .tremido path.medio  { stroke-width: 2.5; animation: respira 1.1s ease-in-out infinite alternate-reverse; }
-#cena .tremido path.fino   { stroke-width: 1.2; opacity: .7; }
+#cena .tremido path.grosso { stroke-width: calc(4px * var(--k, 1)); animation: respira 1.4s ease-in-out infinite alternate; }
+#cena .tremido path.medio  { stroke-width: calc(2.5px * var(--k, 1)); animation: respira 1.1s ease-in-out infinite alternate-reverse; }
+#cena .tremido path.fino   { stroke-width: calc(1.2px * var(--k, 1)); opacity: .7; }
 @keyframes inclina { from { transform: rotate(-2.5deg) translate(-2px, 1px); } to { transform: rotate(2.5deg) translate(2px, -1px); } }
 @keyframes ferve { 0% { opacity: 1; } 50% { opacity: 0; } }
-@keyframes respira { from { stroke-width: 1.2; } to { stroke-width: 5; } }
+@keyframes respira { from { stroke-width: calc(1.2px * var(--k, 1)); } to { stroke-width: calc(5px * var(--k, 1)); } }
 
 /* falas: os elementos da macro são só dados; o que aparece é o .palco */
 .fala { display: none; }
@@ -781,10 +830,9 @@ body[data-tags~="inicio"] #navegacao { display: none; }
 /* esconde cada bloco direto (e não o .opcoes): com "display: contents" o Chrome não repassa a visibilidade herdada */
 .opcoes:not(.mostrar) > * { visibility: hidden; }
 .opcoes a, .opcoes a:visited { display: block; color: #fff; text-decoration: none; padding: 2px 0 2px 1.4em; line-height: 1.25; position: relative; }
-.opcoes a:hover::before, .opcoes a:focus::before { content: '▶'; position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
-/* linha fina à esquerda da escolha sob o mouse (ou com foco): mostra onde ela começa e termina, mesmo quebrando linha */
+.opcoes a:hover::before, .opcoes a:focus::before { content: '▶'; position: absolute; left: 0; top: 50%; transform: translateY(-50%); animation: aponta .8s ease-in-out infinite; }
+@keyframes aponta { 0%, 100% { transform: translate(-3px, -50%); } 50% { transform: translate(2px, -50%); } }
 .opcoes a, .opcoes a:visited { margin-bottom: 14px; }
-.opcoes a:hover, .opcoes a:focus { background: linear-gradient(#fff, #fff) no-repeat 1.05em 3px / 1px calc(100% - 6px); }
 .opcoes a:last-child { margin-bottom: 0; }
 .opcoes a:focus { outline: 1px dotted #fff; }
 /* o SugarCube pinta links em foco/hover de azul sublinhado (html[data-outlines] a:focus): aqui ficam brancos */
@@ -803,7 +851,7 @@ html .opcoes a:hover, html .opcoes a:focus, html #navegacao a:hover, html #naveg
 .titulo { font-size: 3em; text-align: center; margin: 1em 0 .2em; letter-spacing: 4px; }
 .aviso { opacity: .6; text-align: center; font-size: .8em; margin-top: 2em; }
 .inicio .opcoes { grid-template-columns: 1fr; }
-.inicio .opcoes a { text-align: center; padding-left: 0; background: none; }
+.inicio .opcoes a { text-align: center; padding-left: 0; }
 /* tela inicial (passagem com a tag "inicio"): sem cena, título no centro da tela */
 body[data-tags~="inicio"] #cena { display: none; }
 body[data-tags~="inicio"] #passages { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; }
@@ -837,6 +885,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
   #cena .tremido, #cena .tremido .var, #cena .tremido path { animation: none; }
   #cena .tremido .var.b { display: none; }
   .caixa.espera::after { animation: none; }
+  .opcoes a::before { animation: none !important; }
 }
 
 :: Inicio [inicio]
