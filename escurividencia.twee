@@ -397,13 +397,13 @@ window.addEventListener('touchend', function (e) {
 /* DICA: no Twine, fica em História > Folha de estilo (Story > Stylesheet). Todo o visual preto e branco está aqui. */
 @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
 
-/* a tela nunca rola: cena em cima (encolhe se precisar), diálogo e opções embaixo */
+/* a tela nunca rola: cena no centro (encolhe se precisar), diálogo logo abaixo, escolhas à esquerda e sentidos à direita */
 html, body { background: #000; color: #fff; height: 100%; overflow: hidden; }
 body { font-family: 'VT323', monospace; font-size: 24px; line-height: 1.3; margin: 0; }
-#jogo { height: 100vh; height: 100dvh; max-width: 860px; margin: 0 auto; padding: 12px 16px; box-sizing: border-box; display: flex; flex-direction: column; }
-#cena { flex: 1 1 0; min-height: 120px; width: 100%; display: block; }
+#jogo { height: 100vh; height: 100dvh; max-width: 860px; margin: 0 auto; padding: 12px 16px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
+#cena { flex: 0 1 52vh; min-height: 140px; width: 100%; display: block; margin-bottom: 4px; }
 #passages { flex: 0 0 auto; margin: 0; padding: 0; }
-.passage { font-size: 1em; }
+.passage { font-size: 1em; line-height: 1.3; }   /* o SugarCube usa 1.75 por padrão, alto demais para a lista */
 
 #cena path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -435,14 +435,18 @@ body { font-family: 'VT323', monospace; font-size: 24px; line-height: 1.3; margi
 @keyframes pisca { 50% { opacity: 0; } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* opções em duas colunas, como os menus do Undertale */
-.opcoes { visibility: hidden; margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
+/* escolhas em lista à esquerda; painel dos sentidos à direita */
+.opcoes { visibility: hidden; margin-top: 10px; display: grid; grid-template-columns: 1fr auto; column-gap: 32px; align-items: start; }
+.opcoes > a { grid-column: 1; }
 .opcoes.mostrar { visibility: visible; }
-.opcoes a, .opcoes a:visited { display: block; color: #fff; text-decoration: none; padding: 3px 0 3px 1.4em; position: relative; }
+.opcoes a, .opcoes a:visited { display: block; color: #fff; text-decoration: none; padding: 2px 0 2px 1.4em; line-height: 1.25; position: relative; }
 .opcoes a:hover::before, .opcoes a:focus::before { content: '▶'; position: absolute; left: 0; }
 .opcoes a:focus { outline: 1px dotted #fff; }
-.sentidos, .relatorio { grid-column: 1 / -1; }
-.sentidos { margin-top: 6px; opacity: .8; }
+.relatorio { grid-column: 1 / -1; }
+.painel-sentidos { grid-column: 2; grid-row: 1 / span 30; text-align: right; border: 3px solid #fff; padding: 8px 14px; min-width: 9em; }
+.painel-sentidos .rotulo { font-size: .8em; letter-spacing: 2px; opacity: .8; }
+.painel-sentidos .contador { font-size: 1.3em; letter-spacing: 6px; margin: 2px 0 4px; }
+.painel-sentidos .esgotado { opacity: .6; }
 
 .titulo { font-size: 3em; text-align: center; margin: 1em 0 .2em; letter-spacing: 4px; }
 .aviso { opacity: .6; text-align: center; font-size: .8em; margin-top: 2em; }
@@ -456,7 +460,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 .relatorio h2 { margin: 0 0 8px; font-weight: normal; letter-spacing: 2px; }
 .relatorio p { margin: 6px 0; }
 
-@media (max-width: 560px) { .opcoes { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .opcoes { grid-template-columns: 1fr; } .painel-sentidos { grid-column: 1; grid-row: auto; text-align: left; margin-top: 8px; } }
 @media (prefers-reduced-motion: reduce) {
   #cena .tremido, #cena .tremido .var, #cena .tremido path { animation: none; }
   #cena .tremido .var.b { display: none; }
@@ -503,9 +507,9 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<if not visited("Janela")>>[[A parede da direita|Janela]]<</if>>
 <<if not visited("Relogio")>>[[O chão|Relogio]]<</if>>
 <<if not visited("Mesa")>>[[A parede da esquerda|Mesa]]<</if>>
-<<if $sentidos gt 0>>[[Usar os sentidos|Sentidos]]<</if>>
+
 <<if visited("Corpo", "Cavalete", "Quadro", "Janela", "Relogio", "Mesa") gt 0>>[[Ir até as testemunhas|FimAto1]]<</if>>
-<div class="sentidos">Sentidos: <<print "◆".repeat($sentidos) + "◇".repeat(Math.max(0, 3 - $sentidos))>></div>
+<<include "PainelSentidos">>
 </div>
 
 
@@ -614,6 +618,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<if visited("Mesa") and not visited("CheirarMesa")>>[[Cheirar a mesa|CheirarMesa]]<</if>>
 <<if not visited("OuvirSala")>>[[Ouvir a sala|OuvirSala]]<</if>>
 [[Voltar|Atelie]]
+<<set _semLink to true>><<include "PainelSentidos">>
 </div>
 
 
@@ -702,4 +707,14 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <p>Hora do relógio: <<if $revelouHora>>contada às testemunhas<<else>>guardada em segredo<</if>></p>
 </div>
 <<link "Recomeçar">><<run Engine.restart()>><</link>>
+</div>
+
+
+:: PainelSentidos
+/* DICA: painel incluído com <<include "PainelSentidos">> no hub do ateliê e na tela dos sentidos.
+   Com _semLink verdadeiro, mostra só o contador (sem o link "Usar os sentidos"). */
+<div class="painel-sentidos">
+<div class="rotulo">SENTIDOS</div>
+<div class="contador"><<print "◆".repeat($sentidos) + "◇".repeat(Math.max(0, 3 - $sentidos))>></div>
+<<if $sentidos lte 0>><div class="esgotado">esgotados</div><<elseif not _semLink>>[[Usar os sentidos|Sentidos]]<</if>>
 </div>
