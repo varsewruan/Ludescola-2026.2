@@ -353,37 +353,48 @@ function grupoTremido(ns, el) {
 }
 
 /* pend = rabiscos desta passagem que ainda não chegaram na conversa */
+/* Atualiza a cena sem redesenhar o que já está lá: refazer tudo reiniciava o tremido dos rabiscos antigos
+   (um "salto" a cada rabisco novo). Só entra o que é novo, só é trocado o que mudou de estado e sai o que deixou a cena. */
 setup.desenharCena = function (pend) {
   pend = pend || [];
   var svg = document.getElementById('cena');
   if (!svg) return;
   var V = State.variables, ns = 'http://www.w3.org/2000/svg';
-  svg.textContent = '';
+  var atuais = {};
+  Array.prototype.forEach.call(svg.children, function (g) { atuais[g.getAttribute('data-el')] = g; });
   var visiveis = V.cena.filter(function (el) {
     return !pend.some(function (p) { return p.el === el && p.novo; });
   });
   visiveis.forEach(function (el) {
     var firmeAdiado = pend.some(function (p) { return p.el === el && p.firme; });
     var firme = V.firme.includes(el) && !firmeAdiado;
-    var g = firme ? grupoFirme(ns, el) : grupoTremido(ns, el);
-    g.classList.add(firme ? 'firme' : 'tremido');
-    /* _piscar (variável temporária da passagem) = rabiscos que piscam: "isto eu nunca verifiquei" */
-    if ((State.temporary.piscar || []).includes(el)) g.classList.add('duvida');
-    svg.appendChild(g);
-    var estado = el + (firme ? '|f' : '|t');
-    if (!setup._estados.has(estado) && !reduz) {
-      /* traça o rabisco na hora em que ele surge (ou quando é confirmado e fica firme) */
-      g.querySelectorAll('path').forEach(function (p) {
-        var L = p.getTotalLength();
-        p.style.strokeDasharray = L;
-        p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 1200, easing: 'ease-out', fill: 'forwards' });
-      });
+    var g = atuais[el];
+    delete atuais[el];
+    if (!g || g.classList.contains('firme') !== firme) {
+      if (g) g.remove();
+      g = firme ? grupoFirme(ns, el) : grupoTremido(ns, el);
+      g.classList.add(firme ? 'firme' : 'tremido');
+      g.setAttribute('data-el', el);
+      svg.appendChild(g);
+      var estado = el + (firme ? '|f' : '|t');
+      if (!setup._estados.has(estado) && !reduz) {
+        /* traça o rabisco na hora em que ele surge (ou quando é confirmado e fica firme) */
+        g.querySelectorAll('path').forEach(function (p) {
+          var L = p.getTotalLength();
+          p.style.strokeDasharray = L;
+          p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 1200, easing: 'ease-out', fill: 'forwards' });
+        });
+      }
+      setup._estados.add(estado);
     }
-    setup._estados.add(estado);
+    /* _piscar (variável temporária da passagem) = rabiscos que piscam: "isto eu nunca verifiquei" */
+    g.classList.toggle('duvida', (State.temporary.piscar || []).includes(el));
   });
+  Object.keys(atuais).forEach(function (el) { atuais[el].remove(); });
   var d = visiveis.map(function (el) { return setup.desc[el]; }).filter(Boolean);
   svg.setAttribute('aria-label', 'Cena imaginada: ' + (d.length ? d.join('; ') : 'vazia'));
 };
+
 
 /* ---------- CONDUTOR DO DIÁLOGO ----------
    As falas da passagem ficam escondidas (são só dados). Uma única caixa no fundo da tela
