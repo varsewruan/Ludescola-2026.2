@@ -70,6 +70,12 @@ A narração ficou entre duas linhas tracejadas, e os pensamentos de Tomé (`<<f
 
 Revisão de 39 falas: Tomé fala como detetive, curto e prático; reflexões viraram pensamento ou foram cortadas; a reconstrução do Ato 3 e as lições dos finais ficaram em pensamento. Nas armadilhas da janela e do relógio, a frase do narrador e a escolha genérica deram lugar a um pensamento de dúvida e a perguntas concretas ("Você chegou a ver a tranca?", "O vidro trincou?"). Depois de aceitar, Tomé completa a cena sozinho ("Fechada e trancada", "Vidro estilhaçado") em vez de o narrador apontar o erro.
 
+- **jogo fácil e linear; redesenho para exploração por cômodos (estilo escape room)** / **8 linhas. pode começar pelo ateliê**
+
+Decisões: cômodos como cubos de 4 paredes; uma prancheta de 8 linhas onde Bento anota o que Tomé pede (o jogador decide o que vale anotar); sentidos livres; poucos quebra-cabeças; Tomé reage de forma imparcial, sem dizer o que é útil; personagens aparecem na parede onde estão. Mapa aprovado: ateliê, jardim, cozinha, entrada, sala e estúdio de Lívia.
+
+Feito o ateliê: 4 paredes vistas de frente (fundo, direita, porta, esquerda), cada elemento com tocar, cheirar e uma nota possível, distrações com o mesmo peso das pistas, armadilhas da janela e do relógio e a prancheta sempre à vista. Por enquanto a porta leva ao Ato 2 antigo, e a escolha sobre a hora deixou de entregar o truque.
+
 ## Pendências para as últimas etapas
 
 - Organizar o mapa de passagens no Twine (setas sobrepostas).

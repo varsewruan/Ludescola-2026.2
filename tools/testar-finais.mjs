@@ -75,6 +75,36 @@ r = await ev(`(async () => { Object.assign(State.variables, ${JSON.stringify(tud
   document.querySelector('.opcoes a').click(); await new Promise(r => setTimeout(r, 300));
   return JSON.stringify([State.variables.citadas, State.variables.provas, SugarCube.State.passage]); })()`);
 conf('marcar caixas e apresentar → $citadas', r === '[["relogio","deslize","tinta"],2,"Defesa"]', r);
+
+// ---------- ateliê em paredes e prancheta ----------
+const titulos = (await cmd('Runtime.evaluate', { expression: 'SugarCube.Story.lookupWith(p => /^(Atelie|Tocar|Cheirar|Ouvir|Quadro|Cavalete|Janela|Corpo|Relogio|Mesa|Avental)/.test(p.title)).map(p => p.title)', returnByValue: true })).result.result.value;
+for (const t of titulos) {
+  r = await ir(t, { prancheta: [], parede: 'AtelieN' });
+  conf('passagem ' + t + ' sem erro', !r.erros, r);
+}
+const pr = async (vars, passo) => (await cmd('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: `(async () => {
+  var State = SugarCube.State, Engine = SugarCube.Engine;
+  Object.assign(State.variables, ${JSON.stringify(vars)});
+  Engine.play(${JSON.stringify(passo)}); await new Promise(r => setTimeout(r, 300));
+  const p = document.querySelector('#passages');
+  return { erros: [...p.querySelectorAll('.error-view, .error')].map(e => e.textContent).join(' | '),
+    prancheta: State.variables.prancheta.slice(), links: [...p.querySelectorAll('.opcoes a')].map(a => a.textContent),
+    linhas: p.querySelectorAll('.prancheta li').length, cena: State.variables.cena.slice() };
+})()` })).result.result.value;
+r = await pr({ prancheta: [], notaNova: 'quadro', voltar: 'Quadro', apagar: -1 }, 'Anotar');
+conf('anotar numa folha vazia', JSON.stringify(r.prancheta) === '["quadro"]' && r.linhas === 8 && !r.erros, r);
+r = await pr({ prancheta: ['quadro'], notaNova: 'quadro', voltar: 'Quadro', apagar: -1 }, 'Anotar');
+conf('anotar de novo não duplica', r.prancheta.length === 1, r);
+const cheia = ['quadro','cavalete','corpo','mesa_marca','avental','silencio','corpo_frio','mesa_cheiro'];
+r = await pr({ prancheta: cheia, notaNova: 'relogio_coroa', voltar: 'TocarRelogio', apagar: -1 }, 'Anotar');
+conf('folha cheia: 8 linhas para apagar + desistir', r.prancheta.length === 8 && r.links.length === 9 && r.links[0].startsWith('Apagar:'), r);
+r = await pr({ prancheta: cheia.slice(), notaNova: 'relogio_coroa', voltar: 'TocarRelogio', apagar: 2 }, 'Anotar');
+conf('apagar a linha 3 e anotar no lugar', r.prancheta[2] === 'relogio_coroa' && r.prancheta.length === 8, r);
+r = await pr({ prancheta: ['relogio_coroa'], notaNova: '', voltar: '', apagar: -1 }, 'TocarRelogio');
+conf('nota já anotada não aparece como escolha', !r.links.some(l => l.startsWith('Anotar')), r);
+r = await pr({ prancheta: [], desenhos: ['parede','janela','corpo','relogio','quadro'], cena: [] }, 'AtelieN');
+conf('parede mostra só o que já foi descrito nela', JSON.stringify(r.cena.sort()) === '["parede","quadro"]', r);
+
 console.log(falhas ? falhas + ' falha(s)' : 'tudo certo');
 chrome.kill();
 process.exit(falhas ? 1 : 0);

@@ -34,7 +34,9 @@ O `.twee` é a fonte do jogo. O Twine serve para ver o mapa das passagens: impor
 - O traço dos rabiscos e o tremor do que ainda não foi confirmado.
 - O ritmo do texto e o som dos bipes.
 - As duas armadilhas: aceitar ou questionar Bento na janela e no relógio.
-- Os 3 usos de sentidos no Ato 1 e o sentido único do Ato 2 (aproximar-se de Celso).
+- O ateliê em 4 paredes: girar, examinar cada elemento, tocar e cheirar à vontade, ouvir a sala.
+- A prancheta de Bento (8 linhas): anotar, folha cheia, apagar uma linha para anotar outra.
+- O sentido único do Ato 2 (aproximar-se de Celso), que ainda é do formato antigo.
 - As silhuetas imaginadas pela voz e a correção de Bento.
 - As pistas condicionais: o cheiro de chuva em Iracema (só com a janela sentida), o tom com Lívia e o deslize de Celso (só se a hora foi guardada).
 - A reconstrução: rabiscos que vieram de conclusões aceitas piscam.

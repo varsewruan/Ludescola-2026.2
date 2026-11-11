@@ -34,6 +34,12 @@ Escurividência
 <<set $revelouHora to false>>
 <<set $sentidosMax to 3>>
 <<set $cenaAtelie to []>>
+<<set $desenhos to []>>
+<<set $prancheta to []>>
+<<set $notaNova to "">>
+<<set $voltar to "">>
+<<set $apagar to -1>>
+<<set $parede to "">>
 <<set $carroCelso to false>>
 <<set $motivo to false>>
 <<set $lamaCelso to false>>
@@ -105,6 +111,7 @@ Macro.add('desenha', {
   handler: function () {
     var el = this.args[0], firme = this.args[1] === 'firme', V = State.variables;
     V.cena.pushUnique(el);
+    V.desenhos.pushUnique(el);
     if (firme) V.firme.pushUnique(el);
     $('<span class="desenho" hidden>').attr('data-el', el).attr('data-firme', firme ? '1' : '').appendTo(this.output);
   }
@@ -166,20 +173,27 @@ function rabisco(pts, rand, amp, passo, sobra) {
 }
 
 setup.formas = {
-  sala: [[[220,50],[580,50],[580,250],[220,250],[220,50]], [[220,250],[20,410]], [[580,250],[780,410]], [[220,50],[40,4]], [[580,50],[760,4]]],
-  quadro: [[[250,80],[370,80],[370,165],[250,165],[250,80]]],
-  caverna: [arco(310,160,50,62), circ(278,138,4,8), [[278,142],[278,158]], circ(292,138,4,8), [[292,142],[292,158]], [[335,160],[340,145],[344,155],[348,140],[352,160]]],
-  janela: [[[620,100],[700,82],[700,212],[620,205],[620,100]], [[660,91],[660,208]], [[620,152],[700,147]]],
-  tranca: [[[652,140],[668,156]], [[668,140],[652,156]]],
-  fresta: [[[700,82],[735,100],[735,225],[700,212]]],
-  cavalete: [[[450,170],[405,300]], [[450,170],[505,290]], [[450,170],[470,320]], [[420,255],[495,250]]],
-  corpo: [circ(250,330,13,14), [[263,322],[345,315],[350,348],[262,343],[263,322]], [[348,320],[430,326]], [[350,342],[428,358]], [[285,320],[305,292]], [[280,344],[292,376]]],
-  manchas: [circ(307,288,6,8), circ(294,380,6,8), [[302,286],[312,290],[303,292],[311,284]]],
-  relogio: [circ(520,375,16,16), [[520,375],[506,375]], [[520,375],[528,363]], [[536,375],[560,366],[575,382]]],
-  rachadura: [[[510,366],[522,378],[516,389]], [[528,368],[524,382]]],
-  coroa: [[[520,359],[520,348]], [[514,348],[526,348]]],
-  mesa: [[[60,250],[175,238],[195,268],[72,282],[60,250]], [[72,282],[74,345]], [[195,268],[192,330]], [[60,250],[62,305]], [[95,258],[125,252]], [[105,266],[140,259]]],
-  marca: [circ(165,252,8,10)],
+  /* ateliê em 4 paredes vistas de frente (tela 800x420); "parede" = moldura comum a todas */
+  parede: [[[60,20],[740,20],[740,330],[60,330],[60,20]], [[60,330],[10,415]], [[740,330],[790,415]]],
+  /* fundo */
+  quadro: [[[300,50],[500,50],[500,190],[300,190],[300,50]]],
+  caverna: [arco(400,185,70,100), circ(372,140,5,8), [[372,145],[372,170]], circ(392,140,5,8), [[392,145],[392,170]], [[425,185],[432,160],[438,175],[444,150],[450,185]]],
+  cavalete: [[[320,365],[520,335]], [[340,385],[470,322]], [[430,350],[455,405]], [[380,372],[400,330]]],
+  /* direita */
+  janela: [[[280,60],[520,60],[520,250],[280,250],[280,60]], [[400,60],[400,250]], [[280,155],[520,155]]],
+  tranca: [[[390,145],[410,165]], [[410,145],[390,165]]],
+  fresta: [[[520,60],[548,74],[548,264],[520,250]]],
+  /* esquerda */
+  mesa: [[[110,215],[390,215],[390,240],[110,240],[110,215]], [[125,240],[125,330]], [[375,240],[375,330]], circ(160,203,10,10), circ(195,200,13,10), [[230,212],[270,190]], [[245,212],[290,195]]],
+  marca: [circ(340,207,10,12)],
+  corpo: [circ(470,372,14,14), [[484,360],[600,352],[604,386],[484,384],[484,360]], [[520,358],[545,328]], [[522,385],[545,405]], [[602,360],[690,350]], [[603,380],[690,396]]],
+  manchas: [circ(548,326,6,8), circ(548,407,5,8)],
+  relogio: [circ(410,395,13,14), [[410,395],[399,395]], [[410,395],[417,385]], [[423,395],[445,388],[458,402]]],
+  rachadura: [[[402,388],[412,398],[407,406]], [[417,389],[414,401]]],
+  coroa: [[[410,381],[410,371]], [[404,371],[416,371]]],
+  /* porta */
+  porta: [[[330,80],[470,80],[470,330],[330,330],[330,80]], circ(455,210,5,8)],
+  avental: [[[548,105],[602,105],[618,250],[532,250],[548,105]], [[548,105],[565,85],[585,85],[602,105]], [[540,170],[525,180]], [[610,170],[625,180]]],
   /* silhuetas do Ato 2: "...Voz" = o que Tomé imagina pela voz; sem sufixo = o que Bento descreve */
   iracemaVoz: [circ(400,95,34,18), [[330,140],[470,140],[500,330],[300,330],[330,140]], [[340,330],[335,410]], [[460,330],[465,410]], [[330,150],[275,300]], [[470,150],[525,300]]],
   iracema: [circ(370,250,15,14), [[380,262],[425,270],[445,320],[455,410],[385,410],[392,320],[380,262]], [[395,300],[350,330],[345,410]]],
@@ -192,23 +206,81 @@ setup.formas = {
 
 /* texto alternativo da cena para leitores de tela */
 setup.desc = {
-  sala: 'uma sala retangular', corpo: 'um corpo caído de bruços', manchas: 'manchas de tinta nas mãos',
-  cavalete: 'um cavalete tombado', quadro: 'um quadro na parede do fundo', caverna: 'no quadro, uma caverna com sombras',
-  janela: 'uma janela na parede direita', tranca: 'uma tranca na janela, que ninguém viu', fresta: 'a janela entreaberta',
-  relogio: 'um relógio de bolso no chão, às nove e dez', rachadura: 'rachaduras no vidro do relógio, que ninguém viu',
-  coroa: 'a coroa do relógio puxada para fora', mesa: 'uma mesa de tintas à esquerda', marca: 'uma marca redonda vazia na mesa',
+  parede: 'uma parede', porta: 'a porta do ateliê', avental: 'um avental pendurado', corpo: 'um corpo caído de bruços', manchas: 'manchas de tinta nas mãos',
+  cavalete: 'um cavalete tombado', quadro: 'um quadro', caverna: 'no quadro, uma caverna com sombras',
+  janela: 'uma janela', tranca: 'uma tranca na janela, que ninguém viu', fresta: 'a janela entreaberta',
+  relogio: 'um relógio de bolso no chão', rachadura: 'rachaduras no vidro do relógio, que ninguém viu',
+  coroa: 'a coroa do relógio puxada para fora', mesa: 'uma mesa de tintas', marca: 'uma marca redonda vazia na mesa',
   iracemaVoz: 'um homem enorme, imaginado pela voz', iracema: 'uma senhora pequena e curvada, de bengala',
   liviaVoz: 'uma criança, imaginada pela voz', livia: 'uma mulher adulta, com as mãos no rosto',
   celsoVoz: 'um homem baixo e gentil, imaginado pela voz', celso: 'um homem alto e rígido, mãos nos bolsos',
   sapatos: 'sapatos encharcados de lama'
 };
 
+/* ---------- PAREDES E PRANCHETA ----------
+   DICA: cada parede (passagem) lista os rabiscos que podem aparecer nela. setup.verParede(passage())
+   mostra só os que Bento já descreveu ($desenhos). */
+setup.paredes = {
+  AtelieN: ['parede', 'quadro', 'caverna', 'cavalete'],
+  AtelieL: ['parede', 'janela', 'tranca', 'fresta'],
+  AtelieO: ['parede', 'mesa', 'marca', 'corpo', 'manchas', 'relogio', 'rachadura', 'coroa'],
+  AtelieS: ['parede', 'porta', 'avental']
+};
+setup.verParede = function (p) {
+  var V = State.variables;
+  V.parede = p;
+  V.cena = setup.paredes[p].filter(function (e) { return V.desenhos.includes(e); });
+};
+
+/* DICA: tudo o que pode ir para a prancheta. sentido: true = Tomé conferiu (◆); sem isso = relato (◇).
+   Pista, distração ou nada: o jogo não diz. Quem decide o que anotar é o jogador. */
+setup.LINHAS = 8;
+setup.notas = {
+  quadro:           { texto: 'Quadro: caverna com sombras' },
+  quadro_mole:      { texto: 'Tinta do quadro ainda mole', sentido: true },
+  quadro_cheiro:    { texto: 'Quadro cheira a terebintina', sentido: true },
+  cavalete:         { texto: 'Cavalete tombado no chão' },
+  cavalete_perna:   { texto: 'Perna do cavalete rachada', sentido: true },
+  cavalete_cheiro:  { texto: 'Cavalete cheira a madeira velha', sentido: true },
+  janela_fechada:   { texto: 'Janela fechada e trancada' },
+  janela_encostada: { texto: 'Janela encostada, sem tranca à vista' },
+  janela_aberta:    { texto: 'Janela aberta, vento frio', sentido: true },
+  janela_terra:     { texto: 'Cheiro de terra molhada na janela', sentido: true },
+  corpo:            { texto: 'Ferida na cabeça, mãos com tinta azul' },
+  corpo_frio:       { texto: 'Corpo frio, dedos rígidos', sentido: true },
+  corpo_cheiro:     { texto: 'Corpo cheira a tinta', sentido: true },
+  relogio_quebrado: { texto: 'Relógio quebrou na queda: 21h10' },
+  relogio_parado:   { texto: 'Relógio parado às 21h10, vidro inteiro' },
+  relogio_coroa:    { texto: 'Coroa do relógio puxada para fora', sentido: true },
+  relogio_cheiro:   { texto: 'Relógio cheira a metal', sentido: true },
+  mesa_marca:       { texto: 'Marca redonda na poeira da mesa' },
+  marca_tamanho:    { texto: 'Marca do tamanho de uma mão aberta', sentido: true },
+  mesa_cheiro:      { texto: 'Mesa cheira a linhaça', sentido: true },
+  avental:          { texto: 'Avental manchado atrás da porta' },
+  avental_seco:     { texto: 'Avental seco, manchas antigas', sentido: true },
+  avental_cheiro:   { texto: 'Avental cheira a cigarro', sentido: true },
+  silencio:         { texto: 'Nenhum tique-taque no ateliê', sentido: true }
+};
+
+/* <<anotar "nota">> : escolha "Anotar: ..." (some se a nota já está na prancheta).
+   Leva à passagem Anotar, que volta para cá ($voltar). */
+Macro.add('anotar', {
+  handler: function () {
+    var id = this.args[0], V = State.variables;
+    if (!setup.notas[id]) return this.error('nota desconhecida: ' + id);
+    if (V.prancheta.includes(id)) return;
+    $('<a class="link-internal">').text('Anotar: ' + setup.notas[id].texto)
+      .ariaClick(function () { V.notaNova = id; V.voltar = State.passage; V.apagar = -1; Engine.play('Anotar'); })
+      .appendTo(this.output);
+  }
+});
+
 /* ---------- PISTAS E PROVAS ----------
    DICA: setup.pistas alimenta a lista do relatório final (v = variável, dica = como achar). */
 setup.pistas = [
-  { v: 'relogioForjado', nome: 'O relógio foi forjado', dica: 'pergunte a Bento se o vidro trincou e toque no relógio' },
-  { v: 'janelaAberta', nome: 'A janela estava aberta', dica: 'pergunte a Bento se ele viu a tranca e fique perto da janela' },
-  { v: 'tintaFresca', nome: 'O quadro era recente', dica: 'cheire o quadro' },
+  { v: 'relogioForjado', nome: 'O relógio foi forjado', dica: 'toque no relógio do ateliê' },
+  { v: 'janelaAberta', nome: 'A janela estava aberta', dica: 'toque ou cheire a janela do ateliê' },
+  { v: 'tintaFresca', nome: 'O quadro era recente', dica: 'toque ou cheire o quadro' },
   { v: 'carroCelso', nome: 'O carro de Celso nos fundos', dica: 'sinta a janela no ateliê e fale da chuva com Iracema' },
   { v: 'motivo', nome: 'O motivo: as falsificações', dica: 'trate Lívia com empatia' },
   { v: 'deslize', nome: 'Celso sabia a hora', dica: 'guarde a hora do relógio e pergunte a Celso' },
@@ -546,6 +618,9 @@ body { font-family: 'VT323', monospace; font-size: 24px; line-height: 1.3; margi
 .painel-sentidos .rotulo { font-size: .8em; letter-spacing: 2px; opacity: .8; }
 .painel-sentidos .contador { font-size: 1.3em; letter-spacing: 6px; margin: 2px 0 4px; }
 .painel-sentidos .esgotado { opacity: .6; }
+/* prancheta: folha com setup.LINHAS linhas; as vazias são só o traço da linha */
+.prancheta ol { list-style: none; margin: 4px 0 0; padding: 0; text-align: left; font-size: .8em; }
+.prancheta li { border-bottom: 1px solid rgba(255,255,255,.45); min-height: 1.35em; padding: 2px 0; line-height: 1.25; }
 
 .titulo { font-size: 3em; text-align: center; margin: 1em 0 .2em; letter-spacing: 4px; }
 .aviso { opacity: .6; text-align: center; font-size: .8em; margin-top: 2em; }
@@ -601,88 +676,198 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "pensa" "Sei que um cubo tem oito quinas porque já contei com os dedos. Nunca soube de que cor ele era.">>
 <<fala "bento" "Chegamos, detetive. É a casa do pintor Brandão. O corpo está no ateliê, nos fundos.">>
 <<fala "tome" "Então me empreste seus olhos, Bento. E não enfeite nada.">>
-<div class="opcoes">[[Entrar no ateliê|Atelie]]</div>
+<div class="opcoes">[[Entrar no ateliê|AtelieN]]</div>
 
 
-:: Atelie
-/* DICA: "hub" = passagem central para onde o jogador sempre volta.
-   visited() conta quantas vezes a passagem atual foi vista; visited("Corpo") conta a de outra.
-   <<if not visited("X")>> esconde as opções já exploradas. */
+:: AtelieN
+/* DICA: o ateliê é um cubo de 4 paredes (AtelieN, AtelieL, AtelieS, AtelieO). Cada parede é uma passagem:
+   setup.verParede(passage()) desenha só o que Bento já descreveu nela. Girar = ir para a parede vizinha.
+   Na primeira visita Bento descreve a parede; nas seguintes, uma linha curta só para situar. */
+<<run setup.verParede(passage())>>
 <<if visited() is 1>>
-<<fala "bento" "Estamos na porta. É uma sala retangular: uma parede ao fundo, uma de cada lado.">>
-<<desenha "sala" "firme">>
-<<fala "tome" "Certo. E o que tem nela?">>
-<<elseif visited("Corpo", "Cavalete", "Quadro", "Janela", "Relogio", "Mesa") gt 0>>
-<<fala "bento" "Acho que descrevi tudo, detetive.">>
+<<fala "bento" "Estamos dentro, detetive. Uma sala quadrada.">>
+<<desenha "parede" "firme">>
+<<fala "bento" "Na parede do fundo, um quadro grande. No chão, na frente dele, um cavalete caído.">>
+<<desenha "quadro">>
+<<desenha "cavalete">>
+<<fala "tome" "Trouxe a prancheta?">>
+<<fala "bento" "Trouxe. Uma folha, oito linhas.">>
 <<else>>
-<<fala "tome" "O que mais há nesta sala, Bento?">>
+<<fala "narr" "Ateliê. Parede do fundo.">>
 <</if>>
 <div class="opcoes">
-<<if not visited("Corpo")>>[[O corpo|Corpo]]<</if>>
-<<if not visited("Cavalete")>>[[Perto do corpo|Cavalete]]<</if>>
-<<if not visited("Quadro")>>[[A parede do fundo|Quadro]]<</if>>
-<<if not visited("Janela")>>[[A parede da direita|Janela]]<</if>>
-<<if not visited("Relogio")>>[[O chão|Relogio]]<</if>>
-<<if not visited("Mesa")>>[[A parede da esquerda|Mesa]]<</if>>
-
-<<if visited("Corpo", "Cavalete", "Quadro", "Janela", "Relogio", "Mesa") gt 0>>[[Ir até as testemunhas|FimAto1]]<</if>>
-<<include "PainelSentidos">>
+[[O quadro|Quadro]]
+[[O cavalete|Cavalete]]
+[[◀ Virar à esquerda|AtelieO]]
+[[Virar à direita ▶|AtelieL]]
+[[Ouvir|OuvirAtelie]]
+<<include "PainelPrancheta">>
 </div>
 
 
-:: Corpo
-/* DICA: modelo de passagem. Copie para criar outras:
-   <<fala "quem" "texto">>      caixa de diálogo (quem = tome, pensa, bento, narr...; pensa = pensamento de Tomé, em nuvem)
-   <<desenha "elemento">>       rabisco tremido surge naquele momento da conversa
-   <<desenha "elemento" "firme">> rabisco confirmado pelos sentidos
-   <div class="opcoes"> + link de colchetes duplos (texto do link | NomeDaPassagem) + </div>  escolhas, mostradas no fim das falas
-   (links reais não podem ficar em comentários: o Twine os desenha no mapa como setas quebradas)
-   Evite aspas duplas (") dentro do texto das falas. */
-<<fala "bento" "Um homem caído de bruços, perto do centro da sala. Ferida na cabeça.">>
+:: AtelieL
+<<run setup.verParede(passage())>>
+<<if visited() is 1>>
+<<fala "bento" "Na parede da direita, uma janela.">>
+<<desenha "parede" "firme">>
+<<desenha "janela">>
+<<else>>
+<<fala "narr" "Ateliê. Parede da direita.">>
+<</if>>
+<div class="opcoes">
+[[A janela|Janela]]
+[[◀ Virar à esquerda|AtelieN]]
+[[Virar à direita ▶|AtelieS]]
+[[Ouvir|OuvirAtelie]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: AtelieS
+<<run setup.verParede(passage())>>
+<<if visited() is 1>>
+<<fala "bento" "A porta por onde entramos. Ao lado dela, um avental pendurado num prego.">>
+<<desenha "parede" "firme">>
+<<desenha "porta">>
+<<desenha "avental">>
+<<else>>
+<<fala "narr" "Ateliê. Parede da porta.">>
+<</if>>
+<div class="opcoes">
+[[O avental|Avental]]
+[[Sair para o corredor|FimAto1]]
+[[◀ Virar à esquerda|AtelieL]]
+[[Virar à direita ▶|AtelieO]]
+[[Ouvir|OuvirAtelie]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: AtelieO
+<<run setup.verParede(passage())>>
+<<if visited() is 1>>
+<<fala "bento" "Na parede da esquerda, uma mesa de tintas.">>
+<<desenha "parede" "firme">>
+<<desenha "mesa">>
+<<fala "bento" "No chão, na frente da mesa... o corpo. E um relógio de bolso perto da cabeça dele.">>
 <<desenha "corpo">>
-<<fala "bento" "As mãos dele estão sujas de tinta. Azul.">>
-<<desenha "manchas">>
-<<fala "tome" "Tinta nas mãos. Ele estava pintando quando aconteceu?">>
-<div class="opcoes">[[Voltar|Atelie]]</div>
+<<desenha "relogio">>
+<<else>>
+<<fala "narr" "Ateliê. Parede da esquerda.">>
+<</if>>
+<div class="opcoes">
+[[A mesa|Mesa]]
+[[O corpo|Corpo]]
+[[O relógio|Relogio]]
+[[◀ Virar à esquerda|AtelieS]]
+[[Virar à direita ▶|AtelieN]]
+[[Ouvir|OuvirAtelie]]
+<<include "PainelPrancheta">>
+</div>
 
 
-:: Cavalete
-<<fala "bento" "Ao lado do corpo, um cavalete de pintura, tombado.">>
-<<desenha "cavalete">>
-<<fala "tome" "Caiu na briga, ou alguém derrubou depois?">>
-<div class="opcoes">[[Voltar|Atelie]]</div>
+:: OuvirAtelie
+/* DICA: modelo de resultado de sentido. Tomé descreve o que percebe e nunca diz se aquilo importa.
+   <<anotar "nota">> oferece a anotação; o jogador decide. Os textos das notas ficam em setup.notas. */
+<<fala "narr" "Tomé fica parado e escuta.">>
+<<fala "tome" "Só a chuva no telhado. Nenhum tique-taque.">>
+<div class="opcoes">
+<<anotar "silencio">>
+[[Voltar|$parede]]
+<<include "PainelPrancheta">>
+</div>
 
 
 :: Quadro
-<<fala "bento" "Na parede do fundo, um quadro grande.">>
-<<desenha "quadro">>
+<<if visited() is 1>>
 <<fala "bento" "Mostra uma caverna. Pessoas acorrentadas, de costas para uma fogueira, olhando sombras na parede.">>
 <<desenha "caverna">>
-<<fala "tome" "A caverna de Platão.">>
-<<fala "pensa" "Gente acorrentada, olhando sombras. Pintou isso pouco antes de morrer.">>
-<div class="opcoes">[[Voltar|Atelie]]</div>
+<<fala "tome" "Platão.">>
+<<else>>
+<<fala "bento" "O quadro da caverna.">>
+<</if>>
+<div class="opcoes">
+[[Tocar|TocarQuadro]]
+[[Cheirar|CheirarQuadro]]
+<<anotar "quadro">>
+[[Voltar|AtelieN]]
+<<include "PainelPrancheta">>
+</div>
 
 
-:: Mesa
-<<fala "bento" "À esquerda, uma mesa de tintas. Pincéis, potes, panos.">>
-<<desenha "mesa">>
-<<fala "bento" "No canto da mesa, a poeira tem uma marca redonda. Como se algo pesado tivesse ficado ali muito tempo.">>
-<<desenha "marca">>
-<<fala "tome" "Alguma coisa pesada ficava ali. Onde está agora?">>
-<div class="opcoes">[[Voltar|Atelie]]</div>
+:: TocarQuadro
+<<set $tintaFresca to true>>
+<<fala "narr" "Tomé passa a ponta dos dedos na tela.">>
+<<fala "tome" "A tinta ainda cede um pouco.">>
+<<desenha "caverna" "firme">>
+<div class="opcoes">
+<<anotar "quadro_mole">>
+[[Voltar|Quadro]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: CheirarQuadro
+<<set $tintaFresca to true>>
+<<fala "tome" "Terebintina. Forte.">>
+<<desenha "quadro" "firme">>
+<div class="opcoes">
+<<anotar "quadro_cheiro">>
+[[Voltar|Quadro]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: Cavalete
+<<if visited() is 1>>
+<<fala "bento" "Um cavalete de pintura, tombado. Sem tela.">>
+<<fala "tome" "Hum.">>
+<<else>>
+<<fala "bento" "O cavalete caído.">>
+<</if>>
+<div class="opcoes">
+[[Tocar|TocarCavalete]]
+[[Cheirar|CheirarCavalete]]
+<<anotar "cavalete">>
+[[Voltar|AtelieN]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: TocarCavalete
+<<fala "tome" "Uma das pernas está rachada.">>
+<<desenha "cavalete" "firme">>
+<div class="opcoes">
+<<anotar "cavalete_perna">>
+[[Voltar|Cavalete]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: CheirarCavalete
+<<fala "tome" "Madeira velha. Tinta seca.">>
+<div class="opcoes">
+<<anotar "cavalete_cheiro">>
+[[Voltar|Cavalete]]
+<<include "PainelPrancheta">>
+</div>
 
 
 :: Janela
-/* DICA: armadilha de interpretação. Aceitar soma 1 em $interpretacoes e desenha algo que ninguém viu (a tranca).
-   Perguntar pela tranca faz Bento descrever só o que vê e libera o sentido "Ficar perto da janela". */
-<<fala "bento" "Na parede da direita, uma janela.">>
-<<desenha "janela">>
+/* DICA: armadilha de interpretação. Aceitar soma 1 em $interpretacoes, desenha a tranca que ninguém viu
+   e deixa à mão uma nota falsa. Perguntar faz Bento descrever só o que vê. */
+<<if not visited("JanelaAceita", "JanelaDescrita")>>
 <<fala "bento" "Está fechada. Ninguém saiu por ali.">>
 <<fala "pensa" "Fechada? Ele nem chegou perto dela.">>
 <div class="opcoes">
 [[Certo. Fechada.|JanelaAceita]]
 [[Você chegou a ver a tranca?|JanelaDescrita]]
+<<include "PainelPrancheta">>
 </div>
+<<else>>
+<<fala "bento" "A janela.">>
+<<include "OpcoesJanela">>
+<</if>>
 
 
 :: JanelaAceita
@@ -690,110 +875,261 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "tome" "Fechada, então. Ninguém saiu por ali.">>
 <<desenha "tranca">>
 <<fala "pensa" "Fechada e trancada. Por ali, ninguém.">>
-<div class="opcoes">[[Voltar|Atelie]]</div>
+<<include "OpcoesJanela">>
 
 
 :: JanelaDescrita
 <<fala "bento" "A tranca? Hum... Não. Daqui só vejo a janela encostada.">>
 <<desenha "fresta">>
 <<fala "tome" "Encostada não é fechada, Bento.">>
-<div class="opcoes">[[Voltar|Atelie]]</div>
+<<include "OpcoesJanela">>
+
+
+:: OpcoesJanela
+/* DICA: escolhas da janela, repetidas depois da armadilha. A nota à mão depende do que Tomé aceitou. */
+<div class="opcoes">
+[[Tocar|TocarJanela]]
+[[Cheirar|CheirarJanela]]
+<<if visited("JanelaAceita")>><<anotar "janela_fechada">><<else>><<anotar "janela_encostada">><</if>>
+[[Voltar|AtelieL]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: TocarJanela
+<<set $janelaAberta to true>>
+<<fala "narr" "Tomé encosta a mão no vidro e empurra de leve.">>
+<<fala "tome" "Cede. Está aberta. Vento frio.">>
+<<desenha "fresta" "firme">>
+<div class="opcoes">
+<<anotar "janela_aberta">>
+[[Voltar|Janela]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: CheirarJanela
+<<set $janelaAberta to true>>
+<<fala "tome" "Terra molhada. Chuva.">>
+<<desenha "janela" "firme">>
+<div class="opcoes">
+<<anotar "janela_terra">>
+[[Voltar|Janela]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: Corpo
+<<if visited() is 1>>
+<<fala "bento" "Um homem caído de bruços. Ferida na cabeça.">>
+<<fala "bento" "As mãos dele estão sujas de tinta. Azul.">>
+<<desenha "manchas">>
+<<fala "tome" "Ernesto Brandão.">>
+<<else>>
+<<fala "bento" "O corpo.">>
+<</if>>
+<div class="opcoes">
+[[Tocar|TocarCorpo]]
+[[Cheirar|CheirarCorpo]]
+<<anotar "corpo">>
+[[Voltar|AtelieO]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: TocarCorpo
+<<fala "narr" "Tomé toca o pulso do morto.">>
+<<fala "tome" "Frio. Os dedos já estão rígidos.">>
+<<desenha "corpo" "firme">>
+<div class="opcoes">
+<<anotar "corpo_frio">>
+[[Voltar|Corpo]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: CheirarCorpo
+<<fala "tome" "Tinta. Um pouco de sangue.">>
+<div class="opcoes">
+<<anotar "corpo_cheiro">>
+[[Voltar|Corpo]]
+<<include "PainelPrancheta">>
+</div>
 
 
 :: Relogio
-<<fala "bento" "No chão, perto do corpo, um relógio de bolso.">>
-<<desenha "relogio">>
+<<if not visited("RelogioAceito", "RelogioDescrito")>>
 <<fala "bento" "Quebrou na queda. Parou às nove e dez.">>
 <<fala "pensa" "Quebrou? Ninguém mexeu nele ainda.">>
 <div class="opcoes">
 [[Nove e dez, então.|RelogioAceito]]
 [[Quebrou como? O vidro trincou?|RelogioDescrito]]
+<<include "PainelPrancheta">>
 </div>
+<<else>>
+<<fala "bento" "O relógio. Parado às nove e dez.">>
+<<include "OpcoesRelogio">>
+<</if>>
 
 
 :: RelogioAceito
 <<set $interpretacoes++>>
-<<fala "tome" "Nove e dez. A hora da morte, então.">>
+<<fala "tome" "Nove e dez, então.">>
 <<desenha "rachadura">>
 <<fala "pensa" "Vidro estilhaçado, ponteiros presos nas nove e dez.">>
-<div class="opcoes">[[Voltar|Atelie]]</div>
+<<include "OpcoesRelogio">>
 
 
 :: RelogioDescrito
 <<fala "bento" "O vidro? Deixa eu ver... Não, está inteiro. Só parado nas nove e dez.">>
-<<fala "tome" "Caiu, parou, e o vidro não trincou. Estranho.">>
-<div class="opcoes">[[Voltar|Atelie]]</div>
+<<fala "tome" "Hum.">>
+<<include "OpcoesRelogio">>
 
 
-:: Sentidos
-<<fala "pensa" "Melhor eu mesmo conferir alguma coisa.">>
+:: OpcoesRelogio
 <div class="opcoes">
-<<if visited("RelogioDescrito") and not visited("TocarRelogio")>>[[Tocar o relógio|TocarRelogio]]<</if>>
-<<if visited("JanelaDescrita") and not visited("SentirJanela")>>[[Ficar perto da janela|SentirJanela]]<</if>>
-<<if visited("Quadro") and not visited("CheirarQuadro")>>[[Cheirar o quadro|CheirarQuadro]]<</if>>
-<<if visited("Corpo") and not visited("TocarCorpo")>>[[Tocar o corpo|TocarCorpo]]<</if>>
-<<if visited("Mesa") and not visited("CheirarMesa")>>[[Cheirar a mesa|CheirarMesa]]<</if>>
-<<if not visited("OuvirSala")>>[[Ouvir a sala|OuvirSala]]<</if>>
-[[Voltar|Atelie]]
-<<set _semLink to true>><<include "PainelSentidos">>
+[[Tocar|TocarRelogio]]
+[[Cheirar|CheirarRelogio]]
+<<if visited("RelogioAceito")>><<anotar "relogio_quebrado">><<else>><<anotar "relogio_parado">><</if>>
+[[Voltar|AtelieO]]
+<<include "PainelPrancheta">>
 </div>
 
 
 :: TocarRelogio
-/* DICA: toda passagem de sentido gasta 1 uso ($sentidos--) e transforma um rabisco em "firme". */
-<<set $sentidos-->>
 <<set $relogioForjado to true>>
-<<run $firme.pushUnique("relogio")>>
 <<fala "narr" "Tomé se abaixa. Os dedos encontram o metal frio.">>
-<<fala "tome" "O vidro está liso. E a coroa... está puxada para fora.">>
+<<fala "tome" "O vidro está liso. A coroa está puxada para fora.">>
 <<desenha "coroa" "firme">>
-<<fala "tome" "Relógio não puxa a própria coroa quando cai, Bento. Alguém acertou esse relógio em nove e dez.">>
-<div class="opcoes">[[Voltar|Atelie]]</div>
+<<desenha "relogio" "firme">>
+<div class="opcoes">
+<<anotar "relogio_coroa">>
+[[Voltar|Relogio]]
+<<include "PainelPrancheta">>
+</div>
 
 
-:: SentirJanela
-<<set $sentidos-->>
-<<set $janelaAberta to true>>
-<<run $firme.pushUnique("janela")>>
-<<fala "narr" "Tomé caminha até a parede da direita, com a mão estendida.">>
-<<fala "tome" "Vento frio no rosto. Cheiro de terra molhada.">>
-<<desenha "fresta" "firme">>
-<<fala "tome" "Está aberta, Bento. E dá para o jardim.">>
-<div class="opcoes">[[Voltar|Atelie]]</div>
+:: CheirarRelogio
+<<fala "tome" "Metal.">>
+<div class="opcoes">
+<<anotar "relogio_cheiro">>
+[[Voltar|Relogio]]
+<<include "PainelPrancheta">>
+</div>
 
 
-:: CheirarQuadro
-<<set $sentidos-->>
-<<set $tintaFresca to true>>
-<<run $firme.pushUnique("quadro")>>
-<<fala "tome" "Terebintina. Forte, recente.">>
-<<desenha "caverna" "firme">>
-<<fala "tome" "Esse quadro é recente. De ontem, talvez de hoje.">>
-<div class="opcoes">[[Voltar|Atelie]]</div>
+:: Mesa
+<<if visited() is 1>>
+<<fala "bento" "Pincéis, potes, panos. No canto, a poeira tem uma marca redonda. Como se algo pesado ficasse ali.">>
+<<desenha "marca">>
+<<fala "tome" "Hum.">>
+<<else>>
+<<fala "bento" "A mesa de tintas.">>
+<</if>>
+<div class="opcoes">
+[[Tocar|TocarMesa]]
+[[Cheirar|CheirarMesa]]
+<<anotar "mesa_marca">>
+[[Voltar|AtelieO]]
+<<include "PainelPrancheta">>
+</div>
 
 
-:: TocarCorpo
-<<set $sentidos-->>
-<<fala "narr" "Tomé toca o pulso do morto.">>
-<<desenha "corpo" "firme">>
-<<fala "tome" "Já está frio. Mas não sou legista, isso não me diz a hora.">>
-<div class="opcoes">[[Voltar|Atelie]]</div>
+:: TocarMesa
+<<fala "tome" "A marca é larga. Do tamanho de uma mão aberta.">>
+<<desenha "marca" "firme">>
+<div class="opcoes">
+<<anotar "marca_tamanho">>
+[[Voltar|Mesa]]
+<<include "PainelPrancheta">>
+</div>
 
 
 :: CheirarMesa
-<<set $sentidos-->>
+<<fala "tome" "Óleo de linhaça. Tinta.">>
 <<desenha "mesa" "firme">>
-<<fala "tome" "Óleo de linhaça. E a mesma tinta das mãos dele, imagino.">>
-<<fala "tome" "Quem mais pinta nesta casa?">>
-<div class="opcoes">[[Voltar|Atelie]]</div>
+<div class="opcoes">
+<<anotar "mesa_cheiro">>
+[[Voltar|Mesa]]
+<<include "PainelPrancheta">>
+</div>
 
 
-:: OuvirSala
-<<set $sentidos-->>
-<<fala "narr" "Tomé fecha os olhos, hábito antigo e inútil, e escuta.">>
-<<fala "tome" "Só a chuva. E nenhum tique-taque.">>
-<<fala "pensa" "Perda de tempo.">>
-<div class="opcoes">[[Voltar|Atelie]]</div>
+:: Avental
+<<if visited() is 1>>
+<<fala "bento" "Um avental de pintor, cheio de manchas.">>
+<<fala "tome" "Certo.">>
+<<else>>
+<<fala "bento" "O avental.">>
+<</if>>
+<div class="opcoes">
+[[Tocar|TocarAvental]]
+[[Cheirar|CheirarAvental]]
+<<anotar "avental">>
+[[Voltar|AtelieS]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: TocarAvental
+<<fala "tome" "Seco. O tecido está duro de tinta velha.">>
+<<desenha "avental" "firme">>
+<div class="opcoes">
+<<anotar "avental_seco">>
+[[Voltar|Avental]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: CheirarAvental
+<<fala "tome" "Tinta velha. Cigarro.">>
+<div class="opcoes">
+<<anotar "avental_cheiro">>
+[[Voltar|Avental]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: Anotar
+/* DICA: Tomé pede, Bento escreve. A folha tem setup.LINHAS linhas (8). Cheia: Bento pergunta qual linha
+   apagar; escolher uma volta aqui com $apagar = índice. "Deixa pra lá" desiste. */
+<<set _t to setup.notas[$notaNova].texto>>
+<<if $apagar gte 0>>
+<<set _velha to setup.notas[$prancheta[$apagar]].texto>>
+<<set $prancheta[$apagar] to $notaNova>>
+<<set $apagar to -1>>
+<<fala "bento" `"Apaguei: " + _velha + ". No lugar: " + _t + "."`>>
+<<elseif $prancheta.includes($notaNova)>>
+<<fala "bento" "Já está anotado, detetive.">>
+<<elseif $prancheta.length lt setup.LINHAS>>
+<<run $prancheta.push($notaNova)>>
+<<fala "tome" `"Anota, Bento: " + _t + "."`>>
+<<fala "bento" "Anotado.">>
+<<else>>
+<<fala "tome" `"Anota, Bento: " + _t + "."`>>
+<<fala "bento" "A folha acabou, detetive. Apago qual linha?">>
+<</if>>
+<div class="opcoes">
+<<if $apagar lt 0 and not $prancheta.includes($notaNova) and $prancheta.length gte setup.LINHAS>>
+<<for _i, _id range $prancheta>><<capture _i>><<link `"Apagar: " + setup.notas[_id].texto` "Anotar">><<set $apagar to _i>><</link>><</capture>><</for>>
+<<link "Deixa pra lá" $voltar>><</link>>
+<<else>>
+<<link "Voltar" $voltar>><</link>>
+<</if>>
+<<include "PainelPrancheta">>
+</div>
+
+
+:: PainelPrancheta
+/* DICA: a prancheta de Bento, sempre à direita. ◆ = Tomé conferiu com os sentidos; ◇ = relato. */
+<div class="painel-sentidos prancheta">
+<div class="rotulo">PRANCHETA</div>
+<ol>
+<<for _i to 0; _i lt setup.LINHAS; _i++>>
+<<if _i lt $prancheta.length>><<set _n to setup.notas[$prancheta[_i]]>><li><<= _n.sentido ? "◆" : "◇">> <<= _n.texto>></li><<else>><li class="vazia"></li><</if>>
+<</for>>
+</ol>
+</div>
 
 
 :: FimAto1
@@ -803,7 +1139,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "bento" "Conto pra eles a hora do relógio?">>
 <div class="opcoes">
 [[Conte.|Sala][$revelouHora to true]]
-[[Guarde. Quem souber a hora sem ouvir de nós, sabe demais.|Sala][$revelouHora to false]]
+[[Guarde por enquanto.|Sala][$revelouHora to false]]
 </div>
 
 
@@ -811,7 +1147,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 /* DICA: hub do Ato 2. Na primeira visita, o desenho do ateliê é guardado em $cenaAtelie
    (o Ato 3 o traz de volta) e o Ato 2 ganha 1 sentido novo, só para "Aproximar-se" de Celso.
    A cena é limpa a cada visita: cada entrevista desenha a sua silhueta. */
-<<if visited() is 1>><<set $cenaAtelie to clone($cena)>><</if>>
+<<if visited() is 1>><<set $cenaAtelie to setup.paredes.AtelieO.filter(e => $desenhos.includes(e))>><</if>>
 <<set $cena to []>>
 <<if visited() is 1>>
 <<fala "narr" "A sala de estar. Cheiro de café frio e três respirações diferentes.">>
@@ -919,7 +1255,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<if not visited("CelsoHora")>>[[A que horas o senhor acha que ele morreu?|CelsoHora]]<</if>>
 <<if $sentidos gt 0>>[[Aproximar-se|CelsoPerto]]<</if>>
 [[Obrigado, senhor Marinho.|Sala]]
-<<set _semLink to true>><<include "PainelSentidos">>
+<<include "PainelSentidos">>
 </div>
 
 
@@ -1162,10 +1498,10 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 
 :: PainelSentidos
-/* DICA: painel incluído com <<include "PainelSentidos">> no hub do ateliê e na tela dos sentidos.
-   Com _semLink verdadeiro, mostra só o contador (sem o link "Usar os sentidos"). */
+/* DICA: contador do sentido extra do Ato 2 (aproximar-se de Celso). Some quando o Ato 2 for refeito
+   em cômodos: lá os sentidos são livres. */
 <div class="painel-sentidos">
 <div class="rotulo">SENTIDOS</div>
 <div class="contador"><<print "◆".repeat($sentidos) + "◇".repeat(Math.max(0, $sentidosMax - $sentidos))>></div>
-<<if $sentidos lte 0>><div class="esgotado">esgotados</div><<elseif not _semLink>>[[Usar os sentidos|Sentidos]]<</if>>
+<<if $sentidos lte 0>><div class="esgotado">esgotados</div><</if>>
 </div>
