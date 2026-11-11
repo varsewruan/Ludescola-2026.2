@@ -10,6 +10,7 @@ Precisa do Twine instalado (o SugarCube é lido de dentro dele) e do Node.js.
 2. Edite e salve `escurividencia.twee`: a página recarrega sozinha em menos de 1 segundo.
 3. Para ver as variáveis mudando, rode `jogar.cmd --teste` (painel de depuração do SugarCube).
 4. Para parar, feche a janela preta do terminal ou aperte Ctrl+C nela.
+5. Para conferir os finais sem jogar tudo: `node tools/dev.js --uma-vez` e depois `node tools/testar-finais.mjs` (usa o Chrome instalado, sem janela).
 
 O `.twee` é a fonte do jogo. O Twine serve para ver o mapa das passagens: importe o `.twee` quando quiser olhar o mapa, mas edite sempre o `.twee` (ou, se editar no Twine, exporte como Twee e substitua o arquivo).
 
@@ -28,7 +29,7 @@ O `.twee` é a fonte do jogo. O Twine serve para ver o mapa das passagens: impor
 - **Testar a partir de qualquer ponto:** selecione uma passagem e use **Testar a partir daqui** (Test From Here). As variáveis começam como definidas em `StoryInit`.
 - **Comentários `/* DICA: ... */`** dentro das passagens explicam como cada parte funciona. Eles não aparecem no jogo.
 
-## O que testar no protótipo (Atos 1 e 2)
+## O que testar no jogo
 
 - O traço dos rabiscos e o tremor do que ainda não foi confirmado.
 - O ritmo do texto e o som dos bipes.
@@ -36,6 +37,8 @@ O `.twee` é a fonte do jogo. O Twine serve para ver o mapa das passagens: impor
 - Os 3 usos de sentidos no Ato 1 e o sentido único do Ato 2 (aproximar-se de Celso).
 - As silhuetas imaginadas pela voz e a correção de Bento.
 - As pistas condicionais: o cheiro de chuva em Iracema (só com a janela sentida), o tom com Lívia e o deslize de Celso (só se a hora foi guardada).
-- A prévia do relatório no fim.
+- A reconstrução: rabiscos que vieram de conclusões aceitas piscam.
+- A acusação e as caixas de marcar das provas, com as duas iscas.
+- Os quatro finais (Verdade, Sorte, Engano, Dúvida) e o relatório com as pistas encontradas e as que faltaram.
 
 Roteiro completo: documento "Escurividência — Roteiro" no Claude.

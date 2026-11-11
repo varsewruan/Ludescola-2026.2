@@ -58,6 +58,10 @@ Tela refeita sem rolagem: a cena fica em cima e a caixa de diálogo fica fixa em
 
 Ato 2 criado: hub da sala e entrevistas com Iracema, Lívia e Celso, cada um com voz própria (altura e velocidade). A silhueta imaginada pela voz aparece e é apagada quando Bento corrige. Pistas: carro de Celso (só com a janela sentida), motivo (só com empatia), deslize da hora (só se a hora foi guardada) e lama nos sapatos (o sentido único do Ato 2). O relatório de prévia cobre os dois atos e cita os ídolos da tribo de Bacon nas silhuetas.
 
+- **próximo passo.**
+
+Ato 3 e finais criados. Na reconstrução, o ateliê volta e os rabiscos aceitos sem verificar piscam. Na acusação há quatro opções; contra Celso, o jogador marca as provas coletadas e duas iscas, e Celso responde a cada uma. Verdade exige 3 provas com o relógio; o resto vira Sorte; acusar Lívia ou Iracema dá Engano; não acusar dá Dúvida, em duas variantes. O relatório final explica a filosofia do final e das escolhas (Teeteto, Gettier e o relógio parado de Russell, caverna, Descartes e Pirro, Locke, Bacon, vidência e evidência) e lista as pistas encontradas e as que faltaram, com dicas. Um teste em Chrome headless (`tools/testar-finais.mjs`) confere os caminhos.
+
 ## Pendências para as últimas etapas
 
 - Organizar o mapa de passagens no Twine (setas sobrepostas).

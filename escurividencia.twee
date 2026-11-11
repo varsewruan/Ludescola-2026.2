@@ -38,6 +38,10 @@ Escurividência
 <<set $motivo to false>>
 <<set $lamaCelso to false>>
 <<set $deslize to false>>
+<<set $citadas to []>>
+<<set $provas to 0>>
+<<set $acusado to "">>
+<<set $final to "">>
 
 
 :: Story JavaScript [script]
@@ -56,6 +60,7 @@ var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
    Personagem novo = linha nova aqui. */
 setup.vozes = {
   tome:    { nome: 'TOMÉ',    freq: 110 },
+  pensa:   { nome: 'TOMÉ',    freq: 110, vel: 40 },   /* pensamento: balão de nuvem */
   bento:   { nome: 'BENTO',   freq: 330, vel: 24 },
   iracema: { nome: 'IRACEMA', freq: 85,  vel: 55 },
   livia:   { nome: 'LÍVIA',   freq: 420, vel: 38 },
@@ -198,6 +203,27 @@ setup.desc = {
   sapatos: 'sapatos encharcados de lama'
 };
 
+/* ---------- PISTAS E PROVAS ----------
+   DICA: setup.pistas alimenta a lista do relatório final (v = variável, dica = como achar). */
+setup.pistas = [
+  { v: 'relogioForjado', nome: 'O relógio foi forjado', dica: 'peça a Bento só o que ele vê no relógio e toque nele' },
+  { v: 'janelaAberta', nome: 'A janela estava aberta', dica: 'peça a Bento só o que ele vê na janela e fique perto dela' },
+  { v: 'tintaFresca', nome: 'O quadro era recente', dica: 'cheire o quadro' },
+  { v: 'carroCelso', nome: 'O carro de Celso nos fundos', dica: 'sinta a janela no ateliê e fale da chuva com Iracema' },
+  { v: 'motivo', nome: 'O motivo: as falsificações', dica: 'trate Lívia com empatia' },
+  { v: 'deslize', nome: 'Celso sabia a hora', dica: 'guarde a hora do relógio e pergunte a Celso' },
+  { v: 'lamaCelso', nome: 'Lama nos sapatos de Celso', dica: 'aproxime-se de Celso' }
+];
+/* provas válidas contra Celso; a lama só vale se a janela aberta foi confirmada */
+function valeProva(p) {
+  return ['relogio', 'carro', 'deslize', 'motivo'].includes(p) || (p === 'lama' && State.variables.janelaAberta);
+}
+setup.contarProvas = function (citadas) { return citadas.filter(valeProva).length; };
+setup.provasColetadas = function () {
+  var V = State.variables;
+  return setup.contarProvas([V.relogioForjado && 'relogio', V.carroCelso && 'carro', V.deslize && 'deslize', V.motivo && 'motivo', V.lamaCelso && 'lama']);
+};
+
 setup._vistos = new Set();    /* elementos que já apareceram */
 setup._estados = new Set();   /* "elemento|f" ou "elemento|t": cada estado é traçado uma vez */
 
@@ -259,6 +285,8 @@ setup.desenharCena = function (pend) {
     var firme = V.firme.includes(el) && !firmeAdiado;
     var g = firme ? grupoFirme(ns, el) : grupoTremido(ns, el);
     g.classList.add(firme ? 'firme' : 'tremido');
+    /* _piscar (variável temporária da passagem) = rabiscos que piscam: "isto eu nunca verifiquei" */
+    if ((State.temporary.piscar || []).includes(el)) g.classList.add('duvida');
     svg.appendChild(g);
     var estado = el + (firme ? '|f' : '|t');
     if (!setup._estados.has(estado) && !reduz) {
@@ -307,6 +335,30 @@ function mostrarFala() {
   $c.find('.nome').text(vozDe(f.quem).nome);
   $c.find('.texto').text(f.texto);
   $c.find('.pos').text(setup._ver < atual ? '↑ relendo ' + (setup._ver + 1) + ' de ' + (atual + 1) + ' · role para baixo para voltar' : '');
+  nuvem($c[0]);
+}
+
+/* pensamento de Tomé: contorno de nuvem (ondas em volta da caixa + bolinhas embaixo).
+   Redesenhado sempre que a caixa muda de tamanho (texto quebrando linha, janela mudando). */
+function nuvem(caixa) {
+  var velha = caixa.querySelector('svg.nuvem');
+  if (velha) velha.remove();
+  if (!caixa.classList.contains('caixa-pensa')) return;
+  var w = caixa.offsetWidth, h = caixa.offsetHeight, r = 13, ns = 'http://www.w3.org/2000/svg';
+  var nx = Math.max(2, Math.round(w / 70)), ny = Math.max(1, Math.round(h / 50)), sx = w / nx, sy = h / ny, i;
+  /* percorre a caixa no sentido horário; cada arco com sweep 1 estufa para fora */
+  var d = 'M0 0';
+  for (i = 1; i <= nx; i++) d += ' A' + sx / 2 + ' ' + r + ' 0 0 1 ' + i * sx + ' 0';
+  for (i = 1; i <= ny; i++) d += ' A' + r + ' ' + sy / 2 + ' 0 0 1 ' + w + ' ' + i * sy;
+  for (i = nx - 1; i >= 0; i--) d += ' A' + sx / 2 + ' ' + r + ' 0 0 1 ' + i * sx + ' ' + h;
+  for (i = ny - 1; i >= 0; i--) d += ' A' + r + ' ' + sy / 2 + ' 0 0 1 0 ' + i * sy;
+  var svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'nuvem');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('width', w);
+  svg.setAttribute('height', h);
+  svg.innerHTML = '<path d="' + d + ' Z"/><circle cx="34" cy="' + (h + r + 9) + '" r="6"/><circle cx="20" cy="' + (h + r + 22) + '" r="3.5"/>';
+  caixa.insertBefore(svg, caixa.firstChild);
 }
 
 function rever(passo) {
@@ -352,6 +404,8 @@ $(document).on(':passagedisplay', function () {
   if (falas.length) {
     $('<div class="palco"><div class="pilha"></div><div class="caixa"><div class="nome"></div><div class="texto"></div><div class="pos"></div></div><div class="sr" aria-live="polite"></div></div>')
       .insertBefore(falas[0]);
+    var caixa = $('#passages .palco .caixa')[0];
+    if (window.ResizeObserver) new ResizeObserver(function () { nuvem(caixa); }).observe(caixa);
   }
   var i = 0;
 
@@ -462,11 +516,21 @@ body { font-family: 'VT323', monospace; font-size: 24px; line-height: 1.3; margi
 .folha { position: absolute; height: 24px; border: 3px solid #fff; background: #000; cursor: pointer; }
 .caixa { position: relative; z-index: 20; background: #000; border: 3px solid #fff; padding: 10px 16px 14px; min-height: 4.4em; cursor: pointer; }
 .caixa .nome { font-size: .8em; letter-spacing: 2px; min-height: 1em; }
-.caixa-narr { border-style: dashed; font-style: italic; }
+/* narração: só uma linha de traços longos em cima e outra embaixo ("------") */
+.caixa-narr { border-width: 3px 0; border-style: solid; border-image: repeating-linear-gradient(90deg, #fff 0 16px, transparent 16px 26px) 3 0; font-style: italic; }
+/* pensamento de Tomé: a borda vira a nuvem desenhada em SVG (função nuvem, no JavaScript) */
+.caixa-pensa { border-color: transparent; background: transparent; margin: 0 12px; }
+.caixa-pensa > * { position: relative; }
+.caixa-pensa > svg.nuvem { position: absolute; left: -3px; top: -3px; overflow: visible; pointer-events: none; }
+.caixa-pensa > svg.nuvem * { fill: #000; stroke: #fff; stroke-width: 3; }
 .caixa.antiga .texto { opacity: .6; }
 .caixa .pos { position: absolute; right: 12px; top: 4px; font-size: .7em; opacity: .7; font-style: normal; }
 .caixa.espera::after { content: '▼'; position: absolute; right: 10px; bottom: 2px; animation: pisca 1s steps(1) infinite; }
 @keyframes pisca { 50% { opacity: 0; } }
+#cena .tremido.duvida { animation: inclina var(--dur, 2.4s) ease-in-out infinite alternate, pisca 1.2s steps(1) infinite; }
+/* caixas de marcar das provas: mesmo quadro do painel de sentidos */
+.provas label { display: block; text-align: left; padding: 2px 0; cursor: pointer; }
+.provas input { accent-color: #fff; margin-right: 8px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* escolhas em lista à esquerda; painel dos sentidos à direita */
@@ -533,8 +597,8 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 :: Prologo
 <<fala "narr" "Escuro. Chuva batendo num telhado de zinco.">>
-<<fala "tome" "Perdi os olhos aos nove anos. Fiquei com as formas.">>
-<<fala "tome" "Sei que um cubo tem oito quinas porque já contei com os dedos. Nunca soube de que cor ele era.">>
+<<fala "pensa" "Perdi os olhos aos nove anos. Fiquei com as formas.">>
+<<fala "pensa" "Sei que um cubo tem oito quinas porque já contei com os dedos. Nunca soube de que cor ele era.">>
 <<fala "bento" "Chegamos, detetive. É a casa do pintor Brandão. O corpo está no ateliê, nos fundos.">>
 <<fala "tome" "Então me empreste seus olhos, Bento. E não enfeite nada.">>
 <div class="opcoes">[[Entrar no ateliê|Atelie]]</div>
@@ -568,7 +632,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 :: Corpo
 /* DICA: modelo de passagem. Copie para criar outras:
-   <<fala "quem" "texto">>      caixa de diálogo (quem = tome, bento, narr...)
+   <<fala "quem" "texto">>      caixa de diálogo (quem = tome, pensa, bento, narr...; pensa = pensamento de Tomé, em nuvem)
    <<desenha "elemento">>       rabisco tremido surge naquele momento da conversa
    <<desenha "elemento" "firme">> rabisco confirmado pelos sentidos
    <div class="opcoes"> + link de colchetes duplos (texto do link | NomeDaPassagem) + </div>  escolhas, mostradas no fim das falas
@@ -763,7 +827,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<if not visited("Livia")>>[[A filha|Livia]]<</if>>
 <<if not visited("Celso")>>[[O marchand|Celso]]<</if>>
 
-<<if visited("Iracema", "Livia", "Celso") gt 0>>[[Encerrar as entrevistas|FimPrototipo]]<</if>>
+<<if visited("Iracema", "Livia", "Celso") gt 0>>[[Encerrar as entrevistas|Reconstrucao]]<</if>>
 </div>
 
 
@@ -773,7 +837,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<if visited() is 1>>
 <<desenha "iracemaVoz">>
 <<fala "iracema" "Fiquei na cozinha a noite toda, doutor. Não ouvi nada. Achei o patrão às dez.">>
-<<fala "tome" "Voz de fundo de poço. Um homem grande, imagino.">>
+<<fala "pensa" "Voz de fundo de poço. Um homem grande, imagino.">>
 <<fala "bento" "É uma senhora baixinha, detetive. Curvada, de bengala.">>
 <<apaga "iracemaVoz">>
 <<desenha "iracema">>
@@ -810,7 +874,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<desenha "liviaVoz">>
 <<fala "livia" "Briguei com ele, sim. Às sete e meia. Depois fui embora.">>
 <<fala "livia" "A tinta azul nas mãos dele... é minha.">>
-<<fala "tome" "Voz fina, tremendo. Uma menina.">>
+<<fala "pensa" "Voz fina, tremendo. Uma menina.">>
 <<fala "bento" "É uma mulher adulta, detetive. Está chorando.">>
 <<apaga "liviaVoz">>
 <<desenha "livia">>
@@ -844,7 +908,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<desenha "celsoVoz">>
 <<fala "celso" "Uma tragédia. Eu estava na galeria das nove às nove e meia, há trinta pessoas que me viram.">>
 <<fala "celso" "Cheguei aqui agora, quando soube.">>
-<<fala "tome" "Voz macia, sem pressa. Um homem baixo, gentil.">>
+<<fala "pensa" "Voz macia, sem pressa. Um homem baixo, gentil.">>
 <<fala "bento" "É alto, detetive. Muito rígido. Não tira as mãos dos bolsos.">>
 <<apaga "celsoVoz">>
 <<desenha "celso">>
@@ -884,28 +948,218 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <div class="opcoes">[[Voltar à conversa|Celso]]</div>
 
 
-:: FimPrototipo
-/* DICA: semente do relatório final. Cada <<if>> lê uma variável e escolhe o texto filosófico. */
-<<fala "narr" "Fim do protótipo dos Atos 1 e 2.">>
+:: Reconstrucao
+/* DICA: o ateliê guardado em $cenaAtelie volta à cena. _piscar marca os rabiscos que vieram de
+   interpretações aceitas (tranca e rachaduras): eles piscam. Não há link de volta ao Ato 1. */
+<<set $cena to clone($cenaAtelie)>>
+<<set _piscar to ["tranca", "rachadura"]>>
+<<fala "narr" "Tomé fecha os olhos. O ateliê volta, rabisco por rabisco.">>
+<<fala "tome" "Tudo isto é uma caverna, Bento. São sombras que vocês projetaram na minha parede.">>
+<<fala "tome" "A pergunta é: quais sombras têm um objeto de verdade atrás?">>
+<<if $relogioForjado>>
+<<fala "tome" "O relógio: vidro inteiro, coroa puxada. Isso eu toquei.">>
+<<else>>
+<<fala "tome" "O relógio parou às nove e dez. Foi o que me disseram. Eu nunca o toquei.">>
+<</if>>
+<<if $janelaAberta>>
+<<fala "tome" "A janela: aberta para o jardim. Isso eu senti no rosto.">>
+<<else>>
+<<fala "tome" "A janela... só sei dela o que o Bento me contou.">>
+<</if>>
+<<if $interpretacoes gte 1>>
+<<fala "narr" "Alguns rabiscos piscam.">>
+<<fala "tome" "Isto eu nunca verifiquei. Entrou no desenho porque alguém concluiu, e eu aceitei.">>
+<</if>>
+<<fala "bento" "E as testemunhas, detetive?">>
+<<if $carroCelso>><<fala "tome" "Dona Iracema viu o carro do Celso nos fundos, às oito e meia.">><</if>>
+<<if $motivo>><<fala "tome" "Lívia contou das falsificações. O pai ia denunciar o Celso amanhã.">><</if>>
+<<if $deslize>><<fala "tome" "E o Celso sabia a hora do relógio sem que ninguém contasse.">><</if>>
+<<if $lamaCelso>><<fala "tome" "Os sapatos dele cheiravam a terra de jardim.">><</if>>
+<<if not ($carroCelso or $motivo or $deslize or $lamaCelso)>><<fala "tome" "Três vozes, três rostos que eu errei. E quase nada além disso.">><</if>>
+<<fala "tome" "Hora de dizer um nome.">>
+<div class="opcoes">[[Acusar|Acusacao]]</div>
+
+
+:: Acusacao
+<<fala "bento" "Estão todos aqui, detetive. Quem foi?">>
+<div class="opcoes">
+[[Lívia. A tinta, a briga, tudo aponta para ela.|FinalEngano][$acusado to "Lívia"]]
+[[Dona Iracema. Ela mentiu sobre onde estava.|FinalEngano][$acusado to "Iracema"]]
+[[Celso Marinho.|Justificativa][$acusado to "Celso"]]
+[[Não vou acusar ninguém esta noite.|FinalDuvida]]
+</div>
+
+
+:: Justificativa
+/* DICA: <<checkbox "_var" falso verdadeiro>> cria uma caixa de marcar. As variáveis _ somem ao
+   trocar de passagem, por isso o link copia as marcadas para $citadas antes de navegar.
+   Só aparecem as provas coletadas; as duas iscas aparecem sempre. */
+<<fala "celso" "Eu? E com base em quê, detetive?">>
+<<fala "narr" "Marque as provas que Tomé vai citar.">>
+<div class="opcoes">
+<div class="painel-sentidos provas">
+<div class="rotulo">PROVAS</div>
+<<if $relogioForjado>><label><<checkbox "_cRelogio" false true>>O relógio forjado</label><</if>>
+<<if $carroCelso>><label><<checkbox "_cCarro" false true>>O carro nos fundos</label><</if>>
+<<if $deslize>><label><<checkbox "_cDeslize" false true>>Ele sabia a hora</label><</if>>
+<<if $motivo>><label><<checkbox "_cMotivo" false true>>As falsificações</label><</if>>
+<<if $lamaCelso>><label><<checkbox "_cLama" false true>>A lama nos sapatos</label><</if>>
+<label><<checkbox "_cTinta" false true>>A tinta azul</label>
+<label><<checkbox "_cFrio" false true>>Ele parece frio</label>
+</div>
+<<link "Apresentar as provas" "Defesa">>
+<<set $citadas to []>>
+<<if _cRelogio>><<run $citadas.push("relogio")>><</if>>
+<<if _cCarro>><<run $citadas.push("carro")>><</if>>
+<<if _cDeslize>><<run $citadas.push("deslize")>><</if>>
+<<if _cMotivo>><<run $citadas.push("motivo")>><</if>>
+<<if _cLama>><<run $citadas.push("lama")>><</if>>
+<<if _cTinta>><<run $citadas.push("tinta")>><</if>>
+<<if _cFrio>><<run $citadas.push("frio")>><</if>>
+<</link>>
+</div>
+
+
+:: Defesa
+/* DICA: cada prova válida soma 1 em $provas (a lama só vale com a janela sentida).
+   Verdade exige 3 ou mais E o relógio: sem ele, o álibi das nove e dez continua de pé. */
+<<set $provas to setup.contarProvas($citadas)>>
+<<if $citadas.length is 0>>
+<<fala "tome" "...">>
+<<fala "celso" "Nada? Então boa noite, detetive.">>
+<</if>>
+<<if $citadas.includes("relogio")>>
+<<fala "tome" "O relógio tem o vidro inteiro e a coroa puxada. Ele não parou na queda. Alguém o parou nas nove e dez.">>
+<<fala "celso" "Alguém. Não eu.">>
+<</if>>
+<<if $citadas.includes("carro")>>
+<<fala "tome" "Dona Iracema viu o seu carro na rua dos fundos, às oito e meia.">>
+<<fala "celso" "Uma senhora que mentiu a noite toda sobre onde estava?">>
+<</if>>
+<<if $citadas.includes("deslize")>>
+<<fala "tome" "O senhor sabia a hora do relógio antes que alguém contasse.">>
+<<fala "celso" "Foi um palpite.">>
+<</if>>
+<<if $citadas.includes("motivo")>>
+<<fala "tome" "Ernesto ia denunciar as suas falsificações amanhã.">>
+<<fala "celso" "Falsificações pintadas pela filha dele, detetive.">>
+<</if>>
+<<if $citadas.includes("lama")>>
+<<fala "tome" "Terra de jardim nos seus sapatos.">>
+<<if $janelaAberta>>
+<<fala "tome" "E a janela do ateliê, aberta para esse jardim.">>
+<<fala "celso" "...">>
+<<else>>
+<<fala "celso" "E daí? Ninguém provou que alguém passou pelo jardim.">>
+<</if>>
+<</if>>
+<<if $citadas.includes("tinta")>>
+<<fala "celso" "A tinta azul é da Lívia. O senhor acusa o homem errado, ou cita a prova errada.">>
+<</if>>
+<<if $citadas.includes("frio")>>
+<<fala "celso" "Frio? O senhor nem pode me ver, detetive.">>
+<</if>>
+<div class="opcoes">
+<<if $provas gte 3 and $citadas.includes("relogio")>>[[Esperar a resposta dele|FinalVerdade]]<<else>>[[Esperar a resposta dele|FinalSorte]]<</if>>
+</div>
+
+
+:: FinalVerdade
+/* DICA: os rabiscos falsos (tranca, rachaduras) somem e tudo o que sobra fica firme. */
+<<set $final to "verdade">>
+<<run $cena.delete("tranca", "rachadura")>>
+<<set $firme to clone($cena)>>
+<<fala "narr" "Celso tenta rir. O riso não sai.">>
+<<fala "tome" "Um relógio que cai quebra o vidro. Este tem o vidro inteiro e a coroa puxada. Alguém escolheu a hora: a hora em que o senhor estava na galeria.">>
+<<fala "celso" "Ele ia me arruinar por causa de um quadro. Uma caverna. Sombras.">>
+<<fala "narr" "Pela primeira vez, a cena inteira fica parada.">>
+<<fala "tome" "Eu não vi nada, Bento. Talvez por isso tenha olhado melhor.">>
+<<fala "tome" "Saber não é acertar. É poder mostrar o caminho até o acerto.">>
+<div class="opcoes">[[Ver o relatório|Relatorio]]</div>
+
+
+:: FinalSorte
+<<set $final to "sorte">>
+<<fala "celso" "Isso é tudo? Então meu advogado vai adorar conhecê-lo.">>
+<<fala "narr" "O advogado chega antes da meia-noite. Celso sai pela porta da frente, livre.">>
+<<fala "bento" "Mas era ele, detetive. O senhor sabia.">>
+<<fala "tome" "Apontei o homem certo, e isso não serviu de nada. Acertar por sorte não é saber.">>
+<<fala "tome" "Um relógio parado também acerta a hora duas vezes por dia.">>
+<div class="opcoes">[[Ver o relatório|Relatorio]]</div>
+
+
+:: FinalEngano
+/* DICA: nenhum rabisco fica firme: a cena inteira se desfaz em tremores. */
+<<set $final to "engano">>
+<<set $firme to []>>
+<<if $acusado is "Iracema">>
+<<fala "tome" "Ela mentiu, então matou. Pareceu lógico.">>
+<<fala "narr" "Dona Iracema é presa. Não para de repetir o nome da irmã.">>
+<<else>>
+<<fala "tome" "A tinta era dela. A briga era dela. Pareceu evidente.">>
+<<fala "narr" "Lívia é presa. Não diz mais uma palavra.">>
+<</if>>
+<<fala "narr" "Semanas depois.">>
+<<fala "bento" "Detetive... saiu no jornal. O Celso foi pego vendendo outro falso Brandão.">>
+<<fala "narr" "A cena na mente de Tomé se desfaz em rabiscos soltos.">>
+<<fala "tome" "Montei uma sala perfeita. Só que era a sala que me descreveram, não a sala que existia.">>
+<div class="opcoes">[[Ver o relatório|Relatorio]]</div>
+
+
+:: FinalDuvida
+<<set $final to "duvida">>
+<<if setup.provasColetadas() gte 3>>
+<<fala "bento" "Mas o senhor tinha as peças! O relógio, o carro, tudo!">>
+<<fala "tome" "Tinha. E tive medo de juntá-las.">>
+<<fala "tome" "Duvidar é o começo do método, Bento, não o fim dele.">>
+<<else>>
+<<fala "bento" "Ninguém? O caso fica aberto?">>
+<<fala "tome" "Não sei quem foi. E saber que não sei já é alguma coisa.">>
+<</if>>
+<<fala "narr" "Os moradores voltam para os seus quartos. A cena continua tremendo.">>
+<div class="opcoes">[[Ver o relatório|Relatorio]]</div>
+
+
+:: Relatorio
+/* DICA: o relatório final. Lê $final e as variáveis do jogo para explicar a filosofia de cada escolha.
+   A lista de pistas vem de setup.pistas (no JavaScript): para criar uma pista nova, acrescente lá. */
+<<fala "narr" "Você viu o que lhe contaram. O que você sabia?">>
 <div class="opcoes">
 <div class="relatorio">
-<h2>RELATÓRIO (PRÉVIA)</h2>
-<<if $interpretacoes is 0>>
-<p>Você separou o que Bento via do que Bento concluía. Isto é observação: a janela está encostada. Isto é interpretação: ninguém saiu por ali.</p>
+<h2>RELATÓRIO</h2>
+<<switch $final>>
+<<case "verdade">>
+<p><b>Final: Verdade.</b> Você acusou Celso e mostrou o caminho até ele. No <i>Teeteto</i>, Platão examina a ideia de que conhecimento é crença verdadeira acompanhada de uma explicação (<i>logos</i>). Acertar não bastava: as provas são a explicação. A tradição resumiu isso como crença verdadeira e justificada.</p>
+<<case "sorte">>
+<p><b>Final: Sorte.</b> Você acusou a pessoa certa sem poder justificar a acusação. No <i>Teeteto</i>, Platão já distingue a opinião verdadeira do conhecimento: um júri convencido por um bom orador pode acertar sem saber. Em 1963, Edmund Gettier mostrou que nem crença verdadeira e justificada garante conhecimento quando o acerto vem da sorte. O relógio parado que acerta a hora é um exemplo de Bertrand Russell.</p>
+<<case "engano">>
+<p><b>Final: Engano.</b> Você acusou <<= $acusado>> e tomou uma conclusão por um fato. Na alegoria da caverna, Platão descreve prisioneiros que tomam sombras pelas coisas e chamam isso de realidade. A sala de Tomé era feita das sombras que outros projetaram.</p>
+<<case "duvida">>
+<<if setup.provasColetadas() gte 3>>
+<p><b>Final: Dúvida.</b> Você tinha provas e não acusou. Descartes duvidou de tudo para encontrar algo certo, mas a dúvida dele era um método com um fim. Duvidar para sempre, tendo as peças nas mãos, deixa de ser cuidado e vira medo de decidir.</p>
 <<else>>
-<p>Você aceitou $interpretacoes conclusão(ões) de Bento como se fossem observações. Na alegoria da caverna, Platão descreve prisioneiros que tomam sombras pelas coisas. No desenho de Tomé, essas conclusões viraram rabiscos que ninguém viu de fato.</p>
+<p><b>Final: Dúvida.</b> Com poucas provas, você suspendeu o juízo. Os céticos gregos, como Pirro, chamavam isso de <i>epoché</i>: não afirmar o que não se pode sustentar. Descartes fez da dúvida um método. Às vezes, saber que não se sabe é a resposta honesta.</p>
 <</if>>
-<p>Relógio forjado: <<if $relogioForjado>>descoberto<<else>>não descoberto<</if>></p>
-<p>Janela aberta: <<if $janelaAberta>>descoberta<<else>>não descoberta<</if>></p>
-<p>Tinta fresca no quadro: <<if $tintaFresca>>descoberta<<else>>não descoberta<</if>></p>
-<p>Hora do relógio: <<if $revelouHora>>contada às testemunhas<<else>>guardada em segredo<</if>></p>
-<p>Antes de ouvir uma descrição, Tomé desenhou cada testemunha pela voz e errou todas: um gigante, uma criança, um homem gentil. Francis Bacon chamou isso de ídolos da tribo: a mente humana completa o que percebe com o que espera, e toma o próprio palpite por percepção. A imaginação não espera os fatos chegarem; ela os antecipa, às vezes com preconceito.</p>
-<p>Carro de Celso nos fundos: <<if $carroCelso>>descoberto<<else>>não descoberto<</if>></p>
-<p>Motivo (as falsificações): <<if $motivo>>descoberto<<else>>não descoberto<</if>></p>
-<p>Deslize de Celso sobre a hora: <<if $deslize>>percebido<<else>>não aconteceu<</if>></p>
-<p>Lama nos sapatos de Celso: <<if $lamaCelso>>descoberta<<else>>não descoberta<</if>></p>
+<</switch>>
+<<if $interpretacoes is 0>>
+<p><b>Ver e concluir.</b> Você separou o que Bento via do que Bento concluía. Isto é observação: a janela está encostada. Isto é interpretação: ninguém saiu por ali.</p>
+<<else>>
+<p><b>Ver e concluir.</b> Você aceitou $interpretacoes conclusão(ões) de Bento como se fossem observações. Elas viraram rabiscos que ninguém viu: sombras que você tomou por coisas.</p>
+<</if>>
+<p><b>Os sentidos.</b> Tomé só confirmou o que tocou, cheirou ou ouviu. Para os empiristas, como Locke, todo conhecimento começa na experiência. O que veio só pela palavra dos outros ficou tremido: era relato, não percepção.</p>
+<p><b>As silhuetas.</b> Antes de ouvir uma descrição, Tomé desenhou cada testemunha pela voz e errou todas: um gigante, uma criança, um homem gentil. Francis Bacon chamou isso de ídolos da tribo: a mente completa o que percebe com o que espera. A imaginação antecipa os fatos, às vezes com preconceito.</p>
+<<if visited("LiviaEmpatia")>>
+<p><b>Lívia.</b> Tratada com empatia, ela contou o motivo. Ouvir é também uma forma de investigar.</p>
+<<elseif visited("LiviaPressao")>>
+<p><b>Lívia.</b> Pressionada, ela se fechou. A suspeita óbvia ficou óbvia porque ninguém perguntou o porquê.</p>
+<</if>>
+<p><b>Vidência e evidência.</b> As duas palavras vêm do latim <i>videre</i>, "ver". Tomé não pode ver, então precisa provar: a vidência dele acontece no escuro, e só a evidência a ilumina.</p>
+<h2>PISTAS</h2>
+<<for _p range setup.pistas>>
+<<if State.variables[_p.v]>><p>◆ <<= _p.nome>></p><<else>><p>◇ <<= _p.nome>>: <<= _p.dica>></p><</if>>
+<</for>>
 </div>
-<<link "Recomeçar">><<run Engine.restart()>><</link>>
+<<link "Jogar de novo">><<run Engine.restart()>><</link>>
 </div>
 
 

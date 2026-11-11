@@ -1,0 +1,80 @@
+/*
+  Testa os caminhos do Ato 3 e dos finais num Chrome headless (sem instalar nada).
+  Compile antes:  node tools/dev.js --uma-vez
+  Depois rode:    node tools/testar-finais.mjs
+*/
+import { spawn } from 'node:child_process';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+const html = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'build', 'index.html');
+const perfil = path.join(tmpdir(), 'escurividencia-teste-chrome');
+const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe',
+  ['--headless=new', '--remote-debugging-port=9333', '--user-data-dir=' + perfil, 'about:blank']);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let alvo;
+for (let i = 0; i < 40 && !alvo; i++) {
+  await sleep(250);
+  try { alvo = (await (await fetch('http://127.0.0.1:9333/json')).json()).find(t => t.type === 'page'); } catch {}
+}
+const ws = new WebSocket(alvo.webSocketDebuggerUrl);
+await new Promise(r => ws.onopen = r);
+let id = 0; const esp = {};
+ws.onmessage = e => { const m = JSON.parse(e.data); if (esp[m.id]) { esp[m.id](m); delete esp[m.id]; } };
+const cmd = (method, params = {}) => new Promise(r => { esp[++id] = r; ws.send(JSON.stringify({ id, method, params })); });
+const ev = async expr0 => { const expr = "var State=SugarCube.State, Engine=SugarCube.Engine;" + expr0; const r = await cmd('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true }); if (r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails)); return r.result.result.value; };
+
+await cmd('Page.navigate', { url: pathToFileURL(html).href });
+await sleep(2500);
+
+// vai até a passagem com as variáveis dadas e devolve: erros, alvos dos links, $provas, $final
+const ir = (passagem, vars) => ev(`(async () => {
+  Object.assign(State.variables, ${JSON.stringify(vars)});
+  Engine.play(${JSON.stringify(passagem)});
+  await new Promise(r => setTimeout(r, 300));
+  const p = document.querySelector('#passages');
+  return {
+    erros: [...p.querySelectorAll('.error-view, .error')].map(e => e.textContent).join(' | '),
+    links: [...p.querySelectorAll('a[data-passage]')].map(a => a.dataset.passage),
+    caixas: p.querySelectorAll('.provas input').length,
+    provas: State.variables.provas, final: State.variables.final,
+    texto: p.textContent.slice(0, 0)
+  };
+})()`);
+
+const tudo = { relogioForjado: true, janelaAberta: true, carroCelso: true, motivo: true, deslize: true, lamaCelso: true };
+const nada = { relogioForjado: false, janelaAberta: false, carroCelso: false, motivo: false, deslize: false, lamaCelso: false };
+let falhas = 0;
+const conf = (nome, cond, info) => { console.log((cond ? 'ok   ' : 'FALHA') + ' ' + nome + (cond ? '' : ' ' + JSON.stringify(info))); if (!cond) falhas++; };
+
+let r;
+r = await ir('Sala', { cenaAtelie: ['sala', 'relogio', 'tranca'], interpretacoes: 1 }); conf('Sala sem erro', !r.erros, r);
+r = await ir('Reconstrucao', { ...tudo, interpretacoes: 1, cenaAtelie: ['sala', 'relogio', 'tranca'] });
+conf('Reconstrucao sem erro e leva à Acusacao', !r.erros && r.links.includes('Acusacao'), r);
+r = await ir('Acusacao', {}); conf('Acusacao tem 4 saídas', r.links.length === 4, r);
+r = await ir('Justificativa', tudo); conf('Justificativa: 5 provas + 2 iscas', r.caixas === 7 && !r.erros, r);
+r = await ir('Justificativa', nada); conf('Justificativa sem provas: só 2 iscas', r.caixas === 2, r);
+r = await ir('Defesa', { ...tudo, citadas: ['relogio', 'carro', 'deslize'] }); conf('3 provas com relógio → Verdade', r.provas === 3 && r.links[0] === 'FinalVerdade', r);
+r = await ir('Defesa', { ...tudo, citadas: ['carro', 'deslize', 'motivo', 'lama'] }); conf('4 provas sem relógio → Sorte', r.provas === 4 && r.links[0] === 'FinalSorte', r);
+r = await ir('Defesa', { ...tudo, janelaAberta: false, citadas: ['relogio', 'carro', 'lama'] }); conf('lama sem janela não conta → Sorte', r.provas === 2 && r.links[0] === 'FinalSorte', r);
+r = await ir('Defesa', { ...tudo, citadas: ['relogio', 'tinta', 'frio'] }); conf('iscas não contam → Sorte', r.provas === 1 && r.links[0] === 'FinalSorte', r);
+r = await ir('Defesa', { ...tudo, citadas: [] }); conf('nenhuma prova → Sorte', r.provas === 0 && r.links[0] === 'FinalSorte', r);
+for (const [f, nome] of [['FinalVerdade', 'verdade'], ['FinalSorte', 'sorte'], ['FinalEngano', 'engano'], ['FinalDuvida', 'duvida']]) {
+  r = await ir(f, { ...tudo, acusado: 'Lívia', cena: ['sala', 'tranca'] }); conf(f + ' marca $final e leva ao relatório', r.final === nome && r.links[0] === 'Relatorio' && !r.erros, r);
+  r = await ir('Relatorio', {}); conf('Relatorio (' + nome + ') sem erro', !r.erros, r);
+}
+r = await ir('FinalDuvida', nada); conf('Dúvida com poucas provas sem erro', !r.erros, r);
+const pistas = await ev(`Object.assign(State.variables, ${JSON.stringify({ ...nada, tintaFresca: false })}); Engine.play('Relatorio'); document.querySelectorAll('.relatorio p').length`);
+conf('Relatorio lista as 7 pistas', pistas >= 7 + 4, pistas);
+const verdadeCena = await ev(`Object.assign(State.variables, {cena: ['sala','tranca','rachadura','relogio'], firme: []}); Engine.play('FinalVerdade'); JSON.stringify([State.variables.cena, State.variables.firme])`);
+conf('Verdade apaga tranca/rachadura e firma o resto', verdadeCena === '[["sala","relogio"],["sala","relogio"]]', verdadeCena);
+
+r = await ev(`(async () => { Object.assign(State.variables, ${JSON.stringify(tudo)}); Engine.play('Justificativa'); await new Promise(r => setTimeout(r, 300));
+  const ins = [...document.querySelectorAll('.provas input')]; ins[0].click(); ins[2].click(); ins[5].click();
+  document.querySelector('.opcoes a').click(); await new Promise(r => setTimeout(r, 300));
+  return JSON.stringify([State.variables.citadas, State.variables.provas, SugarCube.State.passage]); })()`);
+conf('marcar caixas e apresentar → $citadas', r === '[["relogio","deslize","tinta"],2,"Defesa"]', r);
+console.log(falhas ? falhas + ' falha(s)' : 'tudo certo');
+chrome.kill();
+process.exit(falhas ? 1 : 0);
