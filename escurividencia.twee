@@ -781,9 +781,10 @@ body[data-tags~="inicio"] #navegacao { display: none; }
 /* esconde cada bloco direto (e não o .opcoes): com "display: contents" o Chrome não repassa a visibilidade herdada */
 .opcoes:not(.mostrar) > * { visibility: hidden; }
 .opcoes a, .opcoes a:visited { display: block; color: #fff; text-decoration: none; padding: 2px 0 2px 1.4em; line-height: 1.25; position: relative; }
-.opcoes a:hover::before, .opcoes a:focus::before { content: '▶'; position: absolute; left: 0; }
-/* linha fina à esquerda de cada escolha: mostra onde cada uma começa e termina (mesmo quebrando linha) */
-.opcoes a, .opcoes a:visited { background: linear-gradient(#fff, #fff) no-repeat 1.05em 3px / 1px calc(100% - 6px); margin-bottom: 14px; }
+.opcoes a:hover::before, .opcoes a:focus::before { content: '▶'; position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
+/* linha fina à esquerda da escolha sob o mouse (ou com foco): mostra onde ela começa e termina, mesmo quebrando linha */
+.opcoes a, .opcoes a:visited { margin-bottom: 14px; }
+.opcoes a:hover, .opcoes a:focus { background: linear-gradient(#fff, #fff) no-repeat 1.05em 3px / 1px calc(100% - 6px); }
 .opcoes a:last-child { margin-bottom: 0; }
 .opcoes a:focus { outline: 1px dotted #fff; }
 /* o SugarCube pinta links em foco/hover de azul sublinhado (html[data-outlines] a:focus): aqui ficam brancos */
