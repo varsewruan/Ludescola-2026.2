@@ -448,6 +448,10 @@ body { font-family: 'VT323', monospace; font-size: 24px; line-height: 1.3; margi
 .aviso { opacity: .6; text-align: center; font-size: .8em; margin-top: 2em; }
 .inicio .opcoes { grid-template-columns: 1fr; }
 .inicio .opcoes a { text-align: center; padding-left: 0; }
+/* tela inicial (passagem com a tag "inicio"): sem cena, título no centro da tela */
+body[data-tags~="inicio"] #cena { display: none; }
+body[data-tags~="inicio"] #passages { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; }
+body[data-tags~="inicio"] .titulo { margin-top: 0; }
 .relatorio { border: 3px double #fff; padding: 12px 16px; margin: 4px 0 8px; max-height: 40vh; overflow-y: auto; }
 .relatorio h2 { margin: 0 0 8px; font-weight: normal; letter-spacing: 2px; }
 .relatorio p { margin: 6px 0; }
@@ -459,14 +463,14 @@ body { font-family: 'VT323', monospace; font-size: 24px; line-height: 1.3; margi
   .caixa.espera::after { animation: none; }
 }
 
-:: Inicio
+:: Inicio [inicio]
 /* DICA: passagem inicial (marcada com o foguete verde no mapa do Twine).
    Para trocar o início: passe o mouse sobre outra passagem > "Começar história aqui" (Start Story Here).
    Para testar a partir de qualquer ponto: selecione a passagem > "Testar a partir daqui" (Test From Here). */
 <div class="inicio">
 <div class="titulo">ESCURIVIDÊNCIA</div>
 <div class="opcoes">[[Começar|Prologo]]</div>
-<div class="aviso">Clique ou use Enter / Espaço para avançar as falas. Jogue com o som ligado.</div>
+<div class="aviso">Clique, Enter ou Espaço avançam as falas. Role para cima para reler. Jogue com o som ligado.</div>
 </div>
 
 
