@@ -42,6 +42,7 @@ Escurividência
 <<set $voltar to "">>
 <<set $apagar to -1>>
 <<set $parede to "">>
+<<set $foco to "">>
 <<set $carroCelso to false>>
 <<set $motivo to false>>
 <<set $lamaCelso to false>>
@@ -240,11 +241,13 @@ setup.paredes = {
 setup.verParede = function (p) {
   var V = State.variables;
   V.parede = p;
+  V.foco = '';   /* de volta à parede: nenhum elemento selecionado */
   V.cena = setup.paredes[p].filter(function (e) { return V.desenhos.includes(e); });
 };
 
 /* DICA: tudo o que pode ir para a prancheta. sentido: true = Tomé conferiu (◆); sem isso = relato (◇).
-   Pista, distração ou nada: o jogo não diz. Quem decide o que anotar é o jogador. */
+   Pista, distração ou nada: o jogo não diz. $foco = elemento selecionado (laço vermelho); cada passagem
+   de elemento o define, e setup.verParede o limpa. Quem decide o que anotar é o jogador. */
 setup.LINHAS = 8;
 setup.notas = {
   quadro:           { texto: 'Quadro: caverna com sombras' },
@@ -353,6 +356,36 @@ function grupoTremido(ns, el) {
   return g;
 }
 
+/* ---------- ELEMENTO SELECIONADO ($foco) ----------
+   Um laço vermelho e fino em volta do elemento, como caneta circulando. Fica DENTRO do grupo do
+   elemento: se ele treme, o laço treme junto (uma versão em cada variante do tremido); se é firme, fica parado. */
+function laco(el, rand) {
+  var xs = [], ys = [];
+  (setup.formas[el] || []).forEach(function (pts) { pts.forEach(function (q) { xs.push(q[0]); ys.push(q[1]); }); });
+  var cx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, cy = (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
+  var rx = (Math.max.apply(null, xs) - Math.min.apply(null, xs)) / 2 + 16, ry = (Math.max.apply(null, ys) - Math.min.apply(null, ys)) / 2 + 14;
+  var ini = rand() * Math.PI * 2, pts = [];
+  for (var i = 0; i <= 30; i++) {   /* um pouco mais de uma volta: a caneta passa do ponto */
+    var a = ini + i / 30 * Math.PI * 2.15;
+    pts.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]);
+  }
+  return pts;
+}
+function marcarFoco(g, el, ns) {
+  var alvos = g.classList.contains('firme') ? [g] : Array.prototype.slice.call(g.querySelectorAll('.var'));
+  alvos.forEach(function (alvo, k) {
+    var rand = rng(hash(el) + 101 * (k + 1)), p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', rabisco(laco(el, rand), rand, alvos.length > 1 ? 5 : 2, 14, 0));
+    p.setAttribute('class', 'foco');
+    alvo.appendChild(p);
+    if (!reduz) {
+      var L = p.getTotalLength();
+      p.style.strokeDasharray = L;
+      p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 500, easing: 'ease-out', fill: 'forwards' });
+    }
+  });
+}
+
 /* pend = rabiscos desta passagem que ainda não chegaram na conversa */
 /* Atualiza a cena sem redesenhar o que já está lá: refazer tudo reiniciava o tremido dos rabiscos antigos
    (um "salto" a cada rabisco novo). Só entra o que é novo, só é trocado o que mudou de estado e sai o que deixou a cena. */
@@ -388,6 +421,10 @@ setup.desenharCena = function (pend) {
       }
       setup._estados.add(estado);
     }
+    /* laço vermelho: entra quando o elemento é selecionado, sai quando deixa de ser */
+    var temFoco = !!g.querySelector('.foco');
+    if (V.foco === el && !temFoco) marcarFoco(g, el, ns);
+    if (V.foco !== el && temFoco) g.querySelectorAll('.foco').forEach(function (f) { f.remove(); });
     /* _piscar (variável temporária da passagem) = rabiscos que piscam: "isto eu nunca verifiquei" */
     g.classList.toggle('duvida', (State.temporary.piscar || []).includes(el));
   });
@@ -620,6 +657,7 @@ body[data-tags~="inicio"] #navegacao { display: none; }
 .passage { font-size: 1em; line-height: 1.3; }   /* o SugarCube usa 1.75 por padrão, alto demais para a lista */
 
 #cena path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#cena path.foco { stroke: #e0281e; stroke-width: 1.3; }
 
 /* certeza: traço limpo */
 #cena .firme path.eco { stroke-width: 1; opacity: .45; }
@@ -842,6 +880,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 
 :: Quadro
+<<set $foco to "quadro">>
 <<if visited() is 1>>
 <<fala "bento" "Mostra uma caverna. Pessoas acorrentadas, de costas para uma fogueira, olhando sombras na parede.">>
 <<desenha "caverna">>
@@ -882,6 +921,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 
 :: Cavalete
+<<set $foco to "cavalete">>
 <<if visited() is 1>>
 <<fala "bento" "Um cavalete de pintura, tombado. Sem tela.">>
 <<fala "tome" "Hum.">>
@@ -919,6 +959,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 :: Janela
 /* DICA: armadilha de interpretação. Aceitar soma 1 em $interpretacoes, desenha a tranca que ninguém viu
    e deixa à mão uma nota falsa. Perguntar faz Bento descrever só o que vê. */
+<<set $foco to "janela">>
 <<if not visited("JanelaAceita", "JanelaDescrita")>>
 <<fala "bento" "Está fechada. Ninguém saiu por ali.">>
 <<fala "pensa" "Fechada? Ele nem chegou perto dela.">>
@@ -983,6 +1024,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 
 :: Corpo
+<<set $foco to "corpo">>
 <<if visited() is 1>>
 <<fala "bento" "Um homem caído de bruços. Ferida na cabeça.">>
 <<fala "bento" "As mãos dele estão sujas de tinta. Azul.">>
@@ -1021,6 +1063,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 
 :: Relogio
+<<set $foco to "relogio">>
 <<if not visited("RelogioAceito", "RelogioDescrito")>>
 <<fala "bento" "Quebrou na queda. Parou às nove e dez.">>
 <<fala "pensa" "Quebrou? Ninguém mexeu nele ainda.">>
@@ -1082,6 +1125,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 
 :: Mesa
+<<set $foco to "mesa">>
 <<if visited() is 1>>
 <<fala "bento" "Pincéis, potes, panos. No canto, a poeira tem uma marca redonda. Como se algo pesado ficasse ali.">>
 <<desenha "marca">>
@@ -1119,6 +1163,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 
 :: Avental
+<<set $foco to "avental">>
 <<if visited() is 1>>
 <<fala "bento" "Um avental de pintor, cheio de manchas.">>
 <<fala "tome" "Certo.">>
