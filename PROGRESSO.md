@@ -62,6 +62,14 @@ Ato 2 criado: hub da sala e entrevistas com Iracema, Lívia e Celso, cada um com
 
 Ato 3 e finais criados. Na reconstrução, o ateliê volta e os rabiscos aceitos sem verificar piscam. Na acusação há quatro opções; contra Celso, o jogador marca as provas coletadas e duas iscas, e Celso responde a cada uma. Verdade exige 3 provas com o relógio; o resto vira Sorte; acusar Lívia ou Iracema dá Engano; não acusar dá Dúvida, em duas variantes. O relatório final explica a filosofia do final e das escolhas (Teeteto, Gettier e o relógio parado de Russell, caverna, Descartes e Pirro, Locke, Bacon, vidência e evidência) e lista as pistas encontradas e as que faltaram, com dicas. Um teste em Chrome headless (`tools/testar-finais.mjs`) confere os caminhos.
 
+- **narração entre "------" e pensamentos de Tomé em nuvem**
+
+A narração ficou entre duas linhas tracejadas, e os pensamentos de Tomé (`<<fala "pensa" ...>>`) ganharam um balão de nuvem desenhado em SVG.
+
+- **polimento: falas de Tomé exageradas, filosóficas demais ou explicando a mecânica**
+
+Revisão de 39 falas: Tomé fala como detetive, curto e prático; reflexões viraram pensamento ou foram cortadas; a reconstrução do Ato 3 e as lições dos finais ficaram em pensamento. Nas armadilhas da janela e do relógio, a frase do narrador e a escolha genérica deram lugar a um pensamento de dúvida e a perguntas concretas ("Você chegou a ver a tranca?", "O vidro trincou?"). Depois de aceitar, Tomé completa a cena sozinho ("Fechada e trancada", "Vidro estilhaçado") em vez de o narrador apontar o erro.
+
 ## Pendências para as últimas etapas
 
 - Organizar o mapa de passagens no Twine (setas sobrepostas).

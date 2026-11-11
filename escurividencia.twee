@@ -206,8 +206,8 @@ setup.desc = {
 /* ---------- PISTAS E PROVAS ----------
    DICA: setup.pistas alimenta a lista do relatório final (v = variável, dica = como achar). */
 setup.pistas = [
-  { v: 'relogioForjado', nome: 'O relógio foi forjado', dica: 'peça a Bento só o que ele vê no relógio e toque nele' },
-  { v: 'janelaAberta', nome: 'A janela estava aberta', dica: 'peça a Bento só o que ele vê na janela e fique perto dela' },
+  { v: 'relogioForjado', nome: 'O relógio foi forjado', dica: 'pergunte a Bento se o vidro trincou e toque no relógio' },
+  { v: 'janelaAberta', nome: 'A janela estava aberta', dica: 'pergunte a Bento se ele viu a tranca e fique perto da janela' },
   { v: 'tintaFresca', nome: 'O quadro era recente', dica: 'cheire o quadro' },
   { v: 'carroCelso', nome: 'O carro de Celso nos fundos', dica: 'sinta a janela no ateliê e fale da chuva com Iracema' },
   { v: 'motivo', nome: 'O motivo: as falsificações', dica: 'trate Lívia com empatia' },
@@ -611,7 +611,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<if visited() is 1>>
 <<fala "bento" "Estamos na porta. É uma sala retangular: uma parede ao fundo, uma de cada lado.">>
 <<desenha "sala" "firme">>
-<<fala "tome" "Uma caixa. Bom. Comece a enchê-la.">>
+<<fala "tome" "Certo. E o que tem nela?">>
 <<elseif visited("Corpo", "Cavalete", "Quadro", "Janela", "Relogio", "Mesa") gt 0>>
 <<fala "bento" "Acho que descrevi tudo, detetive.">>
 <<else>>
@@ -642,14 +642,14 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<desenha "corpo">>
 <<fala "bento" "As mãos dele estão sujas de tinta. Azul.">>
 <<desenha "manchas">>
-<<fala "tome" "Azul. Uma palavra que eu nunca vou desenhar. Desenho só a mancha.">>
+<<fala "tome" "Tinta nas mãos. Ele estava pintando quando aconteceu?">>
 <div class="opcoes">[[Voltar|Atelie]]</div>
 
 
 :: Cavalete
 <<fala "bento" "Ao lado do corpo, um cavalete de pintura, tombado.">>
 <<desenha "cavalete">>
-<<fala "tome" "Três pernas e uma queda.">>
+<<fala "tome" "Caiu na briga, ou alguém derrubou depois?">>
 <div class="opcoes">[[Voltar|Atelie]]</div>
 
 
@@ -658,8 +658,8 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<desenha "quadro">>
 <<fala "bento" "Mostra uma caverna. Pessoas acorrentadas, de costas para uma fogueira, olhando sombras na parede.">>
 <<desenha "caverna">>
-<<fala "tome" "Platão. Gente que passa a vida inteira achando que as sombras são as coisas.">>
-<<fala "tome" "Engraçado, Bento. É mais ou menos o que eu faço com você.">>
+<<fala "tome" "A caverna de Platão.">>
+<<fala "pensa" "Gente acorrentada, olhando sombras. Pintou isso pouco antes de morrer.">>
 <div class="opcoes">[[Voltar|Atelie]]</div>
 
 
@@ -668,20 +668,20 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<desenha "mesa">>
 <<fala "bento" "No canto da mesa, a poeira tem uma marca redonda. Como se algo pesado tivesse ficado ali muito tempo.">>
 <<desenha "marca">>
-<<fala "tome" "Algo que estava ali e não está mais. Guarde isso.">>
+<<fala "tome" "Alguma coisa pesada ficava ali. Onde está agora?">>
 <div class="opcoes">[[Voltar|Atelie]]</div>
 
 
 :: Janela
 /* DICA: armadilha de interpretação. Aceitar soma 1 em $interpretacoes e desenha algo que ninguém viu (a tranca).
-   Pedir a descrição pura libera o sentido "Ficar perto da janela". */
+   Perguntar pela tranca faz Bento descrever só o que vê e libera o sentido "Ficar perto da janela". */
 <<fala "bento" "Na parede da direita, uma janela.">>
 <<desenha "janela">>
 <<fala "bento" "Está fechada. Ninguém saiu por ali.">>
-<<fala "narr" "Bento disse o que viu... ou o que concluiu?">>
+<<fala "pensa" "Fechada? Ele nem chegou perto dela.">>
 <div class="opcoes">
-[[Aceitar a descrição|JanelaAceita]]
-[[Bento, diga só o que você vê.|JanelaDescrita]]
+[[Certo. Fechada.|JanelaAceita]]
+[[Você chegou a ver a tranca?|JanelaDescrita]]
 </div>
 
 
@@ -689,14 +689,14 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<set $interpretacoes++>>
 <<fala "tome" "Fechada, então. Ninguém saiu por ali.">>
 <<desenha "tranca">>
-<<fala "narr" "Uma tranca surge no desenho. Ninguém falou em tranca.">>
+<<fala "pensa" "Fechada e trancada. Por ali, ninguém.">>
 <div class="opcoes">[[Voltar|Atelie]]</div>
 
 
 :: JanelaDescrita
-<<fala "bento" "Só o que eu vejo? Hum... Vejo a janela encostada. Não sei se está trancada.">>
+<<fala "bento" "A tranca? Hum... Não. Daqui só vejo a janela encostada.">>
 <<desenha "fresta">>
-<<fala "tome" "Encostada não é fechada. E ninguém saiu por ali já não é ver: é concluir.">>
+<<fala "tome" "Encostada não é fechada, Bento.">>
 <div class="opcoes">[[Voltar|Atelie]]</div>
 
 
@@ -704,10 +704,10 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "bento" "No chão, perto do corpo, um relógio de bolso.">>
 <<desenha "relogio">>
 <<fala "bento" "Quebrou na queda. Parou às nove e dez.">>
-<<fala "narr" "Bento disse o que viu... ou o que concluiu?">>
+<<fala "pensa" "Quebrou? Ninguém mexeu nele ainda.">>
 <div class="opcoes">
-[[Aceitar a descrição|RelogioAceito]]
-[[Bento, diga só o que você vê.|RelogioDescrito]]
+[[Nove e dez, então.|RelogioAceito]]
+[[Quebrou como? O vidro trincou?|RelogioDescrito]]
 </div>
 
 
@@ -715,18 +715,18 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<set $interpretacoes++>>
 <<fala "tome" "Nove e dez. A hora da morte, então.">>
 <<desenha "rachadura">>
-<<fala "narr" "Rachaduras surgem no vidro do desenho. Ninguém disse que o vidro rachou.">>
+<<fala "pensa" "Vidro estilhaçado, ponteiros presos nas nove e dez.">>
 <div class="opcoes">[[Voltar|Atelie]]</div>
 
 
 :: RelogioDescrito
-<<fala "bento" "Vejo um relógio parado. Ponteiros nas nove e dez. O vidro... está inteiro.">>
-<<fala "tome" "Inteiro. Caiu, parou e não trincou. Curioso.">>
+<<fala "bento" "O vidro? Deixa eu ver... Não, está inteiro. Só parado nas nove e dez.">>
+<<fala "tome" "Caiu, parou, e o vidro não trincou. Estranho.">>
 <div class="opcoes">[[Voltar|Atelie]]</div>
 
 
 :: Sentidos
-<<fala "tome" "Os olhos dos outros erram sem querer. Os meus sentidos, ao menos, são meus.">>
+<<fala "pensa" "Melhor eu mesmo conferir alguma coisa.">>
 <div class="opcoes">
 <<if visited("RelogioDescrito") and not visited("TocarRelogio")>>[[Tocar o relógio|TocarRelogio]]<</if>>
 <<if visited("JanelaDescrita") and not visited("SentirJanela")>>[[Ficar perto da janela|SentirJanela]]<</if>>
@@ -747,7 +747,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "narr" "Tomé se abaixa. Os dedos encontram o metal frio.">>
 <<fala "tome" "O vidro está liso. E a coroa... está puxada para fora.">>
 <<desenha "coroa" "firme">>
-<<fala "tome" "Relógio que cai não puxa a própria coroa, Bento. Alguém parou este relógio. Alguém escolheu as nove e dez.">>
+<<fala "tome" "Relógio não puxa a própria coroa quando cai, Bento. Alguém acertou esse relógio em nove e dez.">>
 <div class="opcoes">[[Voltar|Atelie]]</div>
 
 
@@ -758,7 +758,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "narr" "Tomé caminha até a parede da direita, com a mão estendida.">>
 <<fala "tome" "Vento frio no rosto. Cheiro de terra molhada.">>
 <<desenha "fresta" "firme">>
-<<fala "tome" "Ela não está só encostada. Está aberta. Alguém passou por aqui, rumo ao jardim.">>
+<<fala "tome" "Está aberta, Bento. E dá para o jardim.">>
 <div class="opcoes">[[Voltar|Atelie]]</div>
 
 
@@ -768,7 +768,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<run $firme.pushUnique("quadro")>>
 <<fala "tome" "Terebintina. Forte, recente.">>
 <<desenha "caverna" "firme">>
-<<fala "tome" "Este quadro foi terminado ontem, talvez hoje. A caverna foi a última coisa que ele pintou.">>
+<<fala "tome" "Esse quadro é recente. De ontem, talvez de hoje.">>
 <div class="opcoes">[[Voltar|Atelie]]</div>
 
 
@@ -776,7 +776,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<set $sentidos-->>
 <<fala "narr" "Tomé toca o pulso do morto.">>
 <<desenha "corpo" "firme">>
-<<fala "tome" "Frio. Mais frio do que eu esperava. Mas não sou legista: frio não me diz a hora.">>
+<<fala "tome" "Já está frio. Mas não sou legista, isso não me diz a hora.">>
 <div class="opcoes">[[Voltar|Atelie]]</div>
 
 
@@ -784,7 +784,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<set $sentidos-->>
 <<desenha "mesa" "firme">>
 <<fala "tome" "Óleo de linhaça. E a mesma tinta das mãos dele, imagino.">>
-<<fala "tome" "Isso aponta para quem pinta nesta casa. Talvez aponte demais.">>
+<<fala "tome" "Quem mais pinta nesta casa?">>
 <div class="opcoes">[[Voltar|Atelie]]</div>
 
 
@@ -792,7 +792,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<set $sentidos-->>
 <<fala "narr" "Tomé fecha os olhos, hábito antigo e inútil, e escuta.">>
 <<fala "tome" "Só a chuva. E nenhum tique-taque.">>
-<<fala "tome" "Nada que eu já não soubesse.">>
+<<fala "pensa" "Perda de tempo.">>
 <div class="opcoes">[[Voltar|Atelie]]</div>
 
 
@@ -815,7 +815,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<set $cena to []>>
 <<if visited() is 1>>
 <<fala "narr" "A sala de estar. Cheiro de café frio e três respirações diferentes.">>
-<<fala "tome" "Antes de cada um falar, eu já vou ter desenhado um rosto. Me corrija, Bento.">>
+<<fala "tome" "Vá me dizendo como cada um é, Bento.">>
 <<set $sentidos to 1, $sentidosMax to 1>>
 <<elseif visited("Iracema", "Livia", "Celso") lt 3>>
 <<fala "tome" "Quem falta?">>
@@ -841,7 +841,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "bento" "É uma senhora baixinha, detetive. Curvada, de bengala.">>
 <<apaga "iracemaVoz">>
 <<desenha "iracema">>
-<<fala "tome" "A voz desenhou um gigante. Eu acreditei no desenho.">>
+<<fala "tome" "Desculpe, dona Iracema. Sente-se, por favor.">>
 <<else>>
 <<fala "iracema" "Mais alguma coisa, doutor?">>
 <</if>>
@@ -854,17 +854,16 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 :: IracemaCerteza
 <<fala "iracema" "Tenho, doutor.">>
-<<fala "tome" "Certeza não é prova. Mas também não é mentira.">>
 <div class="opcoes">[[Voltar à conversa|Iracema]]</div>
 
 
 :: IracemaChuva
 <<set $carroCelso to true>>
-<<fala "tome" "A senhora cheira a chuva, dona Iracema. O mesmo cheiro que entrava pela janela do ateliê.">>
+<<fala "tome" "A senhora cheira a chuva, dona Iracema. Esteve lá fora?">>
 <<fala "iracema" "...">>
 <<fala "iracema" "Saí às oito, doutor. Minha irmã está doente. Voltei às quinze para as dez. Se o patrão soubesse, me mandava embora.">>
 <<fala "iracema" "Lá pelas oito e meia, eu já no ponto do ônibus, vi um carro parado na rua dos fundos. O carro do seu Celso.">>
-<<fala "tome" "Ela mentiu por medo, não por culpa. E a mentira escondia a melhor coisa que ela viu.">>
+<<fala "pensa" "Mentiu por medo do emprego, não por culpa.">>
 <div class="opcoes">[[Voltar à conversa|Iracema]]</div>
 
 
@@ -878,7 +877,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "bento" "É uma mulher adulta, detetive. Está chorando.">>
 <<apaga "liviaVoz">>
 <<desenha "livia">>
-<<fala "tome" "Choro afina a voz. E eu afinei a idade junto.">>
+<<fala "tome" "Meus pêsames, senhora Brandão.">>
 <div class="opcoes">
 [[Ninguém aqui decidiu nada ainda. Por que brigaram?|LiviaEmpatia]]
 [[A tinta é sua. A briga foi sua. Por que eu não acreditaria que foi você?|LiviaPressao]]
@@ -890,14 +889,14 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "livia" "Eu pintava cópias. Dos quadros do meu pai, de outros pintores. O Celso vendia como originais.">>
 <<fala "livia" "Meu pai descobriu. Pintou aquela caverna em dois dias e me disse: tudo o que vendemos são sombras.">>
 <<fala "livia" "Amanhã ele ia contar tudo. Denunciar o Celso. E me denunciar junto.">>
-<<fala "tome" "Um quadro novo, uma denúncia marcada. Agora há um motivo nesta casa que não é seu.">>
+<<fala "tome" "Então o Celso tinha muito a perder amanhã.">>
 <div class="opcoes">[[Voltar à sala|Sala]]</div>
 
 
 :: LiviaPressao
 <<fala "livia" "Pense o que quiser.">>
 <<fala "narr" "Lívia cruza os braços e não diz mais nada.">>
-<<fala "tome" "A tinta, a briga, o choro. Tudo aponta para ela. Talvez aponte demais.">>
+<<fala "pensa" "A tinta, a briga... Tudo aponta para ela. Fácil demais.">>
 <div class="opcoes">[[Voltar à sala|Sala]]</div>
 
 
@@ -912,7 +911,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "bento" "É alto, detetive. Muito rígido. Não tira as mãos dos bolsos.">>
 <<apaga "celsoVoz">>
 <<desenha "celso">>
-<<fala "tome" "Gentileza na voz não diz nada do corpo. Nem da consciência.">>
+<<fala "tome" "O senhor não quer se sentar?">>
 <<else>>
 <<fala "celso" "Algo mais, detetive?">>
 <</if>>
@@ -954,28 +953,28 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<set $cena to clone($cenaAtelie)>>
 <<set _piscar to ["tranca", "rachadura"]>>
 <<fala "narr" "Tomé fecha os olhos. O ateliê volta, rabisco por rabisco.">>
-<<fala "tome" "Tudo isto é uma caverna, Bento. São sombras que vocês projetaram na minha parede.">>
-<<fala "tome" "A pergunta é: quais sombras têm um objeto de verdade atrás?">>
+<<fala "pensa" "Sombras na parede da caverna. Tudo o que me contaram.">>
+<<fala "pensa" "O que disso eu conferi de fato?">>
 <<if $relogioForjado>>
-<<fala "tome" "O relógio: vidro inteiro, coroa puxada. Isso eu toquei.">>
+<<fala "pensa" "O relógio: vidro inteiro, coroa puxada. Isso eu toquei.">>
 <<else>>
-<<fala "tome" "O relógio parou às nove e dez. Foi o que me disseram. Eu nunca o toquei.">>
+<<fala "pensa" "O relógio parou às nove e dez. Foi o que me disseram.">>
 <</if>>
 <<if $janelaAberta>>
-<<fala "tome" "A janela: aberta para o jardim. Isso eu senti no rosto.">>
+<<fala "pensa" "A janela aberta para o jardim. Isso eu senti.">>
 <<else>>
-<<fala "tome" "A janela... só sei dela o que o Bento me contou.">>
+<<fala "pensa" "A janela... só sei o que o Bento me contou.">>
 <</if>>
 <<if $interpretacoes gte 1>>
 <<fala "narr" "Alguns rabiscos piscam.">>
-<<fala "tome" "Isto eu nunca verifiquei. Entrou no desenho porque alguém concluiu, e eu aceitei.">>
+<<fala "pensa" "Isso eu nunca conferi. Aceitei porque o Bento disse.">>
 <</if>>
 <<fala "bento" "E as testemunhas, detetive?">>
 <<if $carroCelso>><<fala "tome" "Dona Iracema viu o carro do Celso nos fundos, às oito e meia.">><</if>>
 <<if $motivo>><<fala "tome" "Lívia contou das falsificações. O pai ia denunciar o Celso amanhã.">><</if>>
 <<if $deslize>><<fala "tome" "E o Celso sabia a hora do relógio sem que ninguém contasse.">><</if>>
 <<if $lamaCelso>><<fala "tome" "Os sapatos dele cheiravam a terra de jardim.">><</if>>
-<<if not ($carroCelso or $motivo or $deslize or $lamaCelso)>><<fala "tome" "Três vozes, três rostos que eu errei. E quase nada além disso.">><</if>>
+<<if not ($carroCelso or $motivo or $deslize or $lamaCelso)>><<fala "tome" "Pouca coisa. Três depoimentos e quase nada de concreto.">><</if>>
 <<fala "tome" "Hora de dizer um nome.">>
 <div class="opcoes">[[Acusar|Acusacao]]</div>
 
@@ -1073,8 +1072,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "tome" "Um relógio que cai quebra o vidro. Este tem o vidro inteiro e a coroa puxada. Alguém escolheu a hora: a hora em que o senhor estava na galeria.">>
 <<fala "celso" "Ele ia me arruinar por causa de um quadro. Uma caverna. Sombras.">>
 <<fala "narr" "Pela primeira vez, a cena inteira fica parada.">>
-<<fala "tome" "Eu não vi nada, Bento. Talvez por isso tenha olhado melhor.">>
-<<fala "tome" "Saber não é acertar. É poder mostrar o caminho até o acerto.">>
+<<fala "pensa" "Acertar não bastava. Eu precisava mostrar como cheguei lá.">>
 <div class="opcoes">[[Ver o relatório|Relatorio]]</div>
 
 
@@ -1083,8 +1081,8 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "celso" "Isso é tudo? Então meu advogado vai adorar conhecê-lo.">>
 <<fala "narr" "O advogado chega antes da meia-noite. Celso sai pela porta da frente, livre.">>
 <<fala "bento" "Mas era ele, detetive. O senhor sabia.">>
-<<fala "tome" "Apontei o homem certo, e isso não serviu de nada. Acertar por sorte não é saber.">>
-<<fala "tome" "Um relógio parado também acerta a hora duas vezes por dia.">>
+<<fala "tome" "Era ele, Bento. E eu não consegui provar.">>
+<<fala "pensa" "Até relógio parado acerta a hora duas vezes por dia.">>
 <div class="opcoes">[[Ver o relatório|Relatorio]]</div>
 
 
@@ -1102,7 +1100,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "narr" "Semanas depois.">>
 <<fala "bento" "Detetive... saiu no jornal. O Celso foi pego vendendo outro falso Brandão.">>
 <<fala "narr" "A cena na mente de Tomé se desfaz em rabiscos soltos.">>
-<<fala "tome" "Montei uma sala perfeita. Só que era a sala que me descreveram, não a sala que existia.">>
+<<fala "pensa" "Montei a sala que me descreveram. Não a sala que existia.">>
 <div class="opcoes">[[Ver o relatório|Relatorio]]</div>
 
 
@@ -1111,10 +1109,10 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<if setup.provasColetadas() gte 3>>
 <<fala "bento" "Mas o senhor tinha as peças! O relógio, o carro, tudo!">>
 <<fala "tome" "Tinha. E tive medo de juntá-las.">>
-<<fala "tome" "Duvidar é o começo do método, Bento, não o fim dele.">>
+<<fala "pensa" "Duvidar devia ser o começo, não o fim.">>
 <<else>>
 <<fala "bento" "Ninguém? O caso fica aberto?">>
-<<fala "tome" "Não sei quem foi. E saber que não sei já é alguma coisa.">>
+<<fala "tome" "Não sei quem foi, Bento. Prefiro admitir isso a prender a pessoa errada.">>
 <</if>>
 <<fala "narr" "Os moradores voltam para os seus quartos. A cena continua tremendo.">>
 <div class="opcoes">[[Ver o relatório|Relatorio]]</div>
