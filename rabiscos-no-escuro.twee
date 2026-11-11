@@ -1,0 +1,514 @@
+:: StoryTitle
+Escurividência
+
+
+:: StoryData
+{
+  "ifid": "7C3B9E2A-4F1D-4A8E-9B6C-2D5E8F1A3C47",
+  "format": "SugarCube",
+  "format-version": "2.37.3",
+  "start": "Inicio"
+}
+
+
+:: StoryInterface
+<div id="jogo">
+  <svg id="cena" viewBox="0 0 800 420" role="img" aria-label="Cena imaginada: vazia"></svg>
+  <div id="passages"></div>
+</div>
+
+
+:: StoryInit
+<<set $cena to []>>
+<<set $firme to []>>
+<<set $sentidos to 3>>
+<<set $interpretacoes to 0>>
+<<set $relogioForjado to false>>
+<<set $janelaAberta to false>>
+<<set $tintaFresca to false>>
+<<set $revelouHora to false>>
+
+
+:: Story JavaScript [script]
+Config.passages.nobr = true;
+
+var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- VOZES (bipes estilo Undertale) ---------- */
+setup.vozes = {
+  tome:  { nome: 'TOMÉ',  freq: 110 },
+  bento: { nome: 'BENTO', freq: 330 },
+  narr:  { nome: '',      freq: 0 }
+};
+
+var audio = null;
+/* o navegador só libera áudio depois de um clique ou tecla */
+$(document).on('click keydown', function () {
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!audio && AC) audio = new AC();
+  if (audio && audio.state === 'suspended') audio.resume();
+});
+
+function bipe(freq) {
+  if (!audio || !freq) return;
+  var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.type = 'square';
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0.04, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+  o.connect(g); g.connect(audio.destination);
+  o.start(t); o.stop(t + 0.06);
+}
+
+/* ---------- MACROS ---------- */
+/* <<fala "bento" "texto">> : caixa de diálogo digitada letra por letra */
+Macro.add('fala', {
+  handler: function () {
+    var quem = this.args[0], texto = String(this.args[1]);
+    var v = setup.vozes[quem] || setup.vozes.narr;
+    var $box = $('<div class="fala">').addClass('fala-' + quem).attr('data-quem', quem);
+    if (v.nome) $('<div class="nome">').text(v.nome).appendTo($box);
+    $('<div class="texto">').attr('data-texto', texto).attr('aria-label', texto).appendTo($box);
+    $box.appendTo(this.output);
+  }
+});
+
+/* <<desenha "elemento">> ou <<desenha "elemento" "firme">> : rabisco surge neste ponto da conversa */
+Macro.add('desenha', {
+  handler: function () {
+    var el = this.args[0], firme = this.args[1] === 'firme', V = State.variables;
+    V.cena.pushUnique(el);
+    if (firme) V.firme.pushUnique(el);
+    $('<span class="desenho" hidden>').attr('data-el', el).attr('data-firme', firme ? '1' : '').appendTo(this.output);
+  }
+});
+
+/* ---------- RABISCOS ---------- */
+function rng(seed) {
+  return function () {
+    seed = (seed + 0x6D2B79F5) | 0;
+    var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0; return h; }
+function circ(cx, cy, r, n) { n = n || 16; var p = []; for (var i = 0; i <= n; i++) { var a = i / n * Math.PI * 2; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return p; }
+function arco(cx, cy, rx, ry, n) { n = n || 14; var p = []; for (var i = 0; i <= n; i++) { var a = Math.PI * (1 - i / n); p.push([cx + rx * Math.cos(a), cy - ry * Math.sin(a)]); } return p; }
+
+/* traço tremido de mão: subdivide cada segmento e desloca os pontos um pouco */
+function rabisco(pts, rand) {
+  var out = [];
+  for (var k = 0; k < pts.length - 1; k++) {
+    var x1 = pts[k][0], y1 = pts[k][1], x2 = pts[k + 1][0], y2 = pts[k + 1][1];
+    var n = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / 18));
+    for (var j = (k ? 1 : 0); j <= n; j++) {
+      var t = j / n;
+      out.push([x1 + (x2 - x1) * t + (rand() - 0.5) * 2.4, y1 + (y2 - y1) * t + (rand() - 0.5) * 2.4]);
+    }
+  }
+  return 'M' + out.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L');
+}
+
+setup.formas = {
+  sala: [[[220,50],[580,50],[580,250],[220,250],[220,50]], [[220,250],[20,410]], [[580,250],[780,410]], [[220,50],[40,4]], [[580,50],[760,4]]],
+  quadro: [[[250,80],[370,80],[370,165],[250,165],[250,80]]],
+  caverna: [arco(310,160,50,62), circ(278,138,4,8), [[278,142],[278,158]], circ(292,138,4,8), [[292,142],[292,158]], [[335,160],[340,145],[344,155],[348,140],[352,160]]],
+  janela: [[[620,100],[700,82],[700,212],[620,205],[620,100]], [[660,91],[660,208]], [[620,152],[700,147]]],
+  tranca: [[[652,140],[668,156]], [[668,140],[652,156]]],
+  fresta: [[[700,82],[735,100],[735,225],[700,212]]],
+  cavalete: [[[450,170],[405,300]], [[450,170],[505,290]], [[450,170],[470,320]], [[420,255],[495,250]]],
+  corpo: [circ(250,330,13,14), [[263,322],[345,315],[350,348],[262,343],[263,322]], [[348,320],[430,326]], [[350,342],[428,358]], [[285,320],[305,292]], [[280,344],[292,376]]],
+  manchas: [circ(307,288,6,8), circ(294,380,6,8), [[302,286],[312,290],[303,292],[311,284]]],
+  relogio: [circ(520,375,16,16), [[520,375],[506,375]], [[520,375],[528,363]], [[536,375],[560,366],[575,382]]],
+  rachadura: [[[510,366],[522,378],[516,389]], [[528,368],[524,382]]],
+  coroa: [[[520,359],[520,348]], [[514,348],[526,348]]],
+  mesa: [[[60,250],[175,238],[195,268],[72,282],[60,250]], [[72,282],[74,345]], [[195,268],[192,330]], [[60,250],[62,305]], [[95,258],[125,252]], [[105,266],[140,259]]],
+  marca: [circ(165,252,8,10)]
+};
+
+/* texto alternativo da cena para leitores de tela */
+setup.desc = {
+  sala: 'uma sala retangular', corpo: 'um corpo caído de bruços', manchas: 'manchas de tinta nas mãos',
+  cavalete: 'um cavalete tombado', quadro: 'um quadro na parede do fundo', caverna: 'no quadro, uma caverna com sombras',
+  janela: 'uma janela na parede direita', tranca: 'uma tranca na janela, que ninguém viu', fresta: 'a janela entreaberta',
+  relogio: 'um relógio de bolso no chão, às nove e dez', rachadura: 'rachaduras no vidro do relógio, que ninguém viu',
+  coroa: 'a coroa do relógio puxada para fora', mesa: 'uma mesa de tintas à esquerda', marca: 'uma marca redonda vazia na mesa'
+};
+
+setup._desenhados = new Set();
+
+/* pend = rabiscos desta passagem que ainda não chegaram na conversa */
+setup.desenharCena = function (pend) {
+  pend = pend || [];
+  var svg = document.getElementById('cena');
+  if (!svg) return;
+  var V = State.variables, ns = 'http://www.w3.org/2000/svg';
+  svg.textContent = '';
+  var visiveis = V.cena.filter(function (el) {
+    return !pend.some(function (p) { return p.el === el && !setup._desenhados.has(el); });
+  });
+  visiveis.forEach(function (el) {
+    var firmeAdiado = pend.some(function (p) { return p.el === el && p.firme; });
+    var firme = V.firme.includes(el) && !firmeAdiado;
+    var g = document.createElementNS(ns, 'g');
+    g.setAttribute('class', firme ? 'firme' : 'tremido');
+    var rand = rng(hash(el));
+    (setup.formas[el] || []).forEach(function (pts) {
+      for (var pass = 0; pass < 2; pass++) {
+        var p = document.createElementNS(ns, 'path');
+        p.setAttribute('d', rabisco(pts, rand));
+        if (pass) p.setAttribute('class', 'eco');
+        g.appendChild(p);
+      }
+    });
+    svg.appendChild(g);
+    if (!setup._desenhados.has(el) && !reduz) {
+      g.querySelectorAll('path').forEach(function (p) {
+        var L = p.getTotalLength();
+        p.style.strokeDasharray = L;
+        p.style.strokeDashoffset = L;
+      });
+      g.classList.add('novo');
+    }
+    setup._desenhados.add(el);
+  });
+  var d = visiveis.map(function (el) { return setup.desc[el]; }).filter(Boolean);
+  svg.setAttribute('aria-label', 'Cena imaginada: ' + (d.length ? d.join('; ') : 'vazia'));
+};
+
+/* ---------- CONDUTOR DO DIÁLOGO ---------- */
+var PONT = /[.,!?…:;—]/;
+setup._digitando = false;
+setup._pular = false;
+setup._aguardando = null;
+
+function digitar(el, texto, freq, tok, fim) {
+  if (reduz) { el.textContent = texto; return fim(); }
+  var n = 0;
+  setup._digitando = true;
+  (function passo() {
+    if (tok !== setup._tok) return;
+    if (setup._pular) { setup._pular = false; el.textContent = texto; setup._digitando = false; return fim(); }
+    n++;
+    el.textContent = texto.slice(0, n);
+    var c = texto.charAt(n - 1);
+    if (/[A-Za-zÀ-ÿ0-9]/.test(c) && n % 2) bipe(freq);
+    if (n >= texto.length) { setup._digitando = false; return fim(); }
+    setTimeout(passo, PONT.test(c) ? 180 : 32);
+  })();
+}
+
+$(document).on(':passagedisplay', function () {
+  var tok = setup._tok = {};
+  setup._pular = false;
+  setup._aguardando = null;
+  var itens = $('#passages').find('.fala, .desenho').toArray();
+  var pend = itens.filter(function (e) { return e.classList.contains('desenho'); })
+                  .map(function (e) { return { el: e.dataset.el, firme: !!e.dataset.firme }; });
+  setup.desenharCena(pend);
+  $(itens).filter('.fala').hide();
+  var $opc = $('#passages .opcoes');
+  var i = 0, $ultima = null;
+
+  function prox() {
+    if (tok !== setup._tok) return;
+    if (i >= itens.length) { $opc.addClass('mostrar'); $opc.find('a').first().trigger('focus'); return; }
+    var it = itens[i++];
+    if (it.classList.contains('desenho')) {
+      pend.shift();
+      setup.desenharCena(pend);
+      return setTimeout(prox, reduz ? 0 : 900);
+    }
+    if ($ultima) $ultima.addClass('lida');
+    $ultima = $(it).show();
+    var v = setup.vozes[it.dataset.quem] || setup.vozes.narr;
+    digitar($ultima.find('.texto')[0], $ultima.find('.texto').attr('data-texto'), v.freq, tok, function () {
+      if (i >= itens.length) return prox();
+      if (itens[i].classList.contains('desenho')) return prox();
+      $ultima.addClass('espera');
+      var $esta = $ultima;
+      setup._aguardando = function () { $esta.removeClass('espera'); prox(); };
+    });
+  }
+  prox();
+});
+
+function avancar() {
+  if (setup._aguardando) { var f = setup._aguardando; setup._aguardando = null; f(); }
+  else if (setup._digitando) setup._pular = true;
+}
+$(document).on('click', '#passages', function (e) { if (!$(e.target).closest('a').length) avancar(); });
+$(document).on('keydown', function (e) {
+  if ((e.key === 'Enter' || e.key === ' ' || e.key === 'z' || e.key === 'Z') && !$(e.target).is('a, button, input')) {
+    e.preventDefault();
+    avancar();
+  }
+});
+
+
+:: Story Stylesheet [stylesheet]
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+html, body { background: #000; color: #fff; }
+body { font-family: 'VT323', monospace; font-size: 24px; line-height: 1.3; margin: 0; }
+#jogo { max-width: 860px; margin: 0 auto; padding: 16px; }
+#passages { margin: 0; padding: 0; }
+.passage { font-size: 1em; }
+
+#cena { width: 100%; height: auto; display: block; margin-bottom: 8px; }
+#cena path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#cena path.eco { stroke-width: 1; opacity: .45; }
+#cena .tremido { opacity: .75; animation: tremor .4s steps(2) infinite; }
+#cena .novo path { animation: tracar 1.2s ease-out forwards; }
+@keyframes tremor { 0% { transform: translate(0, 0); } 50% { transform: translate(.8px, -.6px); } 100% { transform: translate(-.6px, .7px); } }
+@keyframes tracar { to { stroke-dashoffset: 0; } }
+
+.fala { display: none; border: 3px solid #fff; padding: 10px 16px; margin: 8px 0; min-height: 2.4em; position: relative; cursor: pointer; }
+.fala .nome { font-size: .8em; letter-spacing: 2px; margin-bottom: 2px; }
+.fala-narr { border-style: dashed; font-style: italic; }
+.fala.lida { opacity: .4; }
+.fala.espera::after { content: '▼'; position: absolute; right: 10px; bottom: 2px; animation: pisca 1s steps(1) infinite; }
+@keyframes pisca { 50% { opacity: 0; } }
+
+.opcoes { visibility: hidden; margin-top: 12px; }
+.opcoes.mostrar { visibility: visible; }
+.opcoes a, .opcoes a:visited { display: block; color: #fff; text-decoration: none; padding: 4px 0 4px 1.4em; position: relative; }
+.opcoes a:hover::before, .opcoes a:focus::before { content: '▶'; position: absolute; left: 0; }
+.opcoes a:focus { outline: 1px dotted #fff; }
+.sentidos { margin-top: 10px; opacity: .8; }
+
+.titulo { font-size: 3em; text-align: center; margin: 1em 0 .2em; letter-spacing: 4px; }
+.aviso { opacity: .6; text-align: center; font-size: .8em; margin-top: 2em; }
+.inicio .opcoes a { text-align: center; padding-left: 0; }
+.relatorio { border: 3px double #fff; padding: 12px 16px; margin-top: 12px; }
+.relatorio h2 { margin: 0 0 8px; font-weight: normal; letter-spacing: 2px; }
+.relatorio p { margin: 6px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  #cena .tremido { animation: none; }
+  .fala.espera::after { animation: none; }
+}
+
+
+:: Inicio
+<div class="inicio">
+<div class="titulo">ESCURIVIDÊNCIA</div>
+<div class="opcoes">[[Começar|Prologo]]</div>
+<div class="aviso">Clique ou use Enter / Espaço para avançar as falas. Jogue com o som ligado.</div>
+</div>
+
+
+:: Prologo
+<<fala "narr" "Escuro. Chuva batendo num telhado de zinco.">>
+<<fala "tome" "Perdi os olhos aos nove anos. Fiquei com as formas.">>
+<<fala "tome" "Sei que um cubo tem oito quinas porque já contei com os dedos. Nunca soube de que cor ele era.">>
+<<fala "bento" "Chegamos, detetive. É a casa do pintor Brandão. O corpo está no ateliê, nos fundos.">>
+<<fala "tome" "Então me empreste seus olhos, Bento. E não enfeite nada.">>
+<div class="opcoes">[[Entrar no ateliê|Atelie]]</div>
+
+
+:: Atelie
+<<if visited() is 1>>
+<<fala "bento" "Estamos na porta. É uma sala retangular: uma parede ao fundo, uma de cada lado.">>
+<<desenha "sala" "firme">>
+<<fala "tome" "Uma caixa. Bom. Comece a enchê-la.">>
+<<elseif visited("Corpo", "Cavalete", "Quadro", "Janela", "Relogio", "Mesa") gt 0>>
+<<fala "bento" "Acho que descrevi tudo, detetive.">>
+<<else>>
+<<fala "tome" "O que mais há nesta sala, Bento?">>
+<</if>>
+<div class="opcoes">
+<<if not visited("Corpo")>>[[O corpo|Corpo]]<</if>>
+<<if not visited("Cavalete")>>[[Perto do corpo|Cavalete]]<</if>>
+<<if not visited("Quadro")>>[[A parede do fundo|Quadro]]<</if>>
+<<if not visited("Janela")>>[[A parede da direita|Janela]]<</if>>
+<<if not visited("Relogio")>>[[O chão|Relogio]]<</if>>
+<<if not visited("Mesa")>>[[A parede da esquerda|Mesa]]<</if>>
+<<if $sentidos gt 0>>[[Usar os sentidos|Sentidos]]<</if>>
+<<if visited("Corpo", "Cavalete", "Quadro", "Janela", "Relogio", "Mesa") gt 0>>[[Ir até as testemunhas|FimAto1]]<</if>>
+<div class="sentidos">Sentidos: <<print "◆".repeat($sentidos) + "◇".repeat(Math.max(0, 3 - $sentidos))>></div>
+</div>
+
+
+:: Corpo
+<<fala "bento" "Um homem caído de bruços, perto do centro da sala. Ferida na cabeça.">>
+<<desenha "corpo">>
+<<fala "bento" "As mãos dele estão sujas de tinta. Azul.">>
+<<desenha "manchas">>
+<<fala "tome" "Azul. Uma palavra que eu nunca vou desenhar. Desenho só a mancha.">>
+<div class="opcoes">[[Voltar|Atelie]]</div>
+
+
+:: Cavalete
+<<fala "bento" "Ao lado do corpo, um cavalete de pintura, tombado.">>
+<<desenha "cavalete">>
+<<fala "tome" "Três pernas e uma queda.">>
+<div class="opcoes">[[Voltar|Atelie]]</div>
+
+
+:: Quadro
+<<fala "bento" "Na parede do fundo, um quadro grande.">>
+<<desenha "quadro">>
+<<fala "bento" "Mostra uma caverna. Pessoas acorrentadas, de costas para uma fogueira, olhando sombras na parede.">>
+<<desenha "caverna">>
+<<fala "tome" "Platão. Gente que passa a vida inteira achando que as sombras são as coisas.">>
+<<fala "tome" "Engraçado, Bento. É mais ou menos o que eu faço com você.">>
+<div class="opcoes">[[Voltar|Atelie]]</div>
+
+
+:: Mesa
+<<fala "bento" "À esquerda, uma mesa de tintas. Pincéis, potes, panos.">>
+<<desenha "mesa">>
+<<fala "bento" "No canto da mesa, a poeira tem uma marca redonda. Como se algo pesado tivesse ficado ali muito tempo.">>
+<<desenha "marca">>
+<<fala "tome" "Algo que estava ali e não está mais. Guarde isso.">>
+<div class="opcoes">[[Voltar|Atelie]]</div>
+
+
+:: Janela
+<<fala "bento" "Na parede da direita, uma janela.">>
+<<desenha "janela">>
+<<fala "bento" "Está fechada. Ninguém saiu por ali.">>
+<<fala "narr" "Bento disse o que viu... ou o que concluiu?">>
+<div class="opcoes">
+[[Aceitar a descrição|JanelaAceita]]
+[[Bento, diga só o que você vê.|JanelaDescrita]]
+</div>
+
+
+:: JanelaAceita
+<<set $interpretacoes++>>
+<<fala "tome" "Fechada, então. Ninguém saiu por ali.">>
+<<desenha "tranca">>
+<<fala "narr" "Uma tranca surge no desenho. Ninguém falou em tranca.">>
+<div class="opcoes">[[Voltar|Atelie]]</div>
+
+
+:: JanelaDescrita
+<<fala "bento" "Só o que eu vejo? Hum... Vejo a janela encostada. Não sei se está trancada.">>
+<<desenha "fresta">>
+<<fala "tome" "Encostada não é fechada. E ninguém saiu por ali já não é ver: é concluir.">>
+<div class="opcoes">[[Voltar|Atelie]]</div>
+
+
+:: Relogio
+<<fala "bento" "No chão, perto do corpo, um relógio de bolso.">>
+<<desenha "relogio">>
+<<fala "bento" "Quebrou na queda. Parou às nove e dez.">>
+<<fala "narr" "Bento disse o que viu... ou o que concluiu?">>
+<div class="opcoes">
+[[Aceitar a descrição|RelogioAceito]]
+[[Bento, diga só o que você vê.|RelogioDescrito]]
+</div>
+
+
+:: RelogioAceito
+<<set $interpretacoes++>>
+<<fala "tome" "Nove e dez. A hora da morte, então.">>
+<<desenha "rachadura">>
+<<fala "narr" "Rachaduras surgem no vidro do desenho. Ninguém disse que o vidro rachou.">>
+<div class="opcoes">[[Voltar|Atelie]]</div>
+
+
+:: RelogioDescrito
+<<fala "bento" "Vejo um relógio parado. Ponteiros nas nove e dez. O vidro... está inteiro.">>
+<<fala "tome" "Inteiro. Caiu, parou e não trincou. Curioso.">>
+<div class="opcoes">[[Voltar|Atelie]]</div>
+
+
+:: Sentidos
+<<fala "tome" "Os olhos dos outros erram sem querer. Os meus sentidos, ao menos, são meus.">>
+<div class="opcoes">
+<<if visited("RelogioDescrito") and not visited("TocarRelogio")>>[[Tocar o relógio|TocarRelogio]]<</if>>
+<<if visited("JanelaDescrita") and not visited("SentirJanela")>>[[Ficar perto da janela|SentirJanela]]<</if>>
+<<if visited("Quadro") and not visited("CheirarQuadro")>>[[Cheirar o quadro|CheirarQuadro]]<</if>>
+<<if visited("Corpo") and not visited("TocarCorpo")>>[[Tocar o corpo|TocarCorpo]]<</if>>
+<<if visited("Mesa") and not visited("CheirarMesa")>>[[Cheirar a mesa|CheirarMesa]]<</if>>
+<<if not visited("OuvirSala")>>[[Ouvir a sala|OuvirSala]]<</if>>
+[[Voltar|Atelie]]
+</div>
+
+
+:: TocarRelogio
+<<set $sentidos-->>
+<<set $relogioForjado to true>>
+<<run $firme.pushUnique("relogio")>>
+<<fala "narr" "Tomé se abaixa. Os dedos encontram o metal frio.">>
+<<fala "tome" "O vidro está liso. E a coroa... está puxada para fora.">>
+<<desenha "coroa" "firme">>
+<<fala "tome" "Relógio que cai não puxa a própria coroa, Bento. Alguém parou este relógio. Alguém escolheu as nove e dez.">>
+<div class="opcoes">[[Voltar|Atelie]]</div>
+
+
+:: SentirJanela
+<<set $sentidos-->>
+<<set $janelaAberta to true>>
+<<run $firme.pushUnique("janela")>>
+<<fala "narr" "Tomé caminha até a parede da direita, com a mão estendida.">>
+<<fala "tome" "Vento frio no rosto. Cheiro de terra molhada.">>
+<<desenha "fresta" "firme">>
+<<fala "tome" "Ela não está só encostada. Está aberta. Alguém passou por aqui, rumo ao jardim.">>
+<div class="opcoes">[[Voltar|Atelie]]</div>
+
+
+:: CheirarQuadro
+<<set $sentidos-->>
+<<set $tintaFresca to true>>
+<<run $firme.pushUnique("quadro")>>
+<<fala "tome" "Terebintina. Forte, recente.">>
+<<desenha "caverna" "firme">>
+<<fala "tome" "Este quadro foi terminado ontem, talvez hoje. A caverna foi a última coisa que ele pintou.">>
+<div class="opcoes">[[Voltar|Atelie]]</div>
+
+
+:: TocarCorpo
+<<set $sentidos-->>
+<<fala "narr" "Tomé toca o pulso do morto.">>
+<<desenha "corpo" "firme">>
+<<fala "tome" "Frio. Mais frio do que eu esperava. Mas não sou legista: frio não me diz a hora.">>
+<div class="opcoes">[[Voltar|Atelie]]</div>
+
+
+:: CheirarMesa
+<<set $sentidos-->>
+<<desenha "mesa" "firme">>
+<<fala "tome" "Óleo de linhaça. E a mesma tinta das mãos dele, imagino.">>
+<<fala "tome" "Isso aponta para quem pinta nesta casa. Talvez aponte demais.">>
+<div class="opcoes">[[Voltar|Atelie]]</div>
+
+
+:: OuvirSala
+<<set $sentidos-->>
+<<fala "narr" "Tomé fecha os olhos, hábito antigo e inútil, e escuta.">>
+<<fala "tome" "Só a chuva. E nenhum tique-taque.">>
+<<fala "tome" "Nada que eu já não soubesse.">>
+<div class="opcoes">[[Voltar|Atelie]]</div>
+
+
+:: FimAto1
+<<fala "bento" "Os moradores esperam na sala, detetive. A governanta, a filha e o marchand.">>
+<<fala "bento" "Conto pra eles a hora do relógio?">>
+<div class="opcoes">
+[[Conte.|FimPrototipo][$revelouHora to true]]
+[[Guarde. Quem souber a hora sem ouvir de nós, sabe demais.|FimPrototipo][$revelouHora to false]]
+</div>
+
+
+:: FimPrototipo
+<<fala "narr" "Fim do protótipo do Ato 1.">>
+<div class="opcoes">
+<div class="relatorio">
+<h2>RELATÓRIO (PRÉVIA)</h2>
+<<if $interpretacoes is 0>>
+<p>Você separou o que Bento via do que Bento concluía. Isto é observação: a janela está encostada. Isto é interpretação: ninguém saiu por ali.</p>
+<<else>>
+<p>Você aceitou $interpretacoes conclusão(ões) de Bento como se fossem observações. Na alegoria da caverna, Platão descreve prisioneiros que tomam sombras pelas coisas. No desenho de Tomé, essas conclusões viraram rabiscos que ninguém viu de fato.</p>
+<</if>>
+<p>Relógio forjado: <<if $relogioForjado>>descoberto<<else>>não descoberto<</if>></p>
+<p>Janela aberta: <<if $janelaAberta>>descoberta<<else>>não descoberta<</if>></p>
+<p>Tinta fresca no quadro: <<if $tintaFresca>>descoberta<<else>>não descoberta<</if>></p>
+<p>Hora do relógio: <<if $revelouHora>>contada às testemunhas<<else>>guardada em segredo<</if>></p>
+</div>
+<<link "Recomeçar">><<run Engine.restart()>><</link>>
+</div>
