@@ -122,6 +122,27 @@ conf('tecla ← gira (esquerda → porta)', r === 'ATELIÊ → AtelieS', r);
 r = await girar('Quadro', "");
 conf('fora das paredes a barra fica vazia', r === 'null → Quadro', r);
 
+// ---------- lacunas de lógica: nada se apoia no que o jogador ainda não conhece ----------
+const ver = async (passo, vars) => (await cmd('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: `(async () => {
+  var State = SugarCube.State, Engine = SugarCube.Engine;
+  Object.assign(State.variables, ${JSON.stringify(vars)}); Engine.play(${JSON.stringify(passo)});
+  await new Promise(r => setTimeout(r, 300));
+  const p = document.querySelector('#passages');
+  return { falas: [...p.querySelectorAll('.fala .texto')].map(e => e.dataset.texto).join(' / '),
+    links: [...p.querySelectorAll('.opcoes a')].map(a => a.textContent).join(' / '), deslize: State.variables.deslize,
+    erros: p.querySelectorAll('.error-view, .error').length };
+})()` })).result.result.value;
+const semRelogio = { desenhos: ['parede', 'quadro'], prancheta: [], parede: 'AtelieN', revelouHora: false, deslize: false };
+const comRelogio = { ...semRelogio, desenhos: ['parede', 'relogio'] };
+r = await ver('OuvirAtelie', semRelogio); conf('ouvir sem conhecer o relógio: sem tique-taque', !/tique/.test(r.falas + r.links) && !r.erros, r);
+r = await ver('OuvirAtelie', comRelogio); conf('ouvir conhecendo o relógio: nenhum tique-taque', /tique/.test(r.falas), r);
+r = await ver('FimAto1', semRelogio); conf('saída sem conhecer o relógio: não pergunta da hora', !/hora/.test(r.falas) && r.links === 'Ir até a sala', r);
+r = await ver('FimAto1', comRelogio); conf('saída conhecendo o relógio: pergunta da hora', /hora do relógio/.test(r.falas), r);
+r = await ver('CelsoHora', semRelogio); conf('Celso diz a hora, mas sem relógio conhecido não há deslize', r.deslize === false && !r.erros, r);
+r = await ver('CelsoHora', comRelogio); conf('Celso diz a hora com relógio conhecido: deslize, sem Tomé apontar', r.deslize === true && !/Ninguém disse/.test(r.falas), r);
+r = await ver('Reconstrucao', { ...semRelogio, cenaAtelie: [], relogioForjado: false, janelaAberta: false, interpretacoes: 0 });
+conf('reconstrução não cita relógio nem janela desconhecidos', !/relógio|janela/i.test(r.falas) && !r.erros, r);
+
 console.log(falhas ? falhas + ' falha(s)' : 'tudo certo');
 chrome.kill();
 process.exit(falhas ? 1 : 0);

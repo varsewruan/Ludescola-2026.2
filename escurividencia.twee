@@ -270,7 +270,8 @@ setup.notas = {
   avental:          { texto: 'Avental manchado atrás da porta' },
   avental_seco:     { texto: 'Avental seco, manchas antigas', sentido: true },
   avental_cheiro:   { texto: 'Avental cheira a cigarro', sentido: true },
-  silencio:         { texto: 'Nenhum tique-taque no ateliê', sentido: true }
+  silencio:         { texto: 'Nenhum tique-taque no ateliê', sentido: true },
+  chuva:            { texto: 'Só a chuva no telhado do ateliê', sentido: true }
 };
 
 /* <<anotar "nota">> : escolha "Anotar: ..." (some se a nota já está na prancheta).
@@ -827,9 +828,13 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 /* DICA: modelo de resultado de sentido. Tomé descreve o que percebe e nunca diz se aquilo importa.
    <<anotar "nota">> oferece a anotação; o jogador decide. Os textos das notas ficam em setup.notas. */
 <<fala "narr" "Tomé fica parado e escuta.">>
+<<if $desenhos.includes("relogio")>>
 <<fala "tome" "Só a chuva no telhado. Nenhum tique-taque.">>
+<<else>>
+<<fala "tome" "Só a chuva no telhado.">>
+<</if>>
 <div class="opcoes">
-<<anotar "silencio">>
+<<if $desenhos.includes("relogio")>><<anotar "silencio">><<else>><<anotar "chuva">><</if>>
 [[Voltar|$parede]]
 <<include "PainelPrancheta">>
 </div>
@@ -1193,11 +1198,15 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 /* DICA: link com "setter": depois do link de colchetes duplos, um terceiro par de colchetes com
    $variavel to valor muda a variável ao clicar. Veja os dois links abaixo. */
 <<fala "bento" "Os moradores esperam na sala, detetive. A governanta, a filha e o marchand.">>
+<<if $desenhos.includes("relogio")>>
 <<fala "bento" "Conto pra eles a hora do relógio?">>
 <div class="opcoes">
 [[Conte.|Sala][$revelouHora to true]]
 [[Guarde por enquanto.|Sala][$revelouHora to false]]
 </div>
+<<else>>
+<div class="opcoes">[[Ir até a sala|Sala][$revelouHora to false]]</div>
+<</if>>
 
 
 :: Sala
@@ -1318,10 +1327,9 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 :: CelsoHora
 <<if not $revelouHora>>
-<<set $deslize to true>>
+<<if $desenhos.includes("relogio")>><<set $deslize to true>><</if>>
 <<fala "celso" "Ora, às nove e dez, não? Quando eu estava na galeria.">>
-<<fala "narr" "Silêncio.">>
-<<fala "tome" "Ninguém disse a hora para ele, Bento. Ninguém.">>
+<<fala "tome" "Hum.">>
 <<else>>
 <<fala "celso" "Às nove e dez, como o seu assistente disse.">>
 <<fala "tome" "Como o meu assistente disse. Claro.">>
@@ -1350,12 +1358,12 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "pensa" "O que disso eu conferi de fato?">>
 <<if $relogioForjado>>
 <<fala "pensa" "O relógio: vidro inteiro, coroa puxada. Isso eu toquei.">>
-<<else>>
+<<elseif $desenhos.includes("relogio")>>
 <<fala "pensa" "O relógio parou às nove e dez. Foi o que me disseram.">>
 <</if>>
 <<if $janelaAberta>>
 <<fala "pensa" "A janela aberta para o jardim. Isso eu senti.">>
-<<else>>
+<<elseif $desenhos.includes("janela")>>
 <<fala "pensa" "A janela... só sei o que o Bento me contou.">>
 <</if>>
 <<if $interpretacoes gte 1>>
@@ -1500,7 +1508,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 :: FinalDuvida
 <<set $final to "duvida">>
 <<if setup.provasColetadas() gte 3>>
-<<fala "bento" "Mas o senhor tinha as peças! O relógio, o carro, tudo!">>
+<<fala "bento" "Mas o senhor tinha as peças!">>
 <<fala "tome" "Tinha. E tive medo de juntá-las.">>
 <<fala "pensa" "Duvidar devia ser o começo, não o fim.">>
 <<else>>
@@ -1532,9 +1540,9 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <p><b>Final: Dúvida.</b> Com poucas provas, você suspendeu o juízo. Os céticos gregos, como Pirro, chamavam isso de <i>epoché</i>: não afirmar o que não se pode sustentar. Descartes fez da dúvida um método. Às vezes, saber que não se sabe é a resposta honesta.</p>
 <</if>>
 <</switch>>
-<<if $interpretacoes is 0>>
+<<if $interpretacoes is 0 and visited("JanelaDescrita", "RelogioDescrito") gt 0>>
 <p><b>Ver e concluir.</b> Você separou o que Bento via do que Bento concluía. Isto é observação: a janela está encostada. Isto é interpretação: ninguém saiu por ali.</p>
-<<else>>
+<<elseif $interpretacoes gt 0>>
 <p><b>Ver e concluir.</b> Você aceitou $interpretacoes conclusão(ões) de Bento como se fossem observações. Elas viraram rabiscos que ninguém viu: sombras que você tomou por coisas.</p>
 <</if>>
 <p><b>Os sentidos.</b> Tomé só confirmou o que tocou, cheirou ou ouviu. Para os empiristas, como Locke, todo conhecimento começa na experiência. O que veio só pela palavra dos outros ficou tremido: era relato, não percepção.</p>
