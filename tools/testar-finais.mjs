@@ -172,7 +172,15 @@ conf('depois da confissão, as duas perguntas somem', !/Cida|cheira a chuva/.tes
 r = await ver('SalaO', { desenhos: ['parede'], prancheta: [] }); conf('Iracema não está mais na sala', !/sentado|Iracema/.test(r.falas + r.links), r);
 r = await ver('SalaL', { desenhos: ['parede'], prancheta: [] }); conf('sala → cozinha', /Ir para a cozinha/.test(r.links), r);
 r = await ver('CozinhaS', { desenhos: ['parede'], prancheta: [] }); conf('cozinha → sala', /Ir para a sala/.test(r.links), r);
-const titulos2 = (await cmd('Runtime.evaluate', { expression: 'SugarCube.Story.lookupWith(p => /^(Sala|Entrada|Ouvir|Lareira|Estante|Xicaras|Capacho|Capa|Guarda|Espelho|Escada|Iracema|Livia|Celso|Cozinha|Fogao|Bilhete|RelogioParede|Pia|PortaFundos|Tocar|Cheirar)/.test(p.title)).map(p => p.title)', returnByValue: true })).result.result.value;
+r = await ver('CozinhaO', { desenhos: ['parede'], prancheta: [] }); conf('porta dos fundos fechada: sem ir para o jardim', !/jardim/.test(r.links), r);
+r = await ver('PortaFundos', { desenhos: ['parede'], prancheta: [] }); conf('porta dos fundos: dá para abrir', /Abrir/.test(r.links), r);
+r = await ver('AbrirFundos', { desenhos: ['parede'], prancheta: [] }); conf('abrir leva ao jardim', /Sair para o jardim/.test(r.links), r);
+r = await ver('CozinhaO', { desenhos: ['parede'], prancheta: [] }); conf('depois de aberta: ir para o jardim', /Ir para o jardim/.test(r.links), r);
+r = await ver('TocarPortaFundos', { desenhos: ['parede'], prancheta: [] }); conf('aberta: não diz mais trancada', !/Trancada/.test(r.falas) && !/trancada/.test(r.links), r);
+r = await ver('JardimS', { desenhos: ['parede'], prancheta: [] }); conf('jardim → cozinha', /Voltar para a cozinha/.test(r.links), r);
+r = await ver('PesoAceito', { desenhos: ['parede'], prancheta: [], interpretacoes: 0 }); conf('aceitar "pedra" oferece a nota falsa', /Pedra no meio/.test(r.links), r);
+r = await ver('TocarCanteiro', { desenhos: ['parede'], prancheta: [] }); conf('tocar o canteiro acha o peso', /Peso de bronze/.test(r.links), r);
+const titulos2 = (await cmd('Runtime.evaluate', { expression: 'SugarCube.Story.lookupWith(p => /^(Sala|Entrada|Ouvir|Lareira|Estante|Xicaras|Capacho|Capa|Guarda|Espelho|Escada|Iracema|Livia|Celso|Cozinha|Fogao|Bilhete|RelogioParede|Pia|PortaFundos|AbrirFundos|Jardim|Portao|Canteiro|Peso|OpcoesCanteiro|JanelaFora|Pegadas|Banco|Tocar|Cheirar)/.test(p.title)).map(p => p.title)', returnByValue: true })).result.result.value;
 for (const t of titulos2) {
   r = await ir(t, { prancheta: [], parede: 'SalaN' });
   conf('passagem ' + t + ' sem erro', !r.erros, r);
@@ -186,6 +194,10 @@ conf('sem chuva sentida: sem "cheira a chuva"', !/cheira a chuva/.test(r.links),
 r = await ir('Defesa', { ...tudo, citadas: ['guarda_seco', 'celso_galeria', 'relogio_coroa', 'carro'] }); conf('guarda-chuva seco + "chegou agora" conta', r.provas === 3 && r.links[0] === 'FinalVerdade', r);
 r = await ir('Defesa', { ...tudo, citadas: ['guarda_seco', 'relogio_coroa', 'carro'] }); conf('guarda-chuva seco sozinho não conta', r.provas === 2, r);
 r = await ver('GuardaAceito', { desenhos: ['parede'], prancheta: [], interpretacoes: 0 }); conf('aceitar "molhado" oferece a nota falsa', /molhado/.test(r.links), r);
+
+r = await ir('Defesa', { ...tudo, citadas: ['relogio_coroa', 'peso', 'marca_tamanho', 'carro'] }); conf('peso + marca da mesa conta', r.provas === 3 && r.links[0] === 'FinalVerdade', r);
+r = await ir('Defesa', { ...tudo, citadas: ['relogio_coroa', 'peso', 'carro'] }); conf('peso sem a marca não conta', r.provas === 2, r);
+r = await ir('Defesa', { ...tudo, citadas: ['relogio_coroa', 'pegadas_fundas', 'lama'] }); conf('pegadas + lama: as duas contam', r.provas === 3, r);
 
 // ---------- reiniciar com confirmação ----------
 const reini = async acao => (await cmd('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: `(async () => {

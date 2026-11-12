@@ -53,6 +53,8 @@ Escurividência
 <<set $lamaCelso to false>>
 <<set $guardaSeco to false>>
 <<set $capaMolhada to false>>
+<<set $pesoBronze to false>>
+<<set $pegadasFundas to false>>
 <<set $deslize to false>>
 <<set $citadas to []>>
 <<set $marcadas to []>>
@@ -246,6 +248,17 @@ setup.formas = {
   pia: [[[110,210],[300,210],[300,330],[110,330],[110,210]], [[130,210],[140,240],[270,240],[280,210]], [[205,210],[205,180],[225,180],[225,192]]],
   portaFundos: [[[500,80],[640,80],[640,330],[500,330],[500,80]], circ(515,210,5,8), [[515,222],[515,236]]],
   portaCozinha: [[[110,80],[230,80],[230,330],[110,330],[110,80]], circ(215,210,5,8)],
+  /* jardim (cercado por muro: as "paredes" são os lados do jardim) */
+  muro: [[[60,150],[320,150]], [[480,150],[740,150]]],
+  portao: [[[320,120],[480,120],[480,330],[320,330],[320,120]], [[360,120],[360,330]], [[400,120],[400,330]], [[440,120],[440,330]], circ(470,225,5,8)],
+  canteiro: [[[150,300],[650,300],[670,340],[130,340],[150,300]], [[220,300],[220,250]], circ(220,244,8,8), [[300,300],[300,260]], circ(300,254,8,8), [[560,300],[560,255]], circ(560,249,8,8)],
+  peso: [arco(420,318,22,16), [[398,318],[442,318]]],
+  pedra: [[[394,318],[401,299],[415,294],[431,301],[446,318]]],
+  portaFundosFora: [[[120,80],[250,80],[250,330],[120,330],[120,80]], circ(235,210,5,8)],
+  janelaFora: [[[430,90],[650,90],[650,250],[430,250],[430,90]], [[540,90],[540,250]], [[430,170],[650,170]]],
+  pegadas: [circ(480,345,7,6), circ(512,362,7,6), circ(462,380,7,6), circ(497,398,7,6)],
+  arvore: [[[520,330],[520,190]], [[560,330],[560,190]], circ(540,125,85,18)],
+  banco: [[[200,270],[400,270],[400,285],[200,285],[200,270]], [[220,285],[220,330]], [[380,285],[380,330]]],
   escada: [[[120,330],[120,290],[180,290],[180,250],[240,250],[240,210],[300,210],[300,170],[360,170],[360,130],[420,130],[420,90],[480,90]], [[130,240],[490,30]], [[130,240],[130,290]], [[310,135],[310,170]], [[480,36],[480,90]]]
 };
 
@@ -267,7 +280,10 @@ setup.desc = {
   escada: 'uma escada para o andar de cima',
   fogao: 'um fogão com uma panela', mesaCozinha: 'uma mesa de cozinha', bilhete: 'um bilhete dobrado na mesa',
   portaSalaC: 'a porta da sala', relogioParede: 'um relógio de parede', pia: 'uma pia', portaFundos: 'a porta dos fundos',
-  portaCozinha: 'a porta da cozinha'
+  portaCozinha: 'a porta da cozinha',
+  muro: 'um muro', portao: 'um portão de ferro', canteiro: 'um canteiro de flores', peso: 'algo redondo meio enterrado',
+  pedra: 'uma pedra, que ninguém tocou', portaFundosFora: 'a porta da cozinha', janelaFora: 'a janela do ateliê, vista de fora',
+  pegadas: 'pegadas na lama', arvore: 'uma árvore', banco: 'um banco de pedra'
 };
 
 /* ---------- PAREDES E PRANCHETA ----------
@@ -290,7 +306,11 @@ setup.paredes = {
   CozinhaN: ['parede', 'fogao'],
   CozinhaL: ['parede', 'mesaCozinha', 'bilhete', 'iracema'],
   CozinhaS: ['parede', 'portaSalaC', 'relogioParede'],
-  CozinhaO: ['parede', 'pia', 'portaFundos']
+  CozinhaO: ['parede', 'pia', 'portaFundos'],
+  JardimN: ['parede', 'muro', 'portao'],
+  JardimL: ['parede', 'canteiro', 'peso', 'pedra'],
+  JardimS: ['parede', 'portaFundosFora', 'janelaFora', 'pegadas'],
+  JardimO: ['parede', 'arvore', 'banco']
 };
 setup.verParede = function (p) {
   var V = State.variables;
@@ -382,7 +402,25 @@ setup.notas = {
   pia_cheiro:       { texto: 'Pia cheira a sabão', sentido: true },
   porta_fundos:     { texto: 'Porta dos fundos, para o jardim' },
   porta_fundos_chave: { texto: 'Porta dos fundos trancada, chave por dentro', sentido: true },
-  porta_fundos_cheiro: { texto: 'Terra molhada pela fresta da porta dos fundos', sentido: true }
+  porta_fundos_cheiro: { texto: 'Terra molhada pela fresta da porta dos fundos', sentido: true },
+  /* jardim */
+  jardim_som:       { texto: 'Chuva nas folhas do jardim', sentido: true },
+  portao:           { texto: 'Portão de ferro para a rua dos fundos' },
+  portao_aberto:    { texto: 'Portão dos fundos com o trinco aberto', sentido: true },
+  portao_cheiro:    { texto: 'Portão cheira a ferro molhado', sentido: true },
+  pedra:            { texto: 'Pedra no meio do canteiro' },
+  canteiro_coisa:   { texto: 'Algo redondo enterrado no canteiro' },
+  peso:             { texto: 'Peso de bronze no canteiro, base do tamanho de uma mão', sentido: true },
+  canteiro_sangue:  { texto: 'Cheiro de sangue no canteiro', sentido: true },
+  janela_fora:      { texto: 'Janela do ateliê entreaberta, vista do jardim' },
+  janela_fora_lama: { texto: 'Lama e riscos no parapeito do ateliê', sentido: true },
+  janela_fora_cheiro: { texto: 'Cheiro de terebintina pela janela do ateliê', sentido: true },
+  pegadas:          { texto: 'Pegadas da janela do ateliê até o portão' },
+  pegadas_fundas:   { texto: 'Pegadas fundas: pé grande, sapato social', sentido: true },
+  pegadas_cheiro:   { texto: 'Pegadas cheiram a lama', sentido: true },
+  banco:            { texto: 'Banco de pedra debaixo de uma árvore' },
+  banco_musgo:      { texto: 'Banco molhado, com musgo', sentido: true },
+  banco_cheiro:     { texto: 'Banco cheira a folhas molhadas', sentido: true }
 };
 
 /* <<anotar "nota">> : escolha "Anotar: ..." (some se a nota já está na prancheta).
@@ -402,7 +440,9 @@ Macro.add('anotar', {
    DICA: setup.pistas alimenta a lista do relatório final (v = variável, dica = como achar). */
 setup.pistas = [
   { v: 'relogioForjado', nome: 'O relógio foi forjado', dica: 'toque no relógio do ateliê' },
-  { v: 'janelaAberta', nome: 'A janela estava aberta', dica: 'toque ou cheire a janela do ateliê' },
+  { v: 'janelaAberta', nome: 'A janela estava aberta', dica: 'toque ou cheire a janela do ateliê (por dentro ou pelo jardim)' },
+  { v: 'pesoBronze', nome: 'A arma: o peso de bronze', dica: 'toque no que está no canteiro do jardim' },
+  { v: 'pegadasFundas', nome: 'As pegadas de pé grande', dica: 'toque nas pegadas do jardim' },
   { v: 'tintaFresca', nome: 'O quadro era recente', dica: 'toque ou cheire o quadro' },
   { v: 'carroCelso', nome: 'O carro de Celso nos fundos', dica: 'sinta a chuva (janela do ateliê, capa da entrada) ou leia o bilhete da cozinha e fale com Iracema' },
   { v: 'guardaSeco', nome: 'O guarda-chuva seco de Celso', dica: 'toque ou cheire o guarda-chuva da entrada' },
@@ -413,12 +453,15 @@ setup.pistas = [
 /* ---------- ACUSAÇÃO: provas são linhas da prancheta ----------
    Válidas contra Celso: a coroa do relógio, o carro, o motivo, a hora dita por Celso (só se ninguém
    tinha contado a hora a ele: $deslize), a lama (só se uma linha citada confirma a janela aberta) e o
-   guarda-chuva seco (só junto da versão de Celso, "chegou agora": quem chega na chuva molha o guarda-chuva). */
+   guarda-chuva seco (só junto da versão de Celso, "chegou agora": quem chega na chuva molha o guarda-chuva).
+   Jardim: o peso só conta junto da marca da mesa (a arma saiu do ateliê); as pegadas, junto da lama nos sapatos. */
 setup.provaValida = function (id, citadas) {
   if (['relogio_coroa', 'carro', 'motivo'].includes(id)) return true;
   if (id === 'guarda_seco' || id === 'guarda_cheiro') return citadas.includes('celso_galeria');
   if (id === 'celso_hora') return !!State.variables.deslize;
-  if (id === 'lama') return citadas.includes('janela_aberta') || citadas.includes('janela_terra');
+  if (id === 'lama') return ['janela_aberta', 'janela_terra', 'janela_fora_lama', 'pegadas', 'pegadas_fundas'].some(function (x) { return citadas.includes(x); });
+  if (id === 'peso' || id === 'canteiro_sangue') return citadas.includes('mesa_marca') || citadas.includes('marca_tamanho');
+  if (id === 'pegadas_fundas') return citadas.includes('lama');
   return false;
 };
 setup.contarProvas = function (citadas) {
@@ -445,7 +488,13 @@ setup.resposta = function (id, citadas) {
     guarda_cheiro: setup.provaValida('guarda_cheiro', citadas) ? 'Eu... deixei ele aqui mais cedo.' : 'Um guarda-chuva seco. E daí, detetive?',
     guarda_molhado: 'Claro que está molhado. Eu vim na chuva.',
     capa_curta: 'Essa capa nem é minha.',
-    capa_cheiro: 'Essa capa nem é minha.'
+    capa_cheiro: 'Essa capa nem é minha.',
+    peso: setup.provaValida('peso', citadas) ? '...' : 'Um peso de papel no jardim. E daí?',
+    canteiro_sangue: setup.provaValida('canteiro_sangue', citadas) ? '...' : 'Sangue num canteiro? Deve ser de algum bicho.',
+    pedra: 'Uma pedra num canteiro, detetive?',
+    pegadas_fundas: setup.provaValida('pegadas_fundas', citadas) ? '...' : 'Pegadas. Na chuva. Que surpresa.',
+    pegadas: 'Pegadas. Na chuva. Que surpresa.',
+    janela_fora_lama: 'Lama num jardim, detetive?'
   };
   return r[id] || 'E o que isso tem a ver comigo?';
 };
@@ -541,6 +590,7 @@ setup.grupos = {
   avental: ['avental'],
   lareira: ['lareira'], estante: ['estante'], xicaras: ['xicaras'],
   fogao: ['fogao'], bilhete: ['mesaCozinha', 'bilhete'], relogioParede: ['relogioParede'], pia: ['pia'], portaFundos: ['portaFundos'],
+  portao: ['portao'], canteiro: ['canteiro', 'peso', 'pedra'], janelaFora: ['janelaFora'], pegadas: ['pegadas'], banco: ['banco', 'arvore'],
   capacho: ['capacho'], capa: ['capa'], guarda: ['guarda', 'pingos', 'portaGuarda'], espelho: ['espelho'], escada: ['escada'],
   /* conversa = Tomé de frente para a pessoa (a silhueta imaginada pela voz entra no enquadramento) */
   celso: ['celso', 'celsoVoz', 'sapatos'], iracema: ['iracema', 'iracemaVoz'], livia: ['livia', 'liviaVoz']
@@ -576,7 +626,7 @@ function moverVista(svg, alvo) {
   })(t0);
 }
 /* nome do cômodo para a barra, a partir da parede (AtelieN → ATELIÊ) */
-setup.comodos = { Atelie: 'ATELIÊ', Sala: 'SALA', Entrada: 'ENTRADA', Cozinha: 'COZINHA' };
+setup.comodos = { Atelie: 'ATELIÊ', Sala: 'SALA', Entrada: 'ENTRADA', Cozinha: 'COZINHA', Jardim: 'JARDIM' };
 setup.nomeComodo = function (parede) { return setup.comodos[String(parede).replace(/[NLSO]$/, '')] || ''; };
 
 /* pend = rabiscos desta passagem que ainda não chegaram na conversa */
@@ -1484,7 +1534,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 :: CozinhaN
 /* DICA: a cozinha é outro cubo (CozinhaN, CozinhaL, CozinhaS, CozinhaO). Vindo da sala, Tomé fica de frente para o fogão.
    Iracema fica na parede da mesa. O bilhete abre outro caminho até a confissão dela ("Quem é Cida?").
-   A porta dos fundos dá para o jardim; por enquanto, está trancada. */
+   A porta dos fundos dá para o jardim: trancada por dentro, com a chave na fechadura. Abrir = AbrirFundos. */
 <<run setup.verParede(passage())>>
 <<if visited() is 1>>
 <<set $cena to []>>
@@ -1558,6 +1608,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <div class="opcoes">
 [[A pia|Pia]]
 [[A porta dos fundos|PortaFundos]]
+<<if visited("AbrirFundos")>>[[Ir para o jardim|JardimN]]<</if>>
 [[Ouvir|OuvirCozinha]]
 <<include "PainelPrancheta">>
 </div>
@@ -1731,6 +1782,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <div class="opcoes">
 [[Tocar|TocarPortaFundos]]
 [[Cheirar|CheirarPortaFundos]]
+<<if not visited("AbrirFundos")>>[[Abrir|AbrirFundos]]<<else>>[[Ir para o jardim|JardimN]]<</if>>
 <<anotar "porta_fundos">>
 [[Voltar|CozinhaO]]
 <<include "PainelPrancheta">>
@@ -1738,10 +1790,14 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 
 :: TocarPortaFundos
+<<if visited("AbrirFundos")>>
+<<fala "tome" "Destrancada. A chave ficou na fechadura.">>
+<<else>>
 <<fala "tome" "Trancada. A chave está na fechadura, do lado de dentro.">>
+<</if>>
 <<desenha "portaFundos" "firme">>
 <div class="opcoes">
-<<anotar "porta_fundos_chave">>
+<<if not visited("AbrirFundos")>><<anotar "porta_fundos_chave">><</if>>
 [[Voltar|PortaFundos]]
 <<include "PainelPrancheta">>
 </div>
@@ -1752,6 +1808,321 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <div class="opcoes">
 <<anotar "porta_fundos_cheiro">>
 [[Voltar|PortaFundos]]
+<<include "PainelPrancheta">>
+</div>
+
+:: AbrirFundos
+<<fala "narr" "Tomé gira a chave. A porta abre para a chuva.">>
+<div class="opcoes">
+[[Sair para o jardim|JardimN]]
+[[Voltar|CozinhaO]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: JardimN
+/* DICA: o jardim é um cubo como os cômodos: os quatro lados do muro (JardimN, JardimL, JardimS, JardimO).
+   Saindo pela porta da cozinha, Tomé fica de frente para o portão. O canteiro é uma armadilha (Bento diz "pedra").
+   Do lado da casa, a janela do ateliê vista de fora e as pegadas. */
+<<run setup.verParede(passage())>>
+<<if visited() is 1>>
+<<set $cena to []>>
+<<fala "narr" "Chuva no rosto. Cheiro de terra.">>
+<<fala "bento" "O jardim dos fundos, detetive. É cercado por um muro.">>
+<<desenha "parede" "firme">>
+<<fala "bento" "Deste lado, um portão de ferro no muro. Dá para a rua dos fundos.">>
+<<desenha "muro">>
+<<desenha "portao">>
+<<else>>
+<<fala "narr" "Jardim. Lado do portão.">>
+<</if>>
+<div class="nav">[[◀|JardimO]]<span class="lugar">JARDIM</span>[[▶|JardimL]]</div>
+<div class="opcoes">
+[[O portão|Portao]]
+[[Ouvir|OuvirJardim]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: JardimL
+<<run setup.verParede(passage())>>
+<<if visited() is 1>>
+<<set $cena to []>>
+<<fala "bento" "Deste lado, um canteiro de flores. Tem alguma coisa no meio, meio enterrada.">>
+<<desenha "parede" "firme">>
+<<desenha "canteiro">>
+<<desenha "peso">>
+<<else>>
+<<fala "narr" "Jardim. Lado do canteiro.">>
+<</if>>
+<div class="nav">[[◀|JardimN]]<span class="lugar">JARDIM</span>[[▶|JardimS]]</div>
+<div class="opcoes">
+[[O canteiro|Canteiro]]
+[[Ouvir|OuvirJardim]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: JardimS
+<<run setup.verParede(passage())>>
+<<if visited() is 1>>
+<<set $cena to []>>
+<<fala "bento" "A casa. A porta da cozinha, por onde saímos, e a janela do ateliê. Debaixo da janela, pegadas na lama.">>
+<<desenha "parede" "firme">>
+<<desenha "portaFundosFora">>
+<<desenha "janelaFora">>
+<<desenha "pegadas">>
+<<else>>
+<<fala "narr" "Jardim. Lado da casa.">>
+<</if>>
+<div class="nav">[[◀|JardimL]]<span class="lugar">JARDIM</span>[[▶|JardimO]]</div>
+<div class="opcoes">
+[[A janela do ateliê|JanelaFora]]
+[[As pegadas|Pegadas]]
+[[Voltar para a cozinha|CozinhaL]]
+[[Ouvir|OuvirJardim]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: JardimO
+<<run setup.verParede(passage())>>
+<<if visited() is 1>>
+<<set $cena to []>>
+<<fala "bento" "Deste lado, uma árvore. Debaixo dela, um banco de pedra.">>
+<<desenha "parede" "firme">>
+<<desenha "arvore">>
+<<desenha "banco">>
+<<else>>
+<<fala "narr" "Jardim. Lado da árvore.">>
+<</if>>
+<div class="nav">[[◀|JardimS]]<span class="lugar">JARDIM</span>[[▶|JardimN]]</div>
+<div class="opcoes">
+[[O banco|Banco]]
+[[Ouvir|OuvirJardim]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: OuvirJardim
+<<fala "narr" "Tomé fica parado e escuta.">>
+<<fala "tome" "Chuva nas folhas. Um carro passando, longe.">>
+<div class="opcoes">
+<<anotar "jardim_som">>
+[[Voltar|$parede]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: Canteiro
+/* DICA: armadilha de interpretação, como a janela, o relógio e o guarda-chuva. Aceitar "pedra" soma 1 em
+   $interpretacoes e desenha uma pedra que ninguém tocou. Tocar acha o peso de bronze ($pesoBronze). */
+<<set $foco to "canteiro">>
+<<if not visited("PesoAceito", "PesoDescrito")>>
+<<fala "bento" "Um canteiro de flores, encharcado. No meio, uma pedra meio enterrada.">>
+<<fala "pensa" "Uma pedra? Ele está a três passos dela.">>
+<div class="opcoes">
+[[Certo. Uma pedra.|PesoAceito]]
+[[Pedra mesmo? Como você sabe?|PesoDescrito]]
+<<include "PainelPrancheta">>
+</div>
+<<else>>
+<<fala "bento" "O canteiro.">>
+<<include "OpcoesCanteiro">>
+<</if>>
+
+
+:: PesoAceito
+<<set $interpretacoes++>>
+<<fala "tome" "Uma pedra, então.">>
+<<desenha "pedra">>
+<<fala "pensa" "Uma pedra no meio das flores.">>
+<<include "OpcoesCanteiro">>
+
+
+:: PesoDescrito
+<<fala "bento" "Bom... é redonda e está coberta de lama. Achei que fosse.">>
+<<fala "tome" "Hum.">>
+<<include "OpcoesCanteiro">>
+
+
+:: OpcoesCanteiro
+<div class="opcoes">
+[[Tocar|TocarCanteiro]]
+[[Cheirar|CheirarCanteiro]]
+<<if visited("PesoAceito")>><<anotar "pedra">><<else>><<anotar "canteiro_coisa">><</if>>
+[[Voltar|JardimL]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: TocarCanteiro
+<<set $pesoBronze to true>>
+<<fala "narr" "Tomé se ajoelha na lama e cava com os dedos.">>
+<<fala "tome" "Metal. Frio, pesado. Redondo, de base lisa. Do tamanho de uma mão aberta.">>
+<<desenha "peso" "firme">>
+<<fala "bento" "É bronze, detetive. Um peso de papel.">>
+<div class="opcoes">
+<<anotar "peso">>
+[[Voltar|Canteiro]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: CheirarCanteiro
+<<fala "tome" "Terra molhada. E ferro... sangue.">>
+<div class="opcoes">
+<<anotar "canteiro_sangue">>
+[[Voltar|Canteiro]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: Portao
+<<set $foco to "portao">>
+<<if visited() is 1>>
+<<fala "bento" "Um portão de ferro, fechado. Dá para a rua dos fundos.">>
+<<fala "tome" "Hum.">>
+<<else>>
+<<fala "bento" "O portão.">>
+<</if>>
+<div class="opcoes">
+[[Tocar|TocarPortao]]
+[[Cheirar|CheirarPortao]]
+<<anotar "portao">>
+[[Voltar|JardimN]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: TocarPortao
+<<fala "tome" "O trinco está aberto. O portão cede.">>
+<<desenha "portao" "firme">>
+<div class="opcoes">
+<<anotar "portao_aberto">>
+[[Voltar|Portao]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: CheirarPortao
+<<fala "tome" "Ferro molhado.">>
+<div class="opcoes">
+<<anotar "portao_cheiro">>
+[[Voltar|Portao]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: JanelaFora
+<<set $foco to "janelaFora">>
+<<if visited() is 1>>
+<<fala "bento" "A janela do ateliê, vista de fora. Está entreaberta.">>
+<<fala "tome" "Certo.">>
+<<else>>
+<<fala "bento" "A janela do ateliê.">>
+<</if>>
+<div class="opcoes">
+[[Tocar|TocarJanelaFora]]
+[[Cheirar|CheirarJanelaFora]]
+<<anotar "janela_fora">>
+[[Voltar|JardimS]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: TocarJanelaFora
+<<set $janelaAberta to true>>
+<<fala "narr" "Tomé passa a mão pelo parapeito.">>
+<<fala "tome" "O parapeito tem lama. E riscos na madeira.">>
+<<desenha "janelaFora" "firme">>
+<div class="opcoes">
+<<anotar "janela_fora_lama">>
+[[Voltar|JanelaFora]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: CheirarJanelaFora
+<<set $janelaAberta to true>>
+<<fala "tome" "Terebintina, vindo de dentro.">>
+<div class="opcoes">
+<<anotar "janela_fora_cheiro">>
+[[Voltar|JanelaFora]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: Pegadas
+<<set $foco to "pegadas">>
+<<if visited() is 1>>
+<<fala "bento" "Pegadas na lama, debaixo da janela. Seguem até o portão.">>
+<<fala "tome" "Hum.">>
+<<else>>
+<<fala "bento" "As pegadas.">>
+<</if>>
+<div class="opcoes">
+[[Tocar|TocarPegadas]]
+[[Cheirar|CheirarPegadas]]
+<<anotar "pegadas">>
+[[Voltar|JardimS]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: TocarPegadas
+<<set $pegadasFundas to true>>
+<<fala "narr" "Tomé se agacha e mede uma pegada com a mão.">>
+<<fala "tome" "Funda. Pé grande, maior que o meu. Sola lisa, de sapato social.">>
+<<desenha "pegadas" "firme">>
+<div class="opcoes">
+<<anotar "pegadas_fundas">>
+[[Voltar|Pegadas]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: CheirarPegadas
+<<fala "tome" "Lama.">>
+<div class="opcoes">
+<<anotar "pegadas_cheiro">>
+[[Voltar|Pegadas]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: Banco
+<<set $foco to "banco">>
+<<if visited() is 1>>
+<<fala "bento" "Um banco de pedra, debaixo da árvore.">>
+<<fala "tome" "Certo.">>
+<<else>>
+<<fala "bento" "O banco.">>
+<</if>>
+<div class="opcoes">
+[[Tocar|TocarBanco]]
+[[Cheirar|CheirarBanco]]
+<<anotar "banco">>
+[[Voltar|JardimO]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: TocarBanco
+<<fala "tome" "Pedra molhada. Musgo.">>
+<<desenha "banco" "firme">>
+<div class="opcoes">
+<<anotar "banco_musgo">>
+[[Voltar|Banco]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: CheirarBanco
+<<fala "tome" "Folhas molhadas.">>
+<div class="opcoes">
+<<anotar "banco_cheiro">>
+[[Voltar|Banco]]
 <<include "PainelPrancheta">>
 </div>
 
@@ -2490,7 +2861,9 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<if $deslize>><<fala "tome" "E o Celso sabia a hora do relógio sem que ninguém contasse.">><</if>>
 <<if $lamaCelso>><<fala "tome" "Os sapatos dele cheiravam a terra de jardim.">><</if>>
 <<if $guardaSeco and visited("Celso")>><<fala "tome" "E o guarda-chuva com as iniciais dele estava seco.">><</if>>
-<<if not ($carroCelso or $motivo or $deslize or $lamaCelso or $guardaSeco)>><<fala "tome" "Pouca coisa. Três depoimentos e quase nada de concreto.">><</if>>
+<<if $pesoBronze>><<fala "tome" "No canteiro do jardim, um peso de bronze. Do tamanho de uma mão aberta.">><</if>>
+<<if $pegadasFundas>><<fala "tome" "No jardim, pegadas fundas. Pé grande, sapato social.">><</if>>
+<<if not ($carroCelso or $motivo or $deslize or $lamaCelso or $guardaSeco or $pesoBronze or $pegadasFundas)>><<fala "tome" "Pouca coisa. Três depoimentos e quase nada de concreto.">><</if>>
 <<fala "tome" "Hora de dizer um nome.">>
 <div class="opcoes">[[Acusar|Acusacao]]</div>
 
@@ -2610,7 +2983,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <p><b>Final: Dúvida.</b> Com poucas provas, você suspendeu o juízo. Os céticos gregos, como Pirro, chamavam isso de <i>epoché</i>: não afirmar o que não se pode sustentar. Descartes fez da dúvida um método. Às vezes, saber que não se sabe é a resposta honesta.</p>
 <</if>>
 <</switch>>
-<<if $interpretacoes is 0 and visited("JanelaDescrita", "RelogioDescrito", "GuardaDescrito") gt 0>>
+<<if $interpretacoes is 0 and visited("JanelaDescrita", "RelogioDescrito", "GuardaDescrito", "PesoDescrito") gt 0>>
 <p><b>Ver e concluir.</b> Você separou o que Bento via do que Bento concluía. Isto é observação: a janela está encostada. Isto é interpretação: ninguém saiu por ali.</p>
 <<elseif $interpretacoes gt 0>>
 <p><b>Ver e concluir.</b> Você aceitou $interpretacoes conclusão(ões) de Bento como se fossem observações. Elas viraram rabiscos que ninguém viu: sombras que você tomou por coisas.</p>

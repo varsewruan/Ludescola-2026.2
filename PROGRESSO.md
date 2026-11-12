@@ -100,6 +100,17 @@ A cozinha também tem 4 paredes: o fogão com uma panela fria que cheira a cebol
 
 Tomé pede e Bento lê o bilhete em voz alta: "Ira, a febre piorou. Vem hoje, nem que seja rapidinho. Cida." Ler o bilhete abre "Quem é Cida, dona Iracema?", um terceiro caminho até a confissão do carro, além da janela e da capa. A confissão virou uma passagem só, usada pelos dois caminhos.
 
+- **pode seguir para o jardim**
+
+O jardim também tem 4 lados. Tomé chega a ele abrindo a porta dos fundos da cozinha: ele gira a chave que estava por dentro. Depois disso, a cozinha mostra "Ir para o jardim", e tocar a porta deixa de dizer "trancada". Os lados são:
+
+- **Muro:** um portão de ferro com o trinco aberto.
+- **Canteiro:** a quarta armadilha. Bento diz "uma pedra" sem ter chegado perto. Ao toque, é o peso de bronze, com a base do tamanho de uma mão aberta; o cheiro é de sangue.
+- **Casa:** a porta da cozinha, a janela do ateliê vista de fora (entreaberta, com lama e riscos no parapeito; tocá-la também confirma a janela aberta) e as pegadas fundas, de pé grande e sapato social.
+- **Árvore:** um banco de pedra, como distração.
+
+Na acusação, o peso conta junto com a marca da mesa do ateliê. As pegadas contam junto com a lama nos sapatos de Celso, e a lama passa a valer também com as pegadas ou com o parapeito. O relatório ganhou duas pistas: a arma e as pegadas.
+
 ## Pendências para as últimas etapas
 
 - Organizar o mapa de passagens no Twine (setas sobrepostas).
