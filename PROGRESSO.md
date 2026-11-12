@@ -126,6 +126,19 @@ Com o cadeado aberto, a gaveta mostra recibos de cópias vendidas como originais
 
 A sala agora tem só Celso. Assim, cada morador tem o seu cômodo e o mapa aprovado está completo.
 
+- **pode seguir com a revisão do relatório**
+
+O relatório passou a cobrir o jogo inteiro:
+
+- **Ver e concluir:** lista as quatro armadilhas (janela, relógio, guarda-chuva e canteiro). Para cada uma que o jogador encontrou, diz se aceitou a conclusão de Bento (mostrando a frase e o que era de fato, e se depois conferiu com os sentidos) ou se perguntou.
+- **A prancheta (novo):** mostra quantas linhas foram usadas, quantas vieram dos sentidos e quantas serviam como prova contra Celso. Cita William James: a experiência é aquilo a que aceitamos prestar atenção.
+- **A acusação (novo, quando acusa Celso):** mostra quantas linhas foram sublinhadas e quantas se sustentaram, e explica que uma linha só vira prova quando se liga às outras.
+- **As silhuetas:** citam só as pessoas com quem Tomé falou, cada uma com o palpite e a correção.
+- **Iracema (novo):** quem mente sobre si pode dizer a verdade sobre o resto. Cita Hume: o sábio proporciona a crença às evidências.
+- **Lívia:** os recibos da gaveta confirmam o que ela contou ou dizem o que ela calou.
+
+**Bug corrigido:** no SugarCube, `visited("A", "B")` devolve a menor contagem, e não "visitou algum dos dois". Por isso as quatro armadilhas reapareciam a cada volta ao objeto, e "Encerrar a investigação" só surgia depois de falar com os três moradores. Agora as quatro armadilhas e o "Encerrar" usam `visited("A") or visited("B")`, e o relatório soma as visitas. Há testes para os dois casos.
+
 ## Pendências para as últimas etapas
 
 - Organizar o mapa de passagens no Twine (setas sobrepostas).

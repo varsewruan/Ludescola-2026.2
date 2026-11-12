@@ -480,6 +480,14 @@ setup.pistas = [
   { v: 'deslize', nome: 'Celso sabia a hora', dica: 'guarde a hora do relógio e pergunte a Celso' },
   { v: 'lamaCelso', nome: 'Lama nos sapatos de Celso', dica: 'aproxime-se de Celso' }
 ];
+/* DICA: as armadilhas de interpretação, para o relatório. aceitou/perguntou = passagens; v = pista que confere com os sentidos. */
+setup.armadilhas = [
+  { nome: 'A janela', aceitou: 'JanelaAceita', perguntou: 'JanelaDescrita', frase: 'Está fechada. Ninguém saiu por ali.', fato: 'estava encostada, e cedia ao toque', v: 'janelaAberta' },
+  { nome: 'O relógio', aceitou: 'RelogioAceito', perguntou: 'RelogioDescrito', frase: 'Quebrou na queda.', fato: 'o vidro estava inteiro e a coroa, puxada', v: 'relogioForjado' },
+  { nome: 'O guarda-chuva', aceitou: 'GuardaAceito', perguntou: 'GuardaDescrito', frase: 'Molhado, claro.', fato: 'estava seco', v: 'guardaSeco' },
+  { nome: 'O canteiro', aceitou: 'PesoAceito', perguntou: 'PesoDescrito', frase: 'Uma pedra.', fato: 'era um peso de bronze', v: 'pesoBronze' }
+];
+
 /* ---------- ACUSAÇÃO: provas são linhas da prancheta ----------
    Válidas contra Celso: a coroa do relógio, o carro, o motivo, a hora dita por Celso (só se ninguém
    tinha contado a hora a ele: $deslize), a lama (só se uma linha citada confirma a janela aberta) e o
@@ -1283,7 +1291,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 /* DICA: armadilha de interpretação. Aceitar soma 1 em $interpretacoes, desenha a tranca que ninguém viu
    e deixa à mão uma nota falsa. Perguntar faz Bento descrever só o que vê. */
 <<set $foco to "janela">>
-<<if not visited("JanelaAceita", "JanelaDescrita")>>
+<<if not (visited("JanelaAceita") or visited("JanelaDescrita"))>>
 <<fala "bento" "Está fechada. Ninguém saiu por ali.">>
 <<fala "pensa" "Fechada? Ele nem chegou perto dela.">>
 <div class="opcoes">
@@ -1387,7 +1395,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 :: Relogio
 <<set $foco to "relogio">>
-<<if not visited("RelogioAceito", "RelogioDescrito")>>
+<<if not (visited("RelogioAceito") or visited("RelogioDescrito"))>>
 <<fala "bento" "Quebrou na queda. Parou às nove e dez.">>
 <<fala "pensa" "Quebrou? Ninguém mexeu nele ainda.">>
 <div class="opcoes">
@@ -1965,7 +1973,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 /* DICA: armadilha de interpretação, como a janela, o relógio e o guarda-chuva. Aceitar "pedra" soma 1 em
    $interpretacoes e desenha uma pedra que ninguém tocou. Tocar acha o peso de bronze ($pesoBronze). */
 <<set $foco to "canteiro">>
-<<if not visited("PesoAceito", "PesoDescrito")>>
+<<if not (visited("PesoAceito") or visited("PesoDescrito"))>>
 <<fala "bento" "Um canteiro de flores, encharcado. No meio, uma pedra meio enterrada.">>
 <<fala "pensa" "Uma pedra? Ele está a três passos dela.">>
 <div class="opcoes">
@@ -2526,7 +2534,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 :: OpcoesSala
 /* DICA: escolhas comuns às quatro paredes da sala. Encerrar leva à reconstrução (Ato 3), sem volta. */
 [[Ouvir|OuvirSala]]
-<<if visited("Iracema", "Livia", "Celso") gt 0>>[[Encerrar a investigação|Reconstrucao]]<</if>>
+<<if visited("Iracema") or visited("Livia") or visited("Celso")>>[[Encerrar a investigação|Reconstrucao]]<</if>>
 <<include "PainelPrancheta">>
 
 
@@ -2824,7 +2832,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 /* DICA: armadilha de interpretação, como a janela e o relógio. Aceitar soma 1 em $interpretacoes e desenha
    pingos que ninguém viu. Tocar ou cheirar mostra que está seco ($guardaSeco). */
 <<set $foco to "guarda">>
-<<if not visited("GuardaAceito", "GuardaDescrito")>>
+<<if not (visited("GuardaAceito") or visited("GuardaDescrito"))>>
 <<fala "bento" "Um guarda-chuva preto, fechado. Cabo de prata, com as iniciais C. M.">>
 <<fala "bento" "Molhado, claro. Com essa chuva.">>
 <<fala "pensa" "Molhado? Ele nem encostou nele.">>
@@ -3287,17 +3295,41 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <p><b>Final: Dúvida.</b> Com poucas provas, você suspendeu o juízo. Os céticos gregos, como Pirro, chamavam isso de <i>epoché</i>: não afirmar o que não se pode sustentar. Descartes fez da dúvida um método. Às vezes, saber que não se sabe é a resposta honesta.</p>
 <</if>>
 <</switch>>
-<<if $interpretacoes is 0 and visited("JanelaDescrita", "RelogioDescrito", "GuardaDescrito", "PesoDescrito") gt 0>>
-<p><b>Ver e concluir.</b> Você separou o que Bento via do que Bento concluía. Isto é observação: a janela está encostada. Isto é interpretação: ninguém saiu por ali.</p>
-<<elseif $interpretacoes gt 0>>
-<p><b>Ver e concluir.</b> Você aceitou $interpretacoes conclusão(ões) de Bento como se fossem observações. Elas viraram rabiscos que ninguém viu: sombras que você tomou por coisas.</p>
+<<if setup.armadilhas.some(a => visited(a.aceitou) + visited(a.perguntou) gt 0)>>
+<p><b>Ver e concluir.</b> Bento descrevia o que via, mas às vezes concluía sem conferir. "A janela está encostada" é observação; "ninguém saiu por ali" é interpretação.</p>
+<<for _a range setup.armadilhas>>
+<<if visited(_a.aceitou)>>
+<p>◇ <<= _a.nome>>: você aceitou "<<= _a.frase>>". Na verdade, <<= _a.fato>>.<<if State.variables[_a.v]>> Depois, você conferiu com os sentidos.<</if>></p>
+<<elseif visited(_a.perguntou)>>
+<p>◆ <<= _a.nome>>: você perguntou, e Bento separou o que via do que supunha.</p>
+<</if>>
+<</for>>
+<<if $interpretacoes gt 0>><p>As conclusões aceitas viraram rabiscos que ninguém viu: sombras que você tomou por coisas.</p><</if>>
+<</if>>
+<<set _usadas to $prancheta.length, _sentidos to $prancheta.filter(id => setup.notas[id].sentido).length>>
+<p><b>A prancheta.</b> Linhas usadas: _usadas de <<= setup.LINHAS>>. Vindas dos sentidos de Tomé: _sentidos. Que serviam como prova contra Celso: <<= setup.provasColetadas()>>. A casa tinha muito mais coisas do que cabia na folha. William James escreveu que a nossa experiência é aquilo a que aceitamos prestar atenção: escolher o que anotar já é uma forma de pensar.</p>
+<<if $acusado is "Celso">>
+<p><b>A acusação.</b> Linhas sublinhadas: <<= $citadas.length>>. Que se sustentaram diante de Celso: <<= $provas>>. Uma linha só vira prova quando se liga às outras: o peso, à marca da mesa; o guarda-chuva seco, à versão de Celso; a lama, à janela ou às pegadas.</p>
 <</if>>
 <p><b>Os sentidos.</b> Tomé só confirmou o que tocou, cheirou ou ouviu. Para os empiristas, como Locke, todo conhecimento começa na experiência. O que veio só pela palavra dos outros ficou tremido: era relato, não percepção.</p>
-<p><b>As silhuetas.</b> Antes de ouvir uma descrição, Tomé desenhou cada testemunha pela voz e errou todas: um gigante, uma criança, um homem gentil. Francis Bacon chamou isso de ídolos da tribo: a mente completa o que percebe com o que espera. A imaginação antecipa os fatos, às vezes com preconceito.</p>
+<<set _sil to []>>
+<<if visited("Iracema")>><<run _sil.push("Iracema, pela voz grave, virou um homem enorme; era uma senhora pequena, de bengala")>><</if>>
+<<if visited("Livia")>><<run _sil.push("Lívia, pela voz fina, virou uma criança; era uma mulher adulta")>><</if>>
+<<if visited("Celso")>><<run _sil.push("Celso, pela voz macia, virou um homem baixo e gentil; era alto e rígido")>><</if>>
+<<if _sil.length>>
+<p><b>As silhuetas.</b> Antes de ouvir uma descrição, Tomé desenhou cada pessoa pela voz e errou: <<= _sil.join(". ")>>. Francis Bacon chamou isso de ídolos da tribo: a mente completa o que percebe com o que espera. A imaginação antecipa os fatos, às vezes com preconceito.</p>
+<</if>>
+<<if $carroCelso>>
+<p><b>Iracema.</b> Ela mentiu sobre onde passou a noite e, mesmo assim, viu o carro de Celso. Quem mente sobre si pode dizer a verdade sobre o resto: um testemunho não se aceita nem se descarta inteiro. David Hume escreveu que o sábio proporciona a crença às evidências.</p>
+<</if>>
 <<if visited("LiviaEmpatia")>>
-<p><b>Lívia.</b> Tratada com empatia, ela contou o motivo. Ouvir é também uma forma de investigar.</p>
+<p><b>Lívia.</b> Tratada com empatia, ela contou o motivo. Ouvir é também uma forma de investigar.<<if $recibos>> Os recibos da gaveta confirmaram o que ela disse.<</if>></p>
 <<elseif visited("LiviaPressao")>>
+<<if $recibos>>
+<p><b>Lívia.</b> Pressionada, ela se fechou, mas os recibos da gaveta disseram o que ela calou.</p>
+<<else>>
 <p><b>Lívia.</b> Pressionada, ela se fechou. A suspeita óbvia ficou óbvia porque ninguém perguntou o porquê.</p>
+<</if>>
 <</if>>
 <p><b>Vidência e evidência.</b> As duas palavras vêm do latim <i>videre</i>, "ver". Tomé não pode ver, então precisa provar: a vidência dele acontece no escuro, e só a evidência a ilumina.</p>
 <h2>PISTAS</h2>

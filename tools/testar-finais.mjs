@@ -232,6 +232,31 @@ await sleep(2500);
 r = await ev("JSON.stringify([State.passage, State.variables.prancheta.length])");
 conf('reiniciar → Sim: volta ao início com a prancheta vazia', r === '["Inicio",0]', r);
 
+
+// ---------- relatório (depois do reinício: histórico limpo) ----------
+const rel = async (antes, vars) => (await cmd('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: `(async () => {
+  var State = SugarCube.State, Engine = SugarCube.Engine;
+  for (const p of ${JSON.stringify(antes)}) Engine.play(p);
+  Object.assign(State.variables, ${JSON.stringify(vars)}); Engine.play('Relatorio');
+  await new Promise(r => setTimeout(r, 300));
+  const p = document.querySelector('#passages');
+  return { texto: p.querySelector('.relatorio').textContent, erros: p.querySelectorAll('.error-view, .error').length };
+})()` })).result.result.value;
+r = await rel([], { final: 'duvida', prancheta: ['quadro', 'corpo_frio'] });
+conf('relatório sem armadilhas nem conversas: não fala delas', !/Ver e concluir|silhuetas|Iracema\./.test(r.texto) && /Linhas usadas: 2 de 8\. Vindas dos sentidos de Tomé: 1\./.test(r.texto) && !r.erros, r);
+r = await rel(['JanelaAceita', 'RelogioDescrito', 'Iracema'], { final: 'sorte', acusado: 'Celso', citadas: ['carro', 'avental'], provas: 1, janelaAberta: true, carroCelso: true, prancheta: ['carro', 'avental'] });
+conf('relatório: armadilha aceita e conferida, armadilha perguntada, silhueta só de quem falou, Iracema, acusação',
+  /você aceitou "Está fechada\. Ninguém saiu por ali\."\. Na verdade, estava encostada.*conferiu com os sentidos/.test(r.texto) && /◆ O relógio: você perguntou/.test(r.texto)
+  && !/guarda-chuva:|canteiro:/.test(r.texto) && /Iracema, pela voz grave/.test(r.texto) && !/Lívia, pela voz/.test(r.texto)
+  && /Hume/.test(r.texto) && /Linhas sublinhadas: 2\. Que se sustentaram diante de Celso: 1\./.test(r.texto) && !r.erros, r.texto);
+
+r = await ev(`(async () => { Engine.play('Janela'); Engine.play('JanelaDescrita'); Engine.play('Janela'); await new Promise(r => setTimeout(r, 300));
+  return [...document.querySelectorAll('#passages .opcoes a')].map(a => a.textContent).join(' / '); })()`);
+conf('armadilha respondida não se repete ao voltar', !/Certo\. Fechada/.test(r) && /Tocar/.test(r), r);
+r = await ev(`(async () => { Object.assign(State.variables, { desenhos: ['parede'] }); Engine.play('Celso'); Engine.play('SalaN'); await new Promise(r => setTimeout(r, 300));
+  return [...document.querySelectorAll('#passages .opcoes a')].map(a => a.textContent).join(' / '); })()`);
+conf('encerrar aparece depois de uma conversa só', /Encerrar a investigação/.test(r), r);
+
 console.log(falhas ? falhas + ' falha(s)' : 'tudo certo');
 chrome.kill();
 process.exit(falhas ? 1 : 0);
