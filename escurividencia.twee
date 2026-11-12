@@ -237,6 +237,15 @@ setup.formas = {
   pingos: [[[488,182],[486,198]], [[524,192],[522,208]], [[492,262],[490,278]], [[520,272],[518,288]]],
   portaSala: [[[330,80],[470,80],[470,330],[330,330],[330,80]], circ(345,210,5,8)],
   espelho: [[[550,70],[680,70],[680,250],[550,250],[550,70]], [[565,85],[665,85],[665,235],[565,235],[565,85]]],
+  /* cozinha */
+  fogao: [[[300,200],[500,200],[500,330],[300,330],[300,200]], [[320,240],[480,240],[480,315],[320,315],[320,240]], [[350,170],[430,170],[425,200],[355,200],[350,170]], [[350,178],[335,178]], [[430,178],[445,178]]],
+  mesaCozinha: [[[100,240],[310,240],[310,256],[100,256],[100,240]], [[115,256],[115,330]], [[295,256],[295,330]]],
+  bilhete: [[[180,226],[230,222],[232,238],[182,240],[180,226]], [[205,224],[207,239]]],
+  portaSalaC: [[[330,80],[470,80],[470,330],[330,330],[330,80]], circ(455,210,5,8)],
+  relogioParede: [circ(600,130,40,20), [[600,130],[600,100]], [[600,130],[622,140]]],
+  pia: [[[110,210],[300,210],[300,330],[110,330],[110,210]], [[130,210],[140,240],[270,240],[280,210]], [[205,210],[205,180],[225,180],[225,192]]],
+  portaFundos: [[[500,80],[640,80],[640,330],[500,330],[500,80]], circ(515,210,5,8), [[515,222],[515,236]]],
+  portaCozinha: [[[110,80],[230,80],[230,330],[110,330],[110,80]], circ(215,210,5,8)],
   escada: [[[120,330],[120,290],[180,290],[180,250],[240,250],[240,210],[300,210],[300,170],[360,170],[360,130],[420,130],[420,90],[480,90]], [[130,240],[490,30]], [[130,240],[130,290]], [[310,135],[310,170]], [[480,36],[480,90]]]
 };
 
@@ -255,7 +264,10 @@ setup.desc = {
   portaEntrada: 'a porta da entrada', portaRua: 'a porta da rua', capacho: 'um capacho', cabide: 'um cabideiro',
   capa: 'uma capa de chuva pendurada', portaGuarda: 'um porta-guarda-chuvas', guarda: 'um guarda-chuva fechado',
   pingos: 'pingos escorrendo do guarda-chuva, que ninguém viu', portaSala: 'a porta da sala', espelho: 'um espelho grande',
-  escada: 'uma escada para o andar de cima'
+  escada: 'uma escada para o andar de cima',
+  fogao: 'um fogão com uma panela', mesaCozinha: 'uma mesa de cozinha', bilhete: 'um bilhete dobrado na mesa',
+  portaSalaC: 'a porta da sala', relogioParede: 'um relógio de parede', pia: 'uma pia', portaFundos: 'a porta dos fundos',
+  portaCozinha: 'a porta da cozinha'
 };
 
 /* ---------- PAREDES E PRANCHETA ----------
@@ -268,13 +280,17 @@ setup.paredes = {
   AtelieS: ['parede', 'porta', 'avental'],
   /* a porta do ateliê é a mesma dos dois lados: vista do ateliê, já aparece na sala */
   SalaN: ['parede', 'lareira', 'celso', 'sapatos'],
-  SalaL: ['parede', 'estante', 'livia'],
+  SalaL: ['parede', 'portaCozinha', 'estante', 'livia'],
   SalaS: ['parede', 'porta', 'xicaras'],
-  SalaO: ['parede', 'portaEntrada', 'iracema'],
+  SalaO: ['parede', 'portaEntrada'],
   EntradaN: ['parede', 'portaRua', 'capacho'],
   EntradaL: ['parede', 'cabide', 'capa', 'portaGuarda', 'guarda', 'pingos'],
   EntradaS: ['parede', 'portaSala', 'espelho'],
-  EntradaO: ['parede', 'escada']
+  EntradaO: ['parede', 'escada'],
+  CozinhaN: ['parede', 'fogao'],
+  CozinhaL: ['parede', 'mesaCozinha', 'bilhete', 'iracema'],
+  CozinhaS: ['parede', 'portaSalaC', 'relogioParede'],
+  CozinhaO: ['parede', 'pia', 'portaFundos']
 };
 setup.verParede = function (p) {
   var V = State.variables;
@@ -322,7 +338,7 @@ setup.notas = {
   celso_hora:       { texto: 'Celso disse: morte às 21h10' },
   lama:             { texto: 'Sapatos de Celso molhados, cheiro de terra', sentido: true },
   /* sala */
-  sala_respiracoes: { texto: 'Três pessoas respirando na sala', sentido: true },
+  sala_respiracoes: { texto: 'Duas pessoas respirando na sala', sentido: true },
   lareira:          { texto: 'Lareira de pedra apagada' },
   lareira_fria:     { texto: 'Lareira fria, cinza velha', sentido: true },
   lareira_cheiro:   { texto: 'Lareira cheira a fuligem', sentido: true },
@@ -349,7 +365,24 @@ setup.notas = {
   espelho_cheiro:   { texto: 'Espelho cheira a lustra-móveis', sentido: true },
   escada:           { texto: 'Escada de madeira para o andar de cima' },
   escada_corrimao:  { texto: 'Corrimão da escada encerado', sentido: true },
-  escada_cheiro:    { texto: 'Escada cheira a cera', sentido: true }
+  escada_cheiro:    { texto: 'Escada cheira a cera', sentido: true },
+  /* cozinha */
+  cozinha_tique:    { texto: 'Tique-taque na cozinha', sentido: true },
+  fogao:            { texto: 'Fogão com uma panela em cima' },
+  fogao_frio:       { texto: 'Fogão e panela frios', sentido: true },
+  fogao_cheiro:     { texto: 'Panela cheira a sopa de cebola', sentido: true },
+  bilhete:          { texto: 'Bilhete: "Ira, a febre piorou. Vem hoje." Cida' },
+  bilhete_umido:    { texto: 'Bilhete úmido nas bordas', sentido: true },
+  bilhete_cheiro:   { texto: 'Bilhete cheira a chuva', sentido: true },
+  relogio_parede:   { texto: 'Relógio da cozinha: 22h40' },
+  relogio_parede_anda: { texto: 'Relógio da cozinha funcionando', sentido: true },
+  relogio_parede_cheiro: { texto: 'Relógio da cozinha cheira a poeira', sentido: true },
+  pia:              { texto: 'Pia vazia' },
+  pia_seca:         { texto: 'Pia seca, sem louça', sentido: true },
+  pia_cheiro:       { texto: 'Pia cheira a sabão', sentido: true },
+  porta_fundos:     { texto: 'Porta dos fundos, para o jardim' },
+  porta_fundos_chave: { texto: 'Porta dos fundos trancada, chave por dentro', sentido: true },
+  porta_fundos_cheiro: { texto: 'Terra molhada pela fresta da porta dos fundos', sentido: true }
 };
 
 /* <<anotar "nota">> : escolha "Anotar: ..." (some se a nota já está na prancheta).
@@ -371,7 +404,7 @@ setup.pistas = [
   { v: 'relogioForjado', nome: 'O relógio foi forjado', dica: 'toque no relógio do ateliê' },
   { v: 'janelaAberta', nome: 'A janela estava aberta', dica: 'toque ou cheire a janela do ateliê' },
   { v: 'tintaFresca', nome: 'O quadro era recente', dica: 'toque ou cheire o quadro' },
-  { v: 'carroCelso', nome: 'O carro de Celso nos fundos', dica: 'sinta a chuva (na janela do ateliê ou na capa da entrada) e fale dela com Iracema' },
+  { v: 'carroCelso', nome: 'O carro de Celso nos fundos', dica: 'sinta a chuva (janela do ateliê, capa da entrada) ou leia o bilhete da cozinha e fale com Iracema' },
   { v: 'guardaSeco', nome: 'O guarda-chuva seco de Celso', dica: 'toque ou cheire o guarda-chuva da entrada' },
   { v: 'motivo', nome: 'O motivo: as falsificações', dica: 'trate Lívia com empatia' },
   { v: 'deslize', nome: 'Celso sabia a hora', dica: 'guarde a hora do relógio e pergunte a Celso' },
@@ -507,6 +540,7 @@ setup.grupos = {
   mesa: ['mesa', 'marca'],
   avental: ['avental'],
   lareira: ['lareira'], estante: ['estante'], xicaras: ['xicaras'],
+  fogao: ['fogao'], bilhete: ['mesaCozinha', 'bilhete'], relogioParede: ['relogioParede'], pia: ['pia'], portaFundos: ['portaFundos'],
   capacho: ['capacho'], capa: ['capa'], guarda: ['guarda', 'pingos', 'portaGuarda'], espelho: ['espelho'], escada: ['escada'],
   /* conversa = Tomé de frente para a pessoa (a silhueta imaginada pela voz entra no enquadramento) */
   celso: ['celso', 'celsoVoz', 'sapatos'], iracema: ['iracema', 'iracemaVoz'], livia: ['livia', 'liviaVoz']
@@ -542,7 +576,7 @@ function moverVista(svg, alvo) {
   })(t0);
 }
 /* nome do cômodo para a barra, a partir da parede (AtelieN → ATELIÊ) */
-setup.comodos = { Atelie: 'ATELIÊ', Sala: 'SALA', Entrada: 'ENTRADA' };
+setup.comodos = { Atelie: 'ATELIÊ', Sala: 'SALA', Entrada: 'ENTRADA', Cozinha: 'COZINHA' };
 setup.nomeComodo = function (parede) { return setup.comodos[String(parede).replace(/[NLSO]$/, '')] || ''; };
 
 /* pend = rabiscos desta passagem que ainda não chegaram na conversa */
@@ -1447,10 +1481,284 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 </div>
 
 
+:: CozinhaN
+/* DICA: a cozinha é outro cubo (CozinhaN, CozinhaL, CozinhaS, CozinhaO). Vindo da sala, Tomé fica de frente para o fogão.
+   Iracema fica na parede da mesa. O bilhete abre outro caminho até a confissão dela ("Quem é Cida?").
+   A porta dos fundos dá para o jardim; por enquanto, está trancada. */
+<<run setup.verParede(passage())>>
+<<if visited() is 1>>
+<<set $cena to []>>
+<<fala "bento" "A cozinha, detetive.">>
+<<desenha "parede" "firme">>
+<<fala "bento" "Nesta parede, um fogão. Uma panela em cima.">>
+<<desenha "fogao">>
+<<else>>
+<<fala "narr" "Cozinha. Parede do fogão.">>
+<</if>>
+<div class="nav">[[◀|CozinhaO]]<span class="lugar">COZINHA</span>[[▶|CozinhaL]]</div>
+<div class="opcoes">
+[[O fogão|Fogao]]
+[[Ouvir|OuvirCozinha]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: CozinhaL
+<<run setup.verParede(passage())>>
+<<if visited() is 1>>
+<<set $cena to []>>
+<<fala "bento" "Nesta parede, uma mesa. Tem um bilhete dobrado em cima. Ao lado, alguém sentado.">>
+<<desenha "parede" "firme">>
+<<desenha "mesaCozinha">>
+<<desenha "bilhete">>
+<<else>>
+<<fala "narr" "Cozinha. Parede da mesa.">>
+<</if>>
+<div class="nav">[[◀|CozinhaN]]<span class="lugar">COZINHA</span>[[▶|CozinhaS]]</div>
+<div class="opcoes">
+<<if visited("Iracema")>>[[Dona Iracema|Iracema]]<<else>>[[Quem está sentado|Iracema]]<</if>>
+[[O bilhete|Bilhete]]
+[[Ouvir|OuvirCozinha]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: CozinhaS
+<<run setup.verParede(passage())>>
+<<if visited() is 1>>
+<<set $cena to []>>
+<<fala "bento" "A porta da sala. Ao lado, um relógio de parede.">>
+<<desenha "parede" "firme">>
+<<desenha "portaSalaC">>
+<<desenha "relogioParede">>
+<<else>>
+<<fala "narr" "Cozinha. Parede da sala.">>
+<</if>>
+<div class="nav">[[◀|CozinhaL]]<span class="lugar">COZINHA</span>[[▶|CozinhaO]]</div>
+<div class="opcoes">
+[[O relógio de parede|RelogioParede]]
+[[Ir para a sala|SalaO]]
+[[Ouvir|OuvirCozinha]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: CozinhaO
+<<run setup.verParede(passage())>>
+<<if visited() is 1>>
+<<set $cena to []>>
+<<fala "bento" "Nesta parede, uma pia. Ao lado, a porta dos fundos. Dá para o jardim.">>
+<<desenha "parede" "firme">>
+<<desenha "pia">>
+<<desenha "portaFundos">>
+<<else>>
+<<fala "narr" "Cozinha. Parede da pia.">>
+<</if>>
+<div class="nav">[[◀|CozinhaS]]<span class="lugar">COZINHA</span>[[▶|CozinhaN]]</div>
+<div class="opcoes">
+[[A pia|Pia]]
+[[A porta dos fundos|PortaFundos]]
+[[Ouvir|OuvirCozinha]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: OuvirCozinha
+<<fala "narr" "Tomé fica parado e escuta.">>
+<<fala "tome" "Tique-taque. A chuva lá fora.">>
+<div class="opcoes">
+<<anotar "cozinha_tique">>
+[[Voltar|$parede]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: Fogao
+<<set $foco to "fogao">>
+<<if visited() is 1>>
+<<fala "bento" "Um fogão a gás. Uma panela em cima, tampada.">>
+<<fala "tome" "Hum.">>
+<<else>>
+<<fala "bento" "O fogão.">>
+<</if>>
+<div class="opcoes">
+[[Tocar|TocarFogao]]
+[[Cheirar|CheirarFogao]]
+<<anotar "fogao">>
+[[Voltar|CozinhaN]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: TocarFogao
+<<fala "narr" "Tomé encosta a mão na panela.">>
+<<fala "tome" "Frio. A panela também.">>
+<<desenha "fogao" "firme">>
+<div class="opcoes">
+<<anotar "fogao_frio">>
+[[Voltar|Fogao]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: CheirarFogao
+<<fala "tome" "Cebola. Sopa velha.">>
+<div class="opcoes">
+<<anotar "fogao_cheiro">>
+[[Voltar|Fogao]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: Bilhete
+/* DICA: Tomé não lê: Bento lê em voz alta (relato). Ler o bilhete abre "Quem é Cida?" na conversa com Iracema. */
+<<set $foco to "bilhete">>
+<<if visited() is 1>>
+<<fala "tome" "Leia para mim, Bento.">>
+<<fala "bento" "Diz assim: Ira, a febre piorou. Vem hoje, nem que seja rapidinho. Cida.">>
+<<fala "tome" "Hum.">>
+<<else>>
+<<fala "bento" "O bilhete da Cida.">>
+<</if>>
+<div class="opcoes">
+[[Tocar|TocarBilhete]]
+[[Cheirar|CheirarBilhete]]
+<<anotar "bilhete">>
+[[Voltar|CozinhaL]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: TocarBilhete
+<<fala "tome" "Papel fino. Úmido nas bordas.">>
+<<desenha "bilhete" "firme">>
+<div class="opcoes">
+<<anotar "bilhete_umido">>
+[[Voltar|Bilhete]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: CheirarBilhete
+<<fala "tome" "Chuva.">>
+<div class="opcoes">
+<<anotar "bilhete_cheiro">>
+[[Voltar|Bilhete]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: RelogioParede
+<<set $foco to "relogioParede">>
+<<if visited() is 1>>
+<<fala "bento" "Um relógio de parede. Marca dez e quarenta.">>
+<<fala "tome" "Certo.">>
+<<else>>
+<<fala "bento" "O relógio de parede.">>
+<</if>>
+<div class="opcoes">
+[[Tocar|TocarRelogioParede]]
+[[Cheirar|CheirarRelogioParede]]
+<<anotar "relogio_parede">>
+[[Voltar|CozinhaS]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: TocarRelogioParede
+<<fala "tome" "Vibra um pouco a cada segundo.">>
+<<desenha "relogioParede" "firme">>
+<div class="opcoes">
+<<anotar "relogio_parede_anda">>
+[[Voltar|RelogioParede]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: CheirarRelogioParede
+<<fala "tome" "Poeira.">>
+<div class="opcoes">
+<<anotar "relogio_parede_cheiro">>
+[[Voltar|RelogioParede]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: Pia
+<<set $foco to "pia">>
+<<if visited() is 1>>
+<<fala "bento" "Uma pia de louça. Vazia.">>
+<<fala "tome" "Hum.">>
+<<else>>
+<<fala "bento" "A pia.">>
+<</if>>
+<div class="opcoes">
+[[Tocar|TocarPia]]
+[[Cheirar|CheirarPia]]
+<<anotar "pia">>
+[[Voltar|CozinhaO]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: TocarPia
+<<fala "tome" "Seca. Nenhuma louça.">>
+<<desenha "pia" "firme">>
+<div class="opcoes">
+<<anotar "pia_seca">>
+[[Voltar|Pia]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: CheirarPia
+<<fala "tome" "Sabão.">>
+<div class="opcoes">
+<<anotar "pia_cheiro">>
+[[Voltar|Pia]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: PortaFundos
+<<set $foco to "portaFundos">>
+<<if visited() is 1>>
+<<fala "bento" "A porta dos fundos. Dá para o jardim.">>
+<<fala "tome" "Certo.">>
+<<else>>
+<<fala "bento" "A porta dos fundos.">>
+<</if>>
+<div class="opcoes">
+[[Tocar|TocarPortaFundos]]
+[[Cheirar|CheirarPortaFundos]]
+<<anotar "porta_fundos">>
+[[Voltar|CozinhaO]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: TocarPortaFundos
+<<fala "tome" "Trancada. A chave está na fechadura, do lado de dentro.">>
+<<desenha "portaFundos" "firme">>
+<div class="opcoes">
+<<anotar "porta_fundos_chave">>
+[[Voltar|PortaFundos]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: CheirarPortaFundos
+<<fala "tome" "Terra molhada, pela fresta de baixo.">>
+<div class="opcoes">
+<<anotar "porta_fundos_cheiro">>
+[[Voltar|PortaFundos]]
+<<include "PainelPrancheta">>
+</div>
+
 :: FimAto1
 /* DICA: link com "setter": depois do link de colchetes duplos, um terceiro par de colchetes com
    $variavel to valor muda a variável ao clicar. Veja os dois links abaixo. */
-<<fala "bento" "Os moradores esperam na sala, detetive. A governanta, a filha e o marchand.">>
+<<fala "bento" "A filha e o marchand esperam na sala, detetive. A governanta está na cozinha.">>
 <<if $desenhos.includes("relogio")>>
 <<fala "bento" "Conto pra eles a hora do relógio?">>
 <div class="opcoes">
@@ -1466,11 +1774,11 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 /* DICA: a sala é um cubo como o ateliê (SalaN, SalaL, SalaS, SalaO). Cada morador fica numa parede.
    Antes da conversa, Bento só diz "alguém": Tomé imagina a pessoa pela voz e só depois Bento a descreve.
    Depois da primeira conversa, a silhueta fica na parede. Entrando pela porta do ateliê, Tomé fica de frente para esta parede.
-   shortcut: Iracema e Lívia esperam na sala até a cozinha e o estúdio existirem; depois, mudam de cômodo. */
+   shortcut: Lívia espera na sala até o estúdio existir; depois, muda de cômodo. */
 <<run setup.verParede(passage())>>
 <<if visited() is 1>>
 <<set $cena to []>>
-<<fala "narr" "A sala de estar. Cheiro de café frio e três respirações diferentes.">>
+<<fala "narr" "A sala de estar. Cheiro de café frio e duas respirações diferentes.">>
 <<fala "tome" "Deixe que falem primeiro, Bento. Depois me diga como são.">>
 <<desenha "parede" "firme">>
 <<fala "bento" "Nesta parede, uma lareira de pedra. Perto dela, alguém de pé.">>
@@ -1490,8 +1798,9 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<run setup.verParede(passage())>>
 <<if visited() is 1>>
 <<set $cena to []>>
-<<fala "bento" "Nesta parede, uma estante de livros. Na frente dela, alguém.">>
+<<fala "bento" "Nesta parede, uma porta para a cozinha e uma estante de livros. Na frente da estante, alguém.">>
 <<desenha "parede" "firme">>
+<<desenha "portaCozinha">>
 <<desenha "estante">>
 <<else>>
 <<fala "narr" "Sala. Parede da estante.">>
@@ -1500,6 +1809,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <div class="opcoes">
 <<if visited("Livia")>>[[Lívia|Livia]]<<else>>[[Quem está na frente da estante|Livia]]<</if>>
 [[A estante|Estante]]
+[[Ir para a cozinha|CozinhaN]]
 <<include "OpcoesSala">>
 </div>
 
@@ -1527,7 +1837,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<run setup.verParede(passage())>>
 <<if visited() is 1>>
 <<set $cena to []>>
-<<fala "bento" "Uma porta para a entrada da casa. Numa cadeira ao lado, alguém sentado.">>
+<<fala "bento" "Nesta parede, a porta para a entrada da casa.">>
 <<desenha "parede" "firme">>
 <<desenha "portaEntrada">>
 <<else>>
@@ -1535,7 +1845,6 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <</if>>
 <div class="nav">[[◀|SalaS]]<span class="lugar">SALA</span>[[▶|SalaN]]</div>
 <div class="opcoes">
-<<if visited("Iracema")>>[[Dona Iracema|Iracema]]<<else>>[[Quem está sentado|Iracema]]<</if>>
 [[Ir para a entrada|EntradaN]]
 <<include "OpcoesSala">>
 </div>
@@ -1550,7 +1859,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 :: OuvirSala
 <<fala "narr" "Tomé fica parado e escuta.">>
-<<fala "tome" "Três respirações. A chuva lá fora.">>
+<<fala "tome" "Duas respirações. A chuva lá fora.">>
 <div class="opcoes">
 <<anotar "sala_respiracoes">>
 [[Voltar|$parede]]
@@ -1991,7 +2300,8 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "iracema" "Mais alguma coisa, doutor?">>
 <</if>>
 <div class="opcoes">
-<<if ($janelaAberta or $capaMolhada) and not visited("IracemaChuva")>>[[A senhora cheira a chuva.|IracemaChuva]]<</if>>
+<<if ($janelaAberta or $capaMolhada) and not $carroCelso>>[[A senhora cheira a chuva.|IracemaChuva]]<</if>>
+<<if visited("Bilhete") and not $carroCelso>>[[Quem é Cida, dona Iracema?|IracemaIrma]]<</if>>
 <<if not visited("IracemaCerteza")>>[[A senhora tem certeza?|IracemaCerteza]]<</if>>
 <<anotar "iracema_cozinha">>
 [[Obrigado.|$parede]]
@@ -2010,16 +2320,37 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "iracema" "Foi isso, doutor. O carro do seu Celso, nos fundos.">>
 <<else>>
 <<fala "tome" "A senhora cheira a chuva, dona Iracema. Esteve lá fora?">>
-<<fala "iracema" "...">>
-<<fala "iracema" "Saí às oito, doutor. Minha irmã está doente. Voltei às quinze para as dez. Se o patrão soubesse, me mandava embora.">>
-<<fala "iracema" "Lá pelas oito e meia, eu já no ponto do ônibus, vi um carro parado na rua dos fundos. O carro do seu Celso.">>
-<<fala "pensa" "Mentiu por medo do emprego, não por culpa.">>
+<<include "IracemaConta">>
 <</if>>
 <div class="opcoes">
 <<anotar "carro">>
 [[Voltar à conversa|Iracema]]
 <<include "PainelPrancheta">>
 </div>
+
+
+:: IracemaIrma
+/* DICA: outro caminho até a mesma confissão, pelo bilhete da cozinha. Bento leu o nome; Tomé só pergunta. */
+<<set $carroCelso to true>>
+<<if visited() gt 1>>
+<<fala "iracema" "Foi isso, doutor. O carro do seu Celso, nos fundos.">>
+<<else>>
+<<fala "tome" "Quem é Cida, dona Iracema?">>
+<<include "IracemaConta">>
+<</if>>
+<div class="opcoes">
+<<anotar "carro">>
+[[Voltar à conversa|Iracema]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: IracemaConta
+/* DICA: a confissão de Iracema, igual nos dois caminhos (chuva ou bilhete). */
+<<fala "iracema" "...">>
+<<fala "iracema" "Saí às oito, doutor. Minha irmã está doente. Voltei às quinze para as dez. Se o patrão soubesse, me mandava embora.">>
+<<fala "iracema" "Lá pelas oito e meia, eu já no ponto do ônibus, vi um carro parado na rua dos fundos. O carro do seu Celso.">>
+<<fala "pensa" "Mentiu por medo do emprego, não por culpa.">>
 
 
 :: Livia

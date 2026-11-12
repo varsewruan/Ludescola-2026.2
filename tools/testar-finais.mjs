@@ -160,9 +160,19 @@ conf('reconstrução não cita relógio nem janela desconhecidos', !/relógio|ja
 // ---------- sala e entrada ----------
 // antes do laço abaixo, que visita todas as passagens (visited() mudaria o resultado)
 r = await ver('SalaN', { desenhos: ['parede'], prancheta: [] }); conf('antes de conversar: "quem", sem nome', /Quem está de pé/.test(r.links) && !/Celso/.test(r.falas + r.links), r);
-r = await ver('Iracema', { desenhos: ['parede'], prancheta: [], janelaAberta: false, capaMolhada: true, parede: 'SalaO' });
+r = await ver('Iracema', { desenhos: ['parede'], prancheta: [], janelaAberta: false, capaMolhada: true, carroCelso: false, parede: 'CozinhaL' });
 conf('capa sentida abre "A senhora cheira a chuva"', /cheira a chuva/.test(r.links), r);
-const titulos2 = (await cmd('Runtime.evaluate', { expression: 'SugarCube.Story.lookupWith(p => /^(Sala|Entrada|Ouvir|Lareira|Estante|Xicaras|Capacho|Capa|Guarda|Espelho|Escada|Iracema|Livia|Celso|Tocar|Cheirar)/.test(p.title)).map(p => p.title)', returnByValue: true })).result.result.value;
+await ver('Bilhete', { desenhos: ['parede'], prancheta: [] });
+r = await ver('Iracema', { desenhos: ['parede'], prancheta: [], janelaAberta: false, capaMolhada: false, carroCelso: false, parede: 'CozinhaL' });
+conf('bilhete lido abre "Quem é Cida?"', /Quem é Cida/.test(r.links) && !/cheira a chuva/.test(r.links), r);
+r = await ver('IracemaIrma', { desenhos: ['parede'], prancheta: [], carroCelso: false });
+conf('pelo bilhete, Iracema conta do carro', /carro do seu Celso/.test(r.falas) && /Anotar: Iracema viu o carro/.test(r.links), r);
+r = await ver('Iracema', { desenhos: ['parede'], prancheta: [], janelaAberta: true, carroCelso: true, parede: 'CozinhaL' });
+conf('depois da confissão, as duas perguntas somem', !/Cida|cheira a chuva/.test(r.links), r);
+r = await ver('SalaO', { desenhos: ['parede'], prancheta: [] }); conf('Iracema não está mais na sala', !/sentado|Iracema/.test(r.falas + r.links), r);
+r = await ver('SalaL', { desenhos: ['parede'], prancheta: [] }); conf('sala → cozinha', /Ir para a cozinha/.test(r.links), r);
+r = await ver('CozinhaS', { desenhos: ['parede'], prancheta: [] }); conf('cozinha → sala', /Ir para a sala/.test(r.links), r);
+const titulos2 = (await cmd('Runtime.evaluate', { expression: 'SugarCube.Story.lookupWith(p => /^(Sala|Entrada|Ouvir|Lareira|Estante|Xicaras|Capacho|Capa|Guarda|Espelho|Escada|Iracema|Livia|Celso|Cozinha|Fogao|Bilhete|RelogioParede|Pia|PortaFundos|Tocar|Cheirar)/.test(p.title)).map(p => p.title)', returnByValue: true })).result.result.value;
 for (const t of titulos2) {
   r = await ir(t, { prancheta: [], parede: 'SalaN' });
   conf('passagem ' + t + ' sem erro', !r.erros, r);
@@ -171,7 +181,7 @@ r = await ver('AtelieS', { desenhos: ['parede', 'porta'], prancheta: [] }); conf
 r = await ir('FimAto1', { desenhos: ['parede'] }); conf('fim do ateliê leva à sala', r.links.every(l => l === 'SalaN'), r);
 r = await ver('SalaO', { desenhos: ['parede'], prancheta: [] }); conf('sala → entrada', /Ir para a entrada/.test(r.links), r);
 r = await ver('EntradaS', { desenhos: ['parede'], prancheta: [] }); conf('entrada → sala', /Ir para a sala/.test(r.links), r);
-r = await ver('Iracema', { desenhos: ['parede'], prancheta: [], janelaAberta: false, capaMolhada: false, parede: 'SalaO' });
+r = await ver('Iracema', { desenhos: ['parede'], prancheta: [], janelaAberta: false, capaMolhada: false, carroCelso: false, parede: 'CozinhaL' });
 conf('sem chuva sentida: sem "cheira a chuva"', !/cheira a chuva/.test(r.links), r);
 r = await ir('Defesa', { ...tudo, citadas: ['guarda_seco', 'celso_galeria', 'relogio_coroa', 'carro'] }); conf('guarda-chuva seco + "chegou agora" conta', r.provas === 3 && r.links[0] === 'FinalVerdade', r);
 r = await ir('Defesa', { ...tudo, citadas: ['guarda_seco', 'relogio_coroa', 'carro'] }); conf('guarda-chuva seco sozinho não conta', r.provas === 2, r);

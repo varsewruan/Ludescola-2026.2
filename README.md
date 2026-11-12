@@ -36,6 +36,7 @@ O `.twee` é a fonte do jogo. O Twine serve para ver o mapa das passagens: impor
 - As duas armadilhas: aceitar ou questionar Bento na janela e no relógio.
 - O ateliê em 4 paredes: girar, examinar cada elemento, tocar e cheirar à vontade, ouvir a sala.
 - A sala e a entrada em 4 paredes, indo e voltando pelas portas; moradores que só são descritos depois de falarem.
+- A cozinha: Iracema à mesa e o bilhete da irmã, que abre outra pergunta na conversa com ela.
 - A armadilha do guarda-chuva na entrada ("molhado, claro") e a capa que leva à chuva de Iracema.
 - A prancheta de Bento (8 linhas): anotar, folha cheia, apagar uma linha para anotar outra.
 - As anotações das conversas do Ato 2 (opcionais, como no ateliê).

@@ -94,6 +94,12 @@ A entrada também tem 4 paredes: a porta da rua com o capacho, o cabideiro com a
 
 Ir e voltar entre o ateliê, a sala e a entrada é livre. A pergunta sobre a hora aparece só na primeira saída do ateliê, e a reconstrução usa tudo o que o jogador conheceu na parede do corpo. Os testes cobrem as passagens novas, as ligações entre cômodos e a prova do guarda-chuva.
 
+- **pode seguir para a cozinha**
+
+A cozinha também tem 4 paredes: o fogão com uma panela fria que cheira a cebola, a mesa com o bilhete, o relógio de parede (que funciona e marca 22h40), a pia e a porta dos fundos, trancada por dentro com a chave na fechadura. A porta da cozinha fica na parede da estante da sala. Iracema saiu da sala e agora espera sentada à mesa da cozinha.
+
+Tomé pede e Bento lê o bilhete em voz alta: "Ira, a febre piorou. Vem hoje, nem que seja rapidinho. Cida." Ler o bilhete abre "Quem é Cida, dona Iracema?", um terceiro caminho até a confissão do carro, além da janela e da capa. A confissão virou uma passagem só, usada pelos dois caminhos.
+
 ## Pendências para as últimas etapas
 
 - Organizar o mapa de passagens no Twine (setas sobrepostas).
