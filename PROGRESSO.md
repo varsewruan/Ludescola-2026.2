@@ -84,6 +84,16 @@ Pensamentos e narração fora da pilha, da releitura e do contador; barra ◀ C�
 
 A acusação passou a usar a prancheta: na Justificativa, as linhas viram caixas de marcar e tocar sublinha com um risco vermelho torto. Só dá para citar o que foi anotado; Celso responde a cada linha. As pistas do Ato 2 viraram anotações opcionais, e o contador de sentidos do Ato 2 acabou (sentidos livres).
 
+## Sessão 3 — 2026-11-12
+
+- **próximo passo** / **pode começar pela sala e entrada**
+
+A sala virou um cômodo de 4 paredes (lareira, estante, xícaras e as portas do ateliê e da entrada). Cada morador fica numa parede, e Bento só diz "alguém" antes da conversa, para Tomé imaginar a pessoa pela voz. Depois da conversa, a silhueta fica na parede, e conversar aproxima a câmera da pessoa. Por enquanto, Iracema e Lívia esperam na sala até a cozinha e o estúdio existirem.
+
+A entrada também tem 4 paredes: a porta da rua com o capacho, o cabideiro com a capa, o porta-guarda-chuvas, o espelho e a escada. O guarda-chuva com as iniciais C. M. é uma nova armadilha: Bento diz "molhado" sem tocar, mas tocado ou cheirado ele está seco. Na acusação, ele só conta junto com a versão de Celso ("chegou agora"). A capa é curta e ainda está molhada; senti-la abre "A senhora cheira a chuva" com Iracema, como a janela do ateliê.
+
+Ir e voltar entre o ateliê, a sala e a entrada é livre. A pergunta sobre a hora aparece só na primeira saída do ateliê, e a reconstrução usa tudo o que o jogador conheceu na parede do corpo. Os testes cobrem as passagens novas, as ligações entre cômodos e a prova do guarda-chuva.
+
 ## Pendências para as últimas etapas
 
 - Organizar o mapa de passagens no Twine (setas sobrepostas).

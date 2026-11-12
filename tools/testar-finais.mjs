@@ -50,8 +50,8 @@ let falhas = 0;
 const conf = (nome, cond, info) => { console.log((cond ? 'ok   ' : 'FALHA') + ' ' + nome + (cond ? '' : ' ' + JSON.stringify(info))); if (!cond) falhas++; };
 
 let r;
-r = await ir('Sala', { cenaAtelie: ['sala', 'relogio', 'tranca'], interpretacoes: 1 }); conf('Sala sem erro', !r.erros, r);
-r = await ir('Reconstrucao', { ...tudo, interpretacoes: 1, cenaAtelie: ['sala', 'relogio', 'tranca'] });
+r = await ir('SalaN', { interpretacoes: 1 }); conf('SalaN sem erro', !r.erros, r);
+r = await ir('Reconstrucao', { ...tudo, interpretacoes: 1, desenhos: ['parede', 'relogio', 'tranca'] });
 conf('Reconstrucao sem erro e leva à Acusacao', !r.erros && r.links.includes('Acusacao'), r);
 r = await ir('Acusacao', {}); conf('Acusacao tem 4 saídas', r.links.length === 4, r);
 r = await ir('Justificativa', tudo); conf('Justificativa: cada linha da prancheta é marcável', r.caixas === 8 && !r.erros, r);
@@ -154,8 +154,28 @@ r = await ver('FimAto1', comRelogio); conf('saída conhecendo o relógio: pergun
 // a primeira visita decide o deslize; as seguintes só repetem a hora
 r = await ver('CelsoHora', comRelogio); conf('Celso diz a hora com relógio conhecido: deslize, sem Tomé apontar', r.deslize === true && !/Ninguém disse/.test(r.falas), r);
 r = await ver('CelsoHora', semRelogio); conf('revisita a Celso não cria deslize', r.deslize === false && !r.erros, r);
-r = await ver('Reconstrucao', { ...semRelogio, cenaAtelie: [], relogioForjado: false, janelaAberta: false, interpretacoes: 0 });
+r = await ver('Reconstrucao', { ...semRelogio, relogioForjado: false, janelaAberta: false, interpretacoes: 0 });
 conf('reconstrução não cita relógio nem janela desconhecidos', !/relógio|janela/i.test(r.falas) && !r.erros, r);
+
+// ---------- sala e entrada ----------
+// antes do laço abaixo, que visita todas as passagens (visited() mudaria o resultado)
+r = await ver('SalaN', { desenhos: ['parede'], prancheta: [] }); conf('antes de conversar: "quem", sem nome', /Quem está de pé/.test(r.links) && !/Celso/.test(r.falas + r.links), r);
+r = await ver('Iracema', { desenhos: ['parede'], prancheta: [], janelaAberta: false, capaMolhada: true, parede: 'SalaO' });
+conf('capa sentida abre "A senhora cheira a chuva"', /cheira a chuva/.test(r.links), r);
+const titulos2 = (await cmd('Runtime.evaluate', { expression: 'SugarCube.Story.lookupWith(p => /^(Sala|Entrada|Ouvir|Lareira|Estante|Xicaras|Capacho|Capa|Guarda|Espelho|Escada|Iracema|Livia|Celso|Tocar|Cheirar)/.test(p.title)).map(p => p.title)', returnByValue: true })).result.result.value;
+for (const t of titulos2) {
+  r = await ir(t, { prancheta: [], parede: 'SalaN' });
+  conf('passagem ' + t + ' sem erro', !r.erros, r);
+}
+r = await ver('AtelieS', { desenhos: ['parede', 'porta'], prancheta: [] }); conf('ateliê → sala (primeira vez passa pela pergunta da hora)', /Ir para a sala/.test(r.links), r);
+r = await ir('FimAto1', { desenhos: ['parede'] }); conf('fim do ateliê leva à sala', r.links.every(l => l === 'SalaN'), r);
+r = await ver('SalaO', { desenhos: ['parede'], prancheta: [] }); conf('sala → entrada', /Ir para a entrada/.test(r.links), r);
+r = await ver('EntradaS', { desenhos: ['parede'], prancheta: [] }); conf('entrada → sala', /Ir para a sala/.test(r.links), r);
+r = await ver('Iracema', { desenhos: ['parede'], prancheta: [], janelaAberta: false, capaMolhada: false, parede: 'SalaO' });
+conf('sem chuva sentida: sem "cheira a chuva"', !/cheira a chuva/.test(r.links), r);
+r = await ir('Defesa', { ...tudo, citadas: ['guarda_seco', 'celso_galeria', 'relogio_coroa', 'carro'] }); conf('guarda-chuva seco + "chegou agora" conta', r.provas === 3 && r.links[0] === 'FinalVerdade', r);
+r = await ir('Defesa', { ...tudo, citadas: ['guarda_seco', 'relogio_coroa', 'carro'] }); conf('guarda-chuva seco sozinho não conta', r.provas === 2, r);
+r = await ver('GuardaAceito', { desenhos: ['parede'], prancheta: [], interpretacoes: 0 }); conf('aceitar "molhado" oferece a nota falsa', /molhado/.test(r.links), r);
 
 // ---------- reiniciar com confirmação ----------
 const reini = async acao => (await cmd('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: `(async () => {
