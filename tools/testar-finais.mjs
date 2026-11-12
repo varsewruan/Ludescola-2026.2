@@ -180,7 +180,18 @@ r = await ver('TocarPortaFundos', { desenhos: ['parede'], prancheta: [] }); conf
 r = await ver('JardimS', { desenhos: ['parede'], prancheta: [] }); conf('jardim → cozinha', /Voltar para a cozinha/.test(r.links), r);
 r = await ver('PesoAceito', { desenhos: ['parede'], prancheta: [], interpretacoes: 0 }); conf('aceitar "pedra" oferece a nota falsa', /Pedra no meio/.test(r.links), r);
 r = await ver('TocarCanteiro', { desenhos: ['parede'], prancheta: [] }); conf('tocar o canteiro acha o peso', /Peso de bronze/.test(r.links), r);
-const titulos2 = (await cmd('Runtime.evaluate', { expression: 'SugarCube.Story.lookupWith(p => /^(Sala|Entrada|Ouvir|Lareira|Estante|Xicaras|Capacho|Capa|Guarda|Espelho|Escada|Iracema|Livia|Celso|Cozinha|Fogao|Bilhete|RelogioParede|Pia|PortaFundos|AbrirFundos|Jardim|Portao|Canteiro|Peso|OpcoesCanteiro|JanelaFora|Pegadas|Banco|Tocar|Cheirar)/.test(p.title)).map(p => p.title)', returnByValue: true })).result.result.value;
+r = await ver('SalaL', { desenhos: ['parede'], prancheta: [] }); conf('Lívia não está mais na sala', !/alguém|Lívia/.test(r.falas) && !/Quem está|Lívia/.test(r.links), r);
+r = await ver('EntradaO', { desenhos: ['parede'], prancheta: [] }); conf('entrada → estúdio pela escada', /Subir a escada/.test(r.links), r);
+r = await ver('TocarAvental', { desenhos: ['parede'], prancheta: [] }); conf('tocar o avental acha o papel', /Tirar o papel/.test(r.links), r);
+r = await ver('BolsoAvental', { desenhos: ['parede'], prancheta: [] }); conf('o papel traz o segredo', /quatro, um, sete/.test(r.falas) && /4-1-7/.test(r.links), r);
+r = await ver('TentarGaveta', { desenhos: ['parede', 'cadeado'], prancheta: [], rodas: [4, 1, 6], recibos: false }); conf('segredo errado: gaveta não abre', /não abre/.test(r.falas) && /Girar de novo/.test(r.links), r);
+r = await ev("(async () => { Object.assign(State.variables, { rodas: [3, 1, 7], recibos: false }); Engine.play('Cadeado'); await new Promise(r => setTimeout(r, 300)); document.querySelector('#passages .opcoes a').click(); await new Promise(r => setTimeout(r, 300)); return JSON.stringify([State.variables.rodas, document.querySelector('#passages .opcoes a').textContent]); })()");
+conf('girar a roda 1 avança um número', r === '[[4,1,7],"Girar a roda 1 (está no 4)"]', r);
+r = await ver('TentarGaveta', { desenhos: ['parede', 'cadeado'], prancheta: [], rodas: [4, 1, 7], recibos: false });
+const abriu = await ev('JSON.stringify([State.variables.recibos, State.variables.desenhos.includes("cadeado")])');
+conf('segredo certo: abre, recibos e esboços', /Clique/.test(r.falas) && /C. Marinho/.test(r.falas) && /Anotar: Recibos/.test(r.links) && abriu === '[true,false]', [r, abriu]);
+r = await ver('TentarGaveta', { desenhos: ['parede'], prancheta: [], rodas: [4, 1, 7] }); conf('voltar de uma anotação não repete o clique', !/Clique/.test(r.falas), r);
+const titulos2 = (await cmd('Runtime.evaluate', { expression: 'SugarCube.Story.lookupWith(p => /^(Sala|Entrada|Ouvir|Lareira|Estante|Xicaras|Capacho|Capa|Guarda|Espelho|Escada|Iracema|Livia|Celso|Cozinha|Fogao|Bilhete|RelogioParede|Pia|PortaFundos|AbrirFundos|Jardim|Portao|Canteiro|Peso|OpcoesCanteiro|JanelaFora|Pegadas|Banco|Estudio|Gaveta|Cadeado|TentarGaveta|Recibos|TelaEstudio|Rolos|BolsoAvental|Tocar|Cheirar)/.test(p.title)).map(p => p.title)', returnByValue: true })).result.result.value;
 for (const t of titulos2) {
   r = await ir(t, { prancheta: [], parede: 'SalaN' });
   conf('passagem ' + t + ' sem erro', !r.erros, r);
@@ -198,6 +209,8 @@ r = await ver('GuardaAceito', { desenhos: ['parede'], prancheta: [], interpretac
 r = await ir('Defesa', { ...tudo, citadas: ['relogio_coroa', 'peso', 'marca_tamanho', 'carro'] }); conf('peso + marca da mesa conta', r.provas === 3 && r.links[0] === 'FinalVerdade', r);
 r = await ir('Defesa', { ...tudo, citadas: ['relogio_coroa', 'peso', 'carro'] }); conf('peso sem a marca não conta', r.provas === 2, r);
 r = await ir('Defesa', { ...tudo, citadas: ['relogio_coroa', 'pegadas_fundas', 'lama'] }); conf('pegadas + lama: as duas contam', r.provas === 3, r);
+
+r = await ir('Defesa', { ...tudo, citadas: ['relogio_coroa', 'recibos', 'carro'] }); conf('recibos contam sozinhos', r.provas === 3, r);
 
 // ---------- reiniciar com confirmação ----------
 const reini = async acao => (await cmd('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: `(async () => {

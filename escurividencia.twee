@@ -55,6 +55,8 @@ Escurividência
 <<set $capaMolhada to false>>
 <<set $pesoBronze to false>>
 <<set $pegadasFundas to false>>
+<<set $recibos to false>>
+<<set $rodas to [0, 0, 0]>>
 <<set $deslize to false>>
 <<set $citadas to []>>
 <<set $marcadas to []>>
@@ -259,6 +261,13 @@ setup.formas = {
   pegadas: [circ(480,345,7,6), circ(512,362,7,6), circ(462,380,7,6), circ(497,398,7,6)],
   arvore: [[[520,330],[520,190]], [[560,330],[560,190]], circ(540,125,85,18)],
   banco: [[[200,270],[400,270],[400,285],[200,285],[200,270]], [[220,285],[220,330]], [[380,285],[380,330]]],
+  /* estúdio de Lívia (andar de cima) */
+  telaEstudio: [[[330,330],[400,110]], [[470,330],[400,110]], [[320,130],[480,130],[480,250],[320,250],[320,130]], [[340,205],[380,170],[420,195],[455,175]]],
+  escrivaninha: [[[200,200],[600,200],[600,330],[200,330],[200,200]], [[185,200],[615,200]], [[420,270],[580,270],[580,320],[420,320],[420,270]]],
+  cadeado: [circ(500,300,8,8), arco(500,292,6,8)],
+  papeis: [[[430,266],[478,258],[482,270]], [[488,262],[540,258],[544,270]], [[520,262],[570,265]]],
+  portaEstudio: [[[330,80],[470,80],[470,330],[330,330],[330,80]], circ(455,210,5,8)],
+  rolos: [[[130,330],[150,150]], [[160,330],[175,160]], [[190,330],[200,150]], [[220,330],[228,165]], [[250,330],[255,155]]],
   escada: [[[120,330],[120,290],[180,290],[180,250],[240,250],[240,210],[300,210],[300,170],[360,170],[360,130],[420,130],[420,90],[480,90]], [[130,240],[490,30]], [[130,240],[130,290]], [[310,135],[310,170]], [[480,36],[480,90]]]
 };
 
@@ -283,7 +292,9 @@ setup.desc = {
   portaCozinha: 'a porta da cozinha',
   muro: 'um muro', portao: 'um portão de ferro', canteiro: 'um canteiro de flores', peso: 'algo redondo meio enterrado',
   pedra: 'uma pedra, que ninguém tocou', portaFundosFora: 'a porta da cozinha', janelaFora: 'a janela do ateliê, vista de fora',
-  pegadas: 'pegadas na lama', arvore: 'uma árvore', banco: 'um banco de pedra'
+  pegadas: 'pegadas na lama', arvore: 'uma árvore', banco: 'um banco de pedra',
+  telaEstudio: 'uma tela pela metade num cavalete', escrivaninha: 'uma escrivaninha com uma gaveta', cadeado: 'um cadeado de números na gaveta',
+  papeis: 'papéis saindo da gaveta aberta', portaEstudio: 'a porta da escada', rolos: 'telas enroladas encostadas na parede'
 };
 
 /* ---------- PAREDES E PRANCHETA ----------
@@ -296,7 +307,7 @@ setup.paredes = {
   AtelieS: ['parede', 'porta', 'avental'],
   /* a porta do ateliê é a mesma dos dois lados: vista do ateliê, já aparece na sala */
   SalaN: ['parede', 'lareira', 'celso', 'sapatos'],
-  SalaL: ['parede', 'portaCozinha', 'estante', 'livia'],
+  SalaL: ['parede', 'portaCozinha', 'estante'],
   SalaS: ['parede', 'porta', 'xicaras'],
   SalaO: ['parede', 'portaEntrada'],
   EntradaN: ['parede', 'portaRua', 'capacho'],
@@ -310,7 +321,11 @@ setup.paredes = {
   JardimN: ['parede', 'muro', 'portao'],
   JardimL: ['parede', 'canteiro', 'peso', 'pedra'],
   JardimS: ['parede', 'portaFundosFora', 'janelaFora', 'pegadas'],
-  JardimO: ['parede', 'arvore', 'banco']
+  JardimO: ['parede', 'arvore', 'banco'],
+  EstudioN: ['parede', 'telaEstudio'],
+  EstudioL: ['parede', 'escrivaninha', 'cadeado', 'papeis'],
+  EstudioS: ['parede', 'portaEstudio'],
+  EstudioO: ['parede', 'rolos', 'livia']
 };
 setup.verParede = function (p) {
   var V = State.variables;
@@ -358,7 +373,7 @@ setup.notas = {
   celso_hora:       { texto: 'Celso disse: morte às 21h10' },
   lama:             { texto: 'Sapatos de Celso molhados, cheiro de terra', sentido: true },
   /* sala */
-  sala_respiracoes: { texto: 'Duas pessoas respirando na sala', sentido: true },
+  sala_respiracoes: { texto: 'Uma pessoa respirando na sala', sentido: true },
   lareira:          { texto: 'Lareira de pedra apagada' },
   lareira_fria:     { texto: 'Lareira fria, cinza velha', sentido: true },
   lareira_cheiro:   { texto: 'Lareira cheira a fuligem', sentido: true },
@@ -420,8 +435,22 @@ setup.notas = {
   pegadas_cheiro:   { texto: 'Pegadas cheiram a lama', sentido: true },
   banco:            { texto: 'Banco de pedra debaixo de uma árvore' },
   banco_musgo:      { texto: 'Banco molhado, com musgo', sentido: true },
-  banco_cheiro:     { texto: 'Banco cheira a folhas molhadas', sentido: true }
+  banco_cheiro:     { texto: 'Banco cheira a folhas molhadas', sentido: true },
+  /* bolso do avental (ateliê) e estúdio */
+  codigo:           { texto: 'Papel no avental: "gaveta da L., 4-1-7"' },
+  tela:             { texto: 'Tela pela metade no estúdio, estilo antigo' },
+  tela_mole:        { texto: 'Tinta azul ainda mole na tela do estúdio', sentido: true },
+  tela_cheiro:      { texto: 'Tela do estúdio cheira a verniz', sentido: true },
+  gaveta:           { texto: 'Gaveta com cadeado de três números' },
+  gaveta_cheiro:    { texto: 'Escrivaninha cheira a verniz', sentido: true },
+  recibos:          { texto: 'Recibos: cópias vendidas como originais, assinados C. Marinho' },
+  esbocos:          { texto: 'Esboços de cópias de quadros do Brandão' },
+  rolos:            { texto: 'Telas enroladas no estúdio, umas dez' },
+  rolos_novas:      { texto: 'Telas enroladas: lona nova, pintadas', sentido: true },
+  rolos_cheiro:     { texto: 'Telas enroladas cheiram a verniz fresco', sentido: true }
 };
+/* segredo do cadeado da gaveta de Lívia: está num papel no bolso do avental, no ateliê */
+setup.CODIGO = '417';
 
 /* <<anotar "nota">> : escolha "Anotar: ..." (some se a nota já está na prancheta).
    Leva à passagem Anotar, que volta para cá ($voltar). */
@@ -443,6 +472,7 @@ setup.pistas = [
   { v: 'janelaAberta', nome: 'A janela estava aberta', dica: 'toque ou cheire a janela do ateliê (por dentro ou pelo jardim)' },
   { v: 'pesoBronze', nome: 'A arma: o peso de bronze', dica: 'toque no que está no canteiro do jardim' },
   { v: 'pegadasFundas', nome: 'As pegadas de pé grande', dica: 'toque nas pegadas do jardim' },
+  { v: 'recibos', nome: 'Os recibos das falsificações', dica: 'toque no avental do ateliê, ache o segredo e abra a gaveta do estúdio' },
   { v: 'tintaFresca', nome: 'O quadro era recente', dica: 'toque ou cheire o quadro' },
   { v: 'carroCelso', nome: 'O carro de Celso nos fundos', dica: 'sinta a chuva (janela do ateliê, capa da entrada) ou leia o bilhete da cozinha e fale com Iracema' },
   { v: 'guardaSeco', nome: 'O guarda-chuva seco de Celso', dica: 'toque ou cheire o guarda-chuva da entrada' },
@@ -456,7 +486,7 @@ setup.pistas = [
    guarda-chuva seco (só junto da versão de Celso, "chegou agora": quem chega na chuva molha o guarda-chuva).
    Jardim: o peso só conta junto da marca da mesa (a arma saiu do ateliê); as pegadas, junto da lama nos sapatos. */
 setup.provaValida = function (id, citadas) {
-  if (['relogio_coroa', 'carro', 'motivo'].includes(id)) return true;
+  if (['relogio_coroa', 'carro', 'motivo', 'recibos'].includes(id)) return true;
   if (id === 'guarda_seco' || id === 'guarda_cheiro') return citadas.includes('celso_galeria');
   if (id === 'celso_hora') return !!State.variables.deslize;
   if (id === 'lama') return ['janela_aberta', 'janela_terra', 'janela_fora_lama', 'pegadas', 'pegadas_fundas'].some(function (x) { return citadas.includes(x); });
@@ -494,7 +524,9 @@ setup.resposta = function (id, citadas) {
     pedra: 'Uma pedra num canteiro, detetive?',
     pegadas_fundas: setup.provaValida('pegadas_fundas', citadas) ? '...' : 'Pegadas. Na chuva. Que surpresa.',
     pegadas: 'Pegadas. Na chuva. Que surpresa.',
-    janela_fora_lama: 'Lama num jardim, detetive?'
+    janela_fora_lama: 'Lama num jardim, detetive?',
+    recibos: 'Papéis. Qualquer um imita uma assinatura.',
+    esbocos: 'Desenhos da Lívia. Pergunte a ela.'
   };
   return r[id] || 'E o que isso tem a ver comigo?';
 };
@@ -591,6 +623,7 @@ setup.grupos = {
   lareira: ['lareira'], estante: ['estante'], xicaras: ['xicaras'],
   fogao: ['fogao'], bilhete: ['mesaCozinha', 'bilhete'], relogioParede: ['relogioParede'], pia: ['pia'], portaFundos: ['portaFundos'],
   portao: ['portao'], canteiro: ['canteiro', 'peso', 'pedra'], janelaFora: ['janelaFora'], pegadas: ['pegadas'], banco: ['banco', 'arvore'],
+  telaEstudio: ['telaEstudio'], escrivaninha: ['escrivaninha', 'cadeado', 'papeis'], rolos: ['rolos'],
   capacho: ['capacho'], capa: ['capa'], guarda: ['guarda', 'pingos', 'portaGuarda'], espelho: ['espelho'], escada: ['escada'],
   /* conversa = Tomé de frente para a pessoa (a silhueta imaginada pela voz entra no enquadramento) */
   celso: ['celso', 'celsoVoz', 'sapatos'], iracema: ['iracema', 'iracemaVoz'], livia: ['livia', 'liviaVoz']
@@ -626,7 +659,7 @@ function moverVista(svg, alvo) {
   })(t0);
 }
 /* nome do cômodo para a barra, a partir da parede (AtelieN → ATELIÊ) */
-setup.comodos = { Atelie: 'ATELIÊ', Sala: 'SALA', Entrada: 'ENTRADA', Cozinha: 'COZINHA', Jardim: 'JARDIM' };
+setup.comodos = { Atelie: 'ATELIÊ', Sala: 'SALA', Entrada: 'ENTRADA', Cozinha: 'COZINHA', Jardim: 'JARDIM', Estudio: 'ESTÚDIO' };
 setup.nomeComodo = function (parede) { return setup.comodos[String(parede).replace(/[NLSO]$/, '')] || ''; };
 
 /* pend = rabiscos desta passagem que ainda não chegaram na conversa */
@@ -1471,9 +1504,23 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 :: TocarAvental
 <<fala "tome" "Seco. O tecido está duro de tinta velha.">>
+<<fala "tome" "Tem um papel no bolso.">>
 <<desenha "avental" "firme">>
 <div class="opcoes">
+[[Tirar o papel|BolsoAvental]]
 <<anotar "avental_seco">>
+[[Voltar|Avental]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: BolsoAvental
+/* DICA: o segredo do cadeado do estúdio. Só aparece para quem toca o avental. Guardar na prancheta custa uma linha. */
+<<fala "narr" "Tomé tira um papel dobrado do bolso do avental.">>
+<<fala "tome" "Leia, Bento.">>
+<<fala "bento" "Está escrito à mão: gaveta da L., quatro, um, sete.">>
+<div class="opcoes">
+<<anotar "codigo">>
 [[Voltar|Avental]]
 <<include "PainelPrancheta">>
 </div>
@@ -2126,10 +2173,266 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<include "PainelPrancheta">>
 </div>
 
+:: EstudioN
+/* DICA: o estúdio de Lívia, no andar de cima (EstudioN, EstudioL, EstudioS, EstudioO). Subindo a escada, Tomé fica de frente para o cavalete.
+   A gaveta da escrivaninha é o quebra-cabeça de trava: o segredo (setup.CODIGO) está no bolso do avental, no ateliê.
+   Lívia fica na parede das telas enroladas. */
+<<run setup.verParede(passage())>>
+<<if visited() is 1>>
+<<set $cena to []>>
+<<fala "bento" "Lá em cima tem um quarto só, detetive. Cheira a tinta. Parece o estúdio de alguém.">>
+<<desenha "parede" "firme">>
+<<fala "bento" "Nesta parede, um cavalete com uma tela pela metade.">>
+<<desenha "telaEstudio">>
+<<else>>
+<<fala "narr" "Estúdio. Parede do cavalete.">>
+<</if>>
+<div class="nav">[[◀|EstudioO]]<span class="lugar">ESTÚDIO</span>[[▶|EstudioL]]</div>
+<div class="opcoes">
+[[A tela|TelaEstudio]]
+[[Ouvir|OuvirEstudio]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: EstudioL
+<<run setup.verParede(passage())>>
+<<if visited() is 1>>
+<<set $cena to []>>
+<<fala "bento" "Nesta parede, uma escrivaninha. A gaveta de baixo tem um cadeado.">>
+<<desenha "parede" "firme">>
+<<desenha "escrivaninha">>
+<<desenha "cadeado">>
+<<else>>
+<<fala "narr" "Estúdio. Parede da escrivaninha.">>
+<</if>>
+<div class="nav">[[◀|EstudioN]]<span class="lugar">ESTÚDIO</span>[[▶|EstudioS]]</div>
+<div class="opcoes">
+[[A escrivaninha|Gaveta]]
+[[Ouvir|OuvirEstudio]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: EstudioS
+<<run setup.verParede(passage())>>
+<<if visited() is 1>>
+<<set $cena to []>>
+<<fala "bento" "A porta da escada, por onde subimos.">>
+<<desenha "parede" "firme">>
+<<desenha "portaEstudio">>
+<<else>>
+<<fala "narr" "Estúdio. Parede da escada.">>
+<</if>>
+<div class="nav">[[◀|EstudioL]]<span class="lugar">ESTÚDIO</span>[[▶|EstudioO]]</div>
+<div class="opcoes">
+[[Descer a escada|EntradaN]]
+[[Ouvir|OuvirEstudio]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: EstudioO
+<<run setup.verParede(passage())>>
+<<if visited() is 1>>
+<<set $cena to []>>
+<<fala "bento" "Nesta parede, telas enroladas, encostadas. Na frente delas, alguém.">>
+<<desenha "parede" "firme">>
+<<desenha "rolos">>
+<<else>>
+<<fala "narr" "Estúdio. Parede das telas.">>
+<</if>>
+<div class="nav">[[◀|EstudioS]]<span class="lugar">ESTÚDIO</span>[[▶|EstudioN]]</div>
+<div class="opcoes">
+<<if visited("Livia")>>[[Lívia|Livia]]<<else>>[[Quem está na frente das telas|Livia]]<</if>>
+[[As telas enroladas|Rolos]]
+[[Ouvir|OuvirEstudio]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: OuvirEstudio
+<<fala "narr" "Tomé fica parado e escuta.">>
+<<fala "tome" "Chuva no telhado, bem perto. Alguém fungando.">>
+<div class="opcoes">
+[[Voltar|$parede]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: Gaveta
+/* DICA: a escrivaninha. Trancada, mostra o cadeado; aberta, os papéis (Recibos). */
+<<set $foco to "escrivaninha">>
+<<if visited() is 1>>
+<<fala "bento" "Uma escrivaninha. A gaveta de baixo está presa com um cadeado de números.">>
+<<fala "tome" "Hum.">>
+<<else>>
+<<fala "bento" "A escrivaninha.">>
+<</if>>
+<div class="opcoes">
+[[Tocar|TocarGaveta]]
+[[Cheirar|CheirarGaveta]]
+<<if $recibos>>[[Os papéis da gaveta|Recibos]]<<else>>[[Girar o cadeado|Cadeado]]<<anotar "gaveta">><</if>>
+[[Voltar|EstudioL]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: TocarGaveta
+<<if $recibos>>
+<<fala "tome" "A gaveta corre solta. O cadeado está aberto.">>
+<<else>>
+<<fala "tome" "Cadeado de três rodas. Cada uma vai do zero ao nove.">>
+<</if>>
+<<desenha "escrivaninha" "firme">>
+<div class="opcoes">
+[[Voltar|Gaveta]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: CheirarGaveta
+<<fala "tome" "Madeira. Verniz.">>
+<div class="opcoes">
+<<anotar "gaveta_cheiro">>
+[[Voltar|Gaveta]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: Cadeado
+/* DICA: cada roda é um link que gira um número (0 a 9, volta ao 0). Sem falas: as escolhas aparecem na hora.
+   "Puxar a gaveta" confere $rodas com setup.CODIGO. */
+<div class="opcoes">
+<<for _r to 0; _r lt 3; _r++>><<capture _r>><<link `"Girar a roda " + (_r + 1) + " (está no " + $rodas[_r] + ")"` "Cadeado">><<set $rodas[_r] to ($rodas[_r] + 1) % 10>><</link>><</capture>><</for>>
+[[Puxar a gaveta|TentarGaveta]]
+[[Voltar|Gaveta]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: TentarGaveta
+<<if $recibos or $rodas.join("") is setup.CODIGO>>
+<<if not $recibos>>
+<<set $recibos to true>>
+<<run $desenhos.delete("cadeado")>>
+<<fala "narr" "Clique. O cadeado abre.">>
+<<apaga "cadeado">>
+<</if>>
+<<desenha "papeis">>
+<<include "RecibosTexto">>
+<div class="opcoes">
+<<anotar "recibos">>
+<<anotar "esbocos">>
+[[Voltar|Gaveta]]
+<<include "PainelPrancheta">>
+</div>
+<<else>>
+<<fala "narr" "Tomé puxa. A gaveta não abre.">>
+<div class="opcoes">
+[[Girar de novo|Cadeado]]
+[[Voltar|Gaveta]]
+<<include "PainelPrancheta">>
+</div>
+<</if>>
+
+
+:: Recibos
+<<set $foco to "escrivaninha">>
+<<include "RecibosTexto">>
+<div class="opcoes">
+<<anotar "recibos">>
+<<anotar "esbocos">>
+[[Voltar|Gaveta]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: RecibosTexto
+/* DICA: o que tem na gaveta (Bento lê). Na primeira leitura, se Lívia já conversou com Tomé, ela fala. */
+<<fala "bento" "Dentro, um maço de recibos de venda. Quadros vendidos como originais de Ernesto Brandão.">>
+<<fala "bento" "Todos assinados: C. Marinho. Embaixo, esboços a lápis. Cópias de quadros do Brandão.">>
+<<if visited("Livia") and not visited("Recibos")>>
+<<fala "livia" "Eu guardava tudo. Para o caso de ele me deixar sozinha com a culpa.">>
+<</if>>
+
+
+:: TelaEstudio
+<<set $foco to "telaEstudio">>
+<<if visited() is 1>>
+<<fala "bento" "Uma tela pela metade. Parece um quadro antigo.">>
+<<fala "tome" "Hum.">>
+<<else>>
+<<fala "bento" "A tela do cavalete.">>
+<</if>>
+<div class="opcoes">
+[[Tocar|TocarTelaEstudio]]
+[[Cheirar|CheirarTelaEstudio]]
+<<anotar "tela">>
+[[Voltar|EstudioN]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: TocarTelaEstudio
+<<fala "tome" "Tinta ainda mole.">>
+<<fala "bento" "É azul, detetive.">>
+<<desenha "telaEstudio" "firme">>
+<div class="opcoes">
+<<anotar "tela_mole">>
+[[Voltar|TelaEstudio]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: CheirarTelaEstudio
+<<fala "tome" "Terebintina. Verniz.">>
+<div class="opcoes">
+<<anotar "tela_cheiro">>
+[[Voltar|TelaEstudio]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: Rolos
+<<set $foco to "rolos">>
+<<if visited() is 1>>
+<<fala "bento" "Telas enroladas, encostadas na parede. Umas dez.">>
+<<fala "tome" "Certo.">>
+<<else>>
+<<fala "bento" "As telas enroladas.">>
+<</if>>
+<div class="opcoes">
+[[Tocar|TocarRolos]]
+[[Cheirar|CheirarRolos]]
+<<anotar "rolos">>
+[[Voltar|EstudioO]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: TocarRolos
+<<fala "tome" "Lona nova. Todas pintadas.">>
+<<desenha "rolos" "firme">>
+<div class="opcoes">
+<<anotar "rolos_novas">>
+[[Voltar|Rolos]]
+<<include "PainelPrancheta">>
+</div>
+
+
+:: CheirarRolos
+<<fala "tome" "Verniz fresco.">>
+<div class="opcoes">
+<<anotar "rolos_cheiro">>
+[[Voltar|Rolos]]
+<<include "PainelPrancheta">>
+</div>
+
 :: FimAto1
 /* DICA: link com "setter": depois do link de colchetes duplos, um terceiro par de colchetes com
    $variavel to valor muda a variável ao clicar. Veja os dois links abaixo. */
-<<fala "bento" "A filha e o marchand esperam na sala, detetive. A governanta está na cozinha.">>
+<<fala "bento" "O marchand espera na sala, detetive. A governanta está na cozinha, e a filha subiu para o estúdio dela.">>
 <<if $desenhos.includes("relogio")>>
 <<fala "bento" "Conto pra eles a hora do relógio?">>
 <div class="opcoes">
@@ -2145,11 +2448,11 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 /* DICA: a sala é um cubo como o ateliê (SalaN, SalaL, SalaS, SalaO). Cada morador fica numa parede.
    Antes da conversa, Bento só diz "alguém": Tomé imagina a pessoa pela voz e só depois Bento a descreve.
    Depois da primeira conversa, a silhueta fica na parede. Entrando pela porta do ateliê, Tomé fica de frente para esta parede.
-   shortcut: Lívia espera na sala até o estúdio existir; depois, muda de cômodo. */
+   Celso fica na sala; Iracema, na cozinha; Lívia, no estúdio (andar de cima). */
 <<run setup.verParede(passage())>>
 <<if visited() is 1>>
 <<set $cena to []>>
-<<fala "narr" "A sala de estar. Cheiro de café frio e duas respirações diferentes.">>
+<<fala "narr" "A sala de estar. Cheiro de café frio e alguém respirando perto da lareira.">>
 <<fala "tome" "Deixe que falem primeiro, Bento. Depois me diga como são.">>
 <<desenha "parede" "firme">>
 <<fala "bento" "Nesta parede, uma lareira de pedra. Perto dela, alguém de pé.">>
@@ -2169,7 +2472,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<run setup.verParede(passage())>>
 <<if visited() is 1>>
 <<set $cena to []>>
-<<fala "bento" "Nesta parede, uma porta para a cozinha e uma estante de livros. Na frente da estante, alguém.">>
+<<fala "bento" "Nesta parede, uma porta para a cozinha e uma estante de livros.">>
 <<desenha "parede" "firme">>
 <<desenha "portaCozinha">>
 <<desenha "estante">>
@@ -2178,7 +2481,6 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <</if>>
 <div class="nav">[[◀|SalaN]]<span class="lugar">SALA</span>[[▶|SalaS]]</div>
 <div class="opcoes">
-<<if visited("Livia")>>[[Lívia|Livia]]<<else>>[[Quem está na frente da estante|Livia]]<</if>>
 [[A estante|Estante]]
 [[Ir para a cozinha|CozinhaN]]
 <<include "OpcoesSala">>
@@ -2230,7 +2532,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 :: OuvirSala
 <<fala "narr" "Tomé fica parado e escuta.">>
-<<fala "tome" "Duas respirações. A chuva lá fora.">>
+<<fala "tome" "Uma respiração, perto da lareira. A chuva lá fora.">>
 <div class="opcoes">
 <<anotar "sala_respiracoes">>
 [[Voltar|$parede]]
@@ -2424,6 +2726,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <div class="nav">[[◀|EntradaS]]<span class="lugar">ENTRADA</span>[[▶|EntradaN]]</div>
 <div class="opcoes">
 [[A escada|Escada]]
+[[Subir a escada|EstudioN]]
 [[Ouvir|OuvirEntrada]]
 <<include "PainelPrancheta">>
 </div>
@@ -2863,7 +3166,8 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<if $guardaSeco and visited("Celso")>><<fala "tome" "E o guarda-chuva com as iniciais dele estava seco.">><</if>>
 <<if $pesoBronze>><<fala "tome" "No canteiro do jardim, um peso de bronze. Do tamanho de uma mão aberta.">><</if>>
 <<if $pegadasFundas>><<fala "tome" "No jardim, pegadas fundas. Pé grande, sapato social.">><</if>>
-<<if not ($carroCelso or $motivo or $deslize or $lamaCelso or $guardaSeco or $pesoBronze or $pegadasFundas)>><<fala "tome" "Pouca coisa. Três depoimentos e quase nada de concreto.">><</if>>
+<<if $recibos>><<fala "tome" "Na gaveta do estúdio, recibos de cópias vendidas como originais. Assinados: C. Marinho.">><</if>>
+<<if not ($carroCelso or $motivo or $deslize or $lamaCelso or $guardaSeco or $pesoBronze or $pegadasFundas or $recibos)>><<fala "tome" "Pouca coisa. Três depoimentos e quase nada de concreto.">><</if>>
 <<fala "tome" "Hora de dizer um nome.">>
 <div class="opcoes">[[Acusar|Acusacao]]</div>
 

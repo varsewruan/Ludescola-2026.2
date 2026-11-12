@@ -38,6 +38,7 @@ O `.twee` é a fonte do jogo. O Twine serve para ver o mapa das passagens: impor
 - A sala e a entrada em 4 paredes, indo e voltando pelas portas; moradores que só são descritos depois de falarem.
 - A cozinha: Iracema à mesa e o bilhete da irmã, que abre outra pergunta na conversa com ela.
 - O jardim: abrir a porta dos fundos, a armadilha do canteiro ("uma pedra"), o peso de bronze, as pegadas e a janela do ateliê vista de fora.
+- O estúdio de Lívia (escada da entrada): o segredo no bolso do avental do ateliê e o cadeado de 3 rodas da gaveta.
 - A armadilha do guarda-chuva na entrada ("molhado, claro") e a capa que leva à chuva de Iracema.
 - A prancheta de Bento (8 linhas): anotar, folha cheia, apagar uma linha para anotar outra.
 - As anotações das conversas do Ato 2 (opcionais, como no ateliê).

@@ -111,6 +111,21 @@ O jardim também tem 4 lados. Tomé chega a ele abrindo a porta dos fundos da co
 
 Na acusação, o peso conta junto com a marca da mesa do ateliê. As pegadas contam junto com a lama nos sapatos de Celso, e a lama passa a valer também com as pegadas ou com o parapeito. O relatório ganhou duas pistas: a arma e as pegadas.
 
+- **continue** (estúdio de Lívia)
+
+Último cômodo do mapa: o estúdio, no andar de cima, subindo a escada da entrada. Lívia saiu da sala e fica na parede das telas enroladas. As paredes são:
+
+- **Cavalete:** uma tela pela metade, com tinta azul ainda mole.
+- **Escrivaninha:** a gaveta trancada com um cadeado de 3 rodas, o único quebra-cabeça de trava. Cada roda é um link que avança um número.
+- **Escada:** a porta por onde se desce para a entrada.
+- **Telas enroladas:** umas dez, de lona nova, cheirando a verniz.
+
+O segredo vem do ateliê: ao tocar o avental, Tomé acha um papel no bolso, e Bento lê "gaveta da L., quatro, um, sete". Guardar o segredo na prancheta custa uma linha.
+
+Com o cadeado aberto, a gaveta mostra recibos de cópias vendidas como originais, assinados "C. Marinho", e esboços a lápis. Os recibos contam como prova sozinhos, como o motivo, e o relatório ganhou a pista correspondente. Se Lívia já conversou com Tomé, ela comenta os papéis.
+
+A sala agora tem só Celso. Assim, cada morador tem o seu cômodo e o mapa aprovado está completo.
+
 ## Pendências para as últimas etapas
 
 - Organizar o mapa de passagens no Twine (setas sobrepostas).
