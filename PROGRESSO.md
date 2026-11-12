@@ -149,6 +149,10 @@ Fiz uma varredura passagem por passagem e corrigi o que estava fora de ordem:
 - **A reconstrução não entrega mais as pistas:** Bento relê a prancheta inteira, linha por linha e sem comentar, no lugar da lista que só trazia as pistas verdadeiras. Se a folha está vazia, ele diz que está em branco.
 - **Continuidade:** Iracema, que está sentada, ouve "Não precisa se levantar". Bento já chama o estúdio de "o estúdio da filha", e Lívia diz que "subiu para cá" depois da briga. A caverna só é citada se o quadro foi visto, e a cozinha ouve a respiração de Iracema.
 
+- **dá para ir direto à sala e encerrar a investigação sem jogar; crie um parâmetro que analise o progresso do player**
+
+Criei `setup.progresso()`, que conta os cômodos em que o jogador entrou (qualquer parede de cada um, de 6) e os moradores com quem falou (de 3). "Encerrar a investigação" só leva à reconstrução com os 6 cômodos e as 3 conversas. Antes disso, a opção leva a um aviso neutro de Bento ("Ainda tem cômodos que não vimos, detetive.", "Ainda tem gente na casa que não ouvimos"), que fala só do progresso, nunca de pistas. Nada novo aparece na tela. O progresso não mede pistas: dá para encerrar sem achar nenhuma e errar.
+
 ## Pendências para as últimas etapas
 
 - Organizar o mapa de passagens no Twine (setas sobrepostas).

@@ -666,6 +666,18 @@ function moverVista(svg, alvo) {
     if (t < 1) requestAnimationFrame(passo);
   })(t0);
 }
+/* ---------- PROGRESSO ----------
+   DICA: o que o jogador já percorreu. Encerrar a investigação exige os 6 cômodos (qualquer parede de cada um)
+   e as 3 conversas. Não mede pistas: dá para encerrar sem achar nenhuma (e errar). */
+setup.COMODOS = ['Atelie', 'Sala', 'Entrada', 'Cozinha', 'Jardim', 'Estudio'];
+setup.MORADORES = ['Iracema', 'Livia', 'Celso'];
+setup.progresso = function () {
+  var comodos = setup.COMODOS.filter(function (c) { return 'NLSO'.split('').some(function (w) { return State.hasPlayed(c + w); }); });
+  var moradores = setup.MORADORES.filter(function (m) { return State.hasPlayed(m); });
+  return { comodos: comodos.length, moradores: moradores.length,
+    ok: comodos.length === setup.COMODOS.length && moradores.length === setup.MORADORES.length };
+};
+
 /* nome do cômodo para a barra, a partir da parede (AtelieN → ATELIÊ) */
 setup.comodos = { Atelie: 'ATELIÊ', Sala: 'SALA', Entrada: 'ENTRADA', Cozinha: 'COZINHA', Jardim: 'JARDIM', Estudio: 'ESTÚDIO' };
 setup.nomeComodo = function (parede) { return setup.comodos[String(parede).replace(/[NLSO]$/, '')] || ''; };
@@ -2532,10 +2544,28 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 
 :: OpcoesSala
-/* DICA: escolhas comuns às quatro paredes da sala. Encerrar leva à reconstrução (Ato 3), sem volta. */
+/* DICA: escolhas comuns às quatro paredes da sala. Encerrar leva à reconstrução (Ato 3), sem volta,
+   só quando setup.progresso().ok; antes disso, Bento avisa o que falta (AindaNao). */
 [[Ouvir|OuvirSala]]
-<<if visited("Iracema") or visited("Livia") or visited("Celso")>>[[Encerrar a investigação|Reconstrucao]]<</if>>
+<<if setup.progresso().ok>>[[Encerrar a investigação|Reconstrucao]]<<else>>[[Encerrar a investigação|AindaNao]]<</if>>
 <<include "PainelPrancheta">>
+
+
+:: AindaNao
+/* DICA: Bento fala só do progresso (cômodos, pessoas), nunca de pistas. */
+<<set _p to setup.progresso()>>
+<<if _p.comodos lt setup.COMODOS.length and _p.moradores lt setup.MORADORES.length>>
+<<fala "bento" "Ainda tem cômodos que não vimos, detetive. E gente que não ouvimos.">>
+<<elseif _p.comodos lt setup.COMODOS.length>>
+<<fala "bento" "Ainda tem cômodos que não vimos, detetive.">>
+<<else>>
+<<fala "bento" "Ainda tem gente na casa que não ouvimos, detetive.">>
+<</if>>
+<<fala "tome" "Hum.">>
+<div class="opcoes">
+[[Voltar|$parede]]
+<<include "PainelPrancheta">>
+</div>
 
 
 :: OuvirSala

@@ -266,7 +266,13 @@ r = await ev(`(async () => { Engine.play('Janela'); Engine.play('JanelaDescrita'
 conf('armadilha respondida não se repete ao voltar', !/Certo\. Fechada/.test(r) && /Tocar/.test(r), r);
 r = await ev(`(async () => { Object.assign(State.variables, { desenhos: ['parede'] }); Engine.play('Celso'); Engine.play('SalaN'); await new Promise(r => setTimeout(r, 300));
   return [...document.querySelectorAll('#passages .opcoes a')].map(a => a.textContent).join(' / '); })()`);
-conf('encerrar aparece depois de uma conversa só', /Encerrar a investigação/.test(r), r);
+conf('encerrar com uma conversa só: ainda não libera', /Encerrar a investigação/.test(r), r);
+r = await ir('SalaN', {}); conf('progresso incompleto: encerrar leva ao aviso de Bento', r.links.includes('AindaNao') && !r.links.includes('Reconstrucao'), r);
+r = await ver('AindaNao', {}); conf('aviso fala de cômodos e de gente, sem pistas', /cômodos que não vimos/.test(r.falas) && /gente/.test(r.falas), r);
+r = await ev(`(async () => { for (const p of ['SalaN', 'EntradaN', 'CozinhaN', 'JardimN', 'EstudioN', 'Iracema', 'Livia', 'Celso', 'SalaN']) Engine.play(p);
+  await new Promise(r => setTimeout(r, 300));
+  return JSON.stringify([SugarCube.setup.progresso(), [...document.querySelectorAll('#passages a[data-passage]')].map(a => a.dataset.passage).includes('Reconstrucao')]); })()`);
+conf('6 cômodos e 3 moradores: encerrar libera', r === '[{"comodos":6,"moradores":3,"ok":true},true]', r);
 
 console.log(falhas ? falhas + ' falha(s)' : 'tudo certo');
 chrome.kill();
