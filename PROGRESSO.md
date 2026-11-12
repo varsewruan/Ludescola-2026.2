@@ -139,6 +139,16 @@ O relatório passou a cobrir o jogo inteiro:
 
 **Bug corrigido:** no SugarCube, `visited("A", "B")` devolve a menor contagem, e não "visitou algum dos dois". Por isso as quatro armadilhas reapareciam a cada volta ao objeto, e "Encerrar a investigação" só surgia depois de falar com os três moradores. Agora as quatro armadilhas e o "Encerrar" usam `visited("A") or visited("B")`, e o relatório soma as visitas. Há testes para os dois casos.
 
+- **"conto pra eles a hora do relógio?" aparece sem o player saber a hora; procure mais erros de sequência** / **faz os 12 passos + erros menores**
+
+Fiz uma varredura passagem por passagem e corrigi o que estava fora de ordem:
+
+- **A hora do relógio:** a pergunta "Conto a hora?" e a reconstrução dependem de o jogador ter ouvido a hora (aberto o relógio), e não só de ver o relógio desenhado. O deslize de Celso passou a ser calculado na reconstrução, em qualquer ordem: Celso disse a hora, Bento não a contou e o jogador viu o relógio.
+- **A acusação e o final Engano:** quem não foi conhecido aparece pelo papel ("A filha", "A governanta", "O marchand"). As justificativas ("Ela mentiu…", "A tinta, a briga…"), a irmã de Iracema e o nome de Celso só aparecem se o jogador já sabe deles.
+- **Tomé não julga nem deduz:** saíram "Mentiu por medo do emprego, não por culpa", "Fácil demais", "Então o Celso tinha muito a perder" e "Terra, só no jardim dos fundos".
+- **A reconstrução não entrega mais as pistas:** Bento relê a prancheta inteira, linha por linha e sem comentar, no lugar da lista que só trazia as pistas verdadeiras. Se a folha está vazia, ele diz que está em branco.
+- **Continuidade:** Iracema, que está sentada, ouve "Não precisa se levantar". Bento já chama o estúdio de "o estúdio da filha", e Lívia diz que "subiu para cá" depois da briga. A caverna só é citada se o quadro foi visto, e a cozinha ouve a respiração de Iracema.
+
 ## Pendências para as últimas etapas
 
 - Organizar o mapa de passagens no Twine (setas sobrepostas).

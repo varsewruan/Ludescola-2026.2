@@ -149,11 +149,15 @@ const semRelogio = { desenhos: ['parede', 'quadro'], prancheta: [], parede: 'Ate
 const comRelogio = { ...semRelogio, desenhos: ['parede', 'relogio'] };
 r = await ver('OuvirAtelie', semRelogio); conf('ouvir sem conhecer o relógio: sem tique-taque', !/tique/.test(r.falas + r.links) && !r.erros, r);
 r = await ver('OuvirAtelie', comRelogio); conf('ouvir conhecendo o relógio: nenhum tique-taque', /tique/.test(r.falas), r);
-r = await ver('FimAto1', semRelogio); conf('saída sem conhecer o relógio: não pergunta da hora', !/hora/.test(r.falas) && r.links === 'Ir até a sala', r);
-r = await ver('FimAto1', comRelogio); conf('saída conhecendo o relógio: pergunta da hora', /hora do relógio/.test(r.falas), r);
-// a primeira visita decide o deslize; as seguintes só repetem a hora
-r = await ver('CelsoHora', comRelogio); conf('Celso diz a hora com relógio conhecido: deslize, sem Tomé apontar', r.deslize === true && !/Ninguém disse/.test(r.falas), r);
-r = await ver('CelsoHora', semRelogio); conf('revisita a Celso não cria deslize', r.deslize === false && !r.erros, r);
+// o relógio já foi visitado pelo laço acima: a pergunta da hora aparece (o caso sem relógio é testado depois do reinício)
+r = await ver('FimAto1', comRelogio); conf('saída conhecendo a hora: pergunta da hora', /hora do relógio/.test(r.falas), r);
+r = await ver('CelsoHora', comRelogio); conf('Celso diz a hora: Tomé não aponta nada', !/Ninguém disse/.test(r.falas) && !r.erros, r);
+r = await ver('Reconstrucao', { ...comRelogio, revelouHora: false, deslize: false }); conf('reconstrução fecha o deslize (hora não contada, relógio visto)', r.deslize === true, r);
+r = await ver('Reconstrucao', { ...comRelogio, revelouHora: true, deslize: false }); conf('hora contada por Bento: sem deslize', r.deslize === false, r);
+r = await ver('Reconstrucao', { ...comRelogio, prancheta: ['quadro', 'peso', 'banco'], pesoBronze: true, recibos: true, carroCelso: true });
+conf('reconstrução relê a prancheta toda, sem listar só as pistas', /Quadro: caverna com sombras\. \/ Peso de bronze.*\. \/ Banco de pedra/.test(r.falas) && !/recibos|carro do Celso/.test(r.falas), r);
+r = await ver('CelsoPerto', comRelogio); conf('Tomé não deduz o jardim diante de Celso', !/jardim/.test(r.falas), r);
+r = await ver('IracemaIrma', { ...comRelogio, carroCelso: false }); conf('Tomé não inocenta Iracema', !/não por culpa/.test(r.falas), r);
 r = await ver('Reconstrucao', { ...semRelogio, relogioForjado: false, janelaAberta: false, interpretacoes: 0 });
 conf('reconstrução não cita relógio nem janela desconhecidos', !/relógio|janela/i.test(r.falas) && !r.erros, r);
 
@@ -242,6 +246,13 @@ const rel = async (antes, vars) => (await cmd('Runtime.evaluate', { returnByValu
   const p = document.querySelector('#passages');
   return { texto: p.querySelector('.relatorio').textContent, erros: p.querySelectorAll('.error-view, .error').length };
 })()` })).result.result.value;
+r = await ver('AtelieO', { desenhos: [], prancheta: [] }); r = await ver('FimAto1', { desenhos: ['parede', 'relogio'], prancheta: [] });
+conf('relógio visto mas hora não ouvida: não pergunta da hora', !/hora/.test(r.falas) && r.links === 'Ir até a sala', r);
+r = await ver('Acusacao', { carroCelso: false });
+conf('acusação sem ter conhecido ninguém: só papéis', r.links === 'A filha. / A governanta. / O marchand. / Não vou acusar ninguém esta noite.', r);
+r = await ver('FinalEngano', { acusado: 'Iracema', carroCelso: false, motivo: false });
+conf('engano sem conhecer Iracema nem a irmã', /A governanta é presa/.test(r.falas) && !/irmã|Celso/.test(r.falas), r);
+r = await ver('Reconstrucao', { prancheta: [], interpretacoes: 0 }); conf('reconstrução: quadro não visto, sem caverna; folha em branco', !/caverna/.test(r.falas) && /em branco/.test(r.falas), r);
 r = await rel([], { final: 'duvida', prancheta: ['quadro', 'corpo_frio'] });
 conf('relatório sem armadilhas nem conversas: não fala delas', !/Ver e concluir|silhuetas|Iracema\./.test(r.texto) && /Linhas usadas: 2 de 8\. Vindas dos sentidos de Tomé: 1\./.test(r.texto) && !r.erros, r);
 r = await rel(['JanelaAceita', 'RelogioDescrito', 'Iracema'], { final: 'sorte', acusado: 'Celso', citadas: ['carro', 'avental'], provas: 1, janelaAberta: true, carroCelso: true, prancheta: ['carro', 'avental'] });

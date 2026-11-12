@@ -1671,7 +1671,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 :: OuvirCozinha
 <<fala "narr" "Tomé fica parado e escuta.">>
-<<fala "tome" "Tique-taque. A chuva lá fora.">>
+<<fala "tome" "Tique-taque. Alguém respirando, perto da mesa. A chuva lá fora.">>
 <div class="opcoes">
 <<anotar "cozinha_tique">>
 [[Voltar|$parede]]
@@ -2188,7 +2188,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<run setup.verParede(passage())>>
 <<if visited() is 1>>
 <<set $cena to []>>
-<<fala "bento" "Lá em cima tem um quarto só, detetive. Cheira a tinta. Parece o estúdio de alguém.">>
+<<fala "bento" "O estúdio da filha, detetive. Um quarto só, lá em cima. Cheira a tinta.">>
 <<desenha "parede" "firme">>
 <<fala "bento" "Nesta parede, um cavalete com uma tela pela metade.">>
 <<desenha "telaEstudio">>
@@ -2441,7 +2441,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 /* DICA: link com "setter": depois do link de colchetes duplos, um terceiro par de colchetes com
    $variavel to valor muda a variável ao clicar. Veja os dois links abaixo. */
 <<fala "bento" "O marchand espera na sala, detetive. A governanta está na cozinha, e a filha subiu para o estúdio dela.">>
-<<if $desenhos.includes("relogio")>>
+<<if visited("Relogio")>>
 <<fala "bento" "Conto pra eles a hora do relógio?">>
 <div class="opcoes">
 [[Conte.|SalaN][$revelouHora to true]]
@@ -2977,7 +2977,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "bento" "É uma senhora baixinha, detetive. Curvada, de bengala.">>
 <<apaga "iracemaVoz">>
 <<desenha "iracema">>
-<<fala "tome" "Desculpe, dona Iracema. Sente-se, por favor.">>
+<<fala "tome" "Desculpe, dona Iracema. Não precisa se levantar.">>
 <<else>>
 <<fala "iracema" "Mais alguma coisa, doutor?">>
 <</if>>
@@ -3032,7 +3032,6 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "iracema" "...">>
 <<fala "iracema" "Saí às oito, doutor. Minha irmã está doente. Voltei às quinze para as dez. Se o patrão soubesse, me mandava embora.">>
 <<fala "iracema" "Lá pelas oito e meia, eu já no ponto do ônibus, vi um carro parado na rua dos fundos. O carro do seu Celso.">>
-<<fala "pensa" "Mentiu por medo do emprego, não por culpa.">>
 
 
 :: Livia
@@ -3041,7 +3040,7 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<set $foco to "livia">>
 <<if visited() is 1>>
 <<desenha "liviaVoz">>
-<<fala "livia" "Briguei com ele, sim. Às sete e meia. Depois fui embora.">>
+<<fala "livia" "Briguei com ele, sim. Às sete e meia. Depois subi para cá.">>
 <<fala "livia" "A tinta azul nas mãos dele... é minha.">>
 <<fala "pensa" "Voz fina, tremendo. Uma menina.">>
 <<fala "bento" "É uma mulher adulta, detetive. Está chorando.">>
@@ -3067,7 +3066,6 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "livia" "Eu pintava cópias. Dos quadros do meu pai, de outros pintores. O Celso vendia como originais.">>
 <<fala "livia" "Meu pai descobriu. Pintou aquela caverna em dois dias e me disse: tudo o que vendemos são sombras.">>
 <<fala "livia" "Amanhã ele ia contar tudo. Denunciar o Celso. E me denunciar junto.">>
-<<fala "tome" "Então o Celso tinha muito a perder amanhã.">>
 <</if>>
 <div class="opcoes">
 <<anotar "motivo">>
@@ -3079,12 +3077,12 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 :: LiviaPressao
 <<fala "livia" "Pense o que quiser.">>
 <<fala "narr" "Lívia cruza os braços e não diz mais nada.">>
-<<fala "pensa" "A tinta, a briga... Tudo aponta para ela. Fácil demais.">>
 <div class="opcoes">[[Voltar|$parede]]</div>
 
 
 :: Celso
-/* DICA: o deslize depende de $revelouHora (escolhido no fim do Ato 1).
+/* DICA: o deslize ($deslize) é calculado na reconstrução: Celso disse a hora, Bento não a contou ($revelouHora)
+   e o jogador viu o relógio, em qualquer ordem.
    Os sentidos são livres: "Aproximar-se" sempre pode. */
 <<set $foco to "celso">>
 <<if visited() is 1>>
@@ -3112,7 +3110,6 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<if visited() gt 1>>
 <<fala "celso" "Já disse, detetive. Nove e dez.">>
 <<elseif not $revelouHora>>
-<<if $desenhos.includes("relogio")>><<set $deslize to true>><</if>>
 <<fala "celso" "Ora, às nove e dez, não? Quando eu estava na galeria.">>
 <<fala "tome" "Hum.">>
 <<else>>
@@ -3132,10 +3129,10 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<fala "celso" "Mais alguma coisa, detetive?">>
 <<else>>
 <<fala "narr" "Tomé dá dois passos à frente. O chão range sob os pés de Celso.">>
-<<fala "tome" "Seus sapatos fazem barulho de água, senhor Marinho. E o senhor cheira a terra de jardim.">>
+<<fala "tome" "Seus sapatos fazem barulho de água, senhor Marinho. E o senhor cheira a terra molhada.">>
 <<desenha "sapatos" "firme">>
 <<fala "celso" "Chove lá fora, detetive.">>
-<<fala "tome" "Na rua da frente há calçada. Terra, só no jardim dos fundos.">>
+<<fala "tome" "Hum.">>
 <</if>>
 <div class="opcoes">
 <<anotar "lama">>
@@ -3146,46 +3143,41 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 
 :: Reconstrucao
 /* DICA: a parede do corpo, com tudo o que o jogador já conheceu nela, volta à cena. _piscar marca os rabiscos que vieram de
-   interpretações aceitas (tranca e rachaduras): eles piscam. Não há link de volta ao Ato 1. */
+   interpretações aceitas (tranca e rachaduras): eles piscam. Bento relê a prancheta inteira, linha por linha, sem comentar:
+   Tomé não aponta o que importa. Aqui também se fecha o deslize de Celso (ver Celso). Não há link de volta ao Ato 1. */
+<<set $deslize to visited("CelsoHora") gt 0 and not $revelouHora and visited("Relogio") gt 0>>
 <<set $cena to setup.paredes.AtelieO.filter(e => $desenhos.includes(e))>>
 <<set _piscar to ["tranca", "rachadura"]>>
 <<fala "narr" "Tomé fecha os olhos. O ateliê volta, rabisco por rabisco.">>
+<<if visited("Quadro")>>
 <<fala "pensa" "Sombras na parede da caverna. Tudo o que me contaram.">>
+<<else>>
+<<fala "pensa" "Sombras. Tudo o que me contaram.">>
+<</if>>
 <<fala "pensa" "O que disso eu conferi de fato?">>
-<<if $relogioForjado>>
-<<fala "pensa" "O relógio: vidro inteiro, coroa puxada. Isso eu toquei.">>
-<<elseif $desenhos.includes("relogio")>>
-<<fala "pensa" "O relógio parou às nove e dez. Foi o que me disseram.">>
-<</if>>
-<<if $janelaAberta>>
-<<fala "pensa" "A janela aberta para o jardim. Isso eu senti.">>
-<<elseif $desenhos.includes("janela")>>
-<<fala "pensa" "A janela... só sei o que o Bento me contou.">>
-<</if>>
 <<if $interpretacoes gte 1>>
 <<fala "narr" "Alguns rabiscos piscam.">>
 <<fala "pensa" "Isso eu nunca conferi. Aceitei porque o Bento disse.">>
 <</if>>
-<<fala "bento" "E as testemunhas, detetive?">>
-<<if $carroCelso>><<fala "tome" "Dona Iracema viu o carro do Celso nos fundos, às oito e meia.">><</if>>
-<<if $motivo>><<fala "tome" "Lívia contou das falsificações. O pai ia denunciar o Celso amanhã.">><</if>>
-<<if $deslize>><<fala "tome" "E o Celso sabia a hora do relógio sem que ninguém contasse.">><</if>>
-<<if $lamaCelso>><<fala "tome" "Os sapatos dele cheiravam a terra de jardim.">><</if>>
-<<if $guardaSeco and visited("Celso")>><<fala "tome" "E o guarda-chuva com as iniciais dele estava seco.">><</if>>
-<<if $pesoBronze>><<fala "tome" "No canteiro do jardim, um peso de bronze. Do tamanho de uma mão aberta.">><</if>>
-<<if $pegadasFundas>><<fala "tome" "No jardim, pegadas fundas. Pé grande, sapato social.">><</if>>
-<<if $recibos>><<fala "tome" "Na gaveta do estúdio, recibos de cópias vendidas como originais. Assinados: C. Marinho.">><</if>>
-<<if not ($carroCelso or $motivo or $deslize or $lamaCelso or $guardaSeco or $pesoBronze or $pegadasFundas or $recibos)>><<fala "tome" "Pouca coisa. Três depoimentos e quase nada de concreto.">><</if>>
+<<if $prancheta.length>>
+<<fala "tome" "Leia a prancheta, Bento.">>
+<<for _id range $prancheta>>
+<<fala "bento" `setup.notas[_id].texto + "."`>>
+<</for>>
+<<else>>
+<<fala "bento" "A prancheta está em branco, detetive.">>
+<</if>>
 <<fala "tome" "Hora de dizer um nome.">>
 <div class="opcoes">[[Acusar|Acusacao]]</div>
 
 
 :: Acusacao
+/* DICA: cada pessoa aparece pelo nome (e com a razão) só se o jogador já a conheceu; senão, pelo papel. */
 <<fala "bento" "Estão todos aqui, detetive. Quem foi?">>
 <div class="opcoes">
-[[Lívia. A tinta, a briga, tudo aponta para ela.|FinalEngano][$acusado to "Lívia"]]
-[[Dona Iracema. Ela mentiu sobre onde estava.|FinalEngano][$acusado to "Iracema"]]
-[[Celso Marinho.|Justificativa][$acusado to "Celso"]]
+<<if visited("Livia")>>[[Lívia. A tinta, a briga, tudo aponta para ela.|FinalEngano][$acusado to "Lívia"]]<<else>>[[A filha.|FinalEngano][$acusado to "Lívia"]]<</if>>
+<<if $carroCelso>>[[Dona Iracema. Ela mentiu sobre onde estava.|FinalEngano][$acusado to "Iracema"]]<<elseif visited("Iracema")>>[[Dona Iracema.|FinalEngano][$acusado to "Iracema"]]<<else>>[[A governanta.|FinalEngano][$acusado to "Iracema"]]<</if>>
+<<if visited("Celso")>>[[Celso Marinho.|Justificativa][$acusado to "Celso"]]<<else>>[[O marchand.|Justificativa][$acusado to "Celso"]]<</if>>
 [[Não vou acusar ninguém esta noite.|FinalDuvida]]
 </div>
 
@@ -3247,14 +3239,19 @@ body[data-tags~="inicio"] .titulo { margin-top: 0; }
 <<set $final to "engano">>
 <<set $firme to []>>
 <<if $acusado is "Iracema">>
-<<fala "tome" "Ela mentiu, então matou. Pareceu lógico.">>
-<<fala "narr" "Dona Iracema é presa. Não para de repetir o nome da irmã.">>
+<<if $carroCelso>><<fala "tome" "Ela mentiu, então matou. Pareceu lógico.">><<else>><<fala "tome" "Pareceu o mais provável.">><</if>>
+<<if visited("Iracema")>><<fala "narr" "Dona Iracema é presa.">><<else>><<fala "narr" "A governanta é presa.">><</if>>
+<<if $carroCelso or visited("Bilhete")>><<fala "narr" "Não para de repetir o nome da irmã.">><</if>>
 <<else>>
-<<fala "tome" "A tinta era dela. A briga era dela. Pareceu evidente.">>
-<<fala "narr" "Lívia é presa. Não diz mais uma palavra.">>
+<<if visited("Livia")>><<fala "tome" "A tinta era dela. A briga era dela. Pareceu evidente.">><<else>><<fala "tome" "Pareceu o mais provável.">><</if>>
+<<if visited("Livia")>><<fala "narr" "Lívia é presa. Não diz mais uma palavra.">><<else>><<fala "narr" "A filha de Brandão é presa. Não diz uma palavra.">><</if>>
 <</if>>
 <<fala "narr" "Semanas depois.">>
+<<if visited("Celso") or $carroCelso or $motivo>>
 <<fala "bento" "Detetive... saiu no jornal. O Celso foi pego vendendo outro falso Brandão.">>
+<<else>>
+<<fala "bento" "Detetive... saiu no jornal. O marchand foi pego vendendo outro falso Brandão.">>
+<</if>>
 <<fala "narr" "A cena na mente de Tomé se desfaz em rabiscos soltos.">>
 <<fala "pensa" "Montei a sala que me descreveram. Não a sala que existia.">>
 <div class="opcoes">[[Ver o relatório|Relatorio]]</div>
