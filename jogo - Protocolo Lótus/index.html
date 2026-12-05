@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PROTOCOLO LÓTUS // Jogo Narrativo Cyberpunk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-cyberpunk">
+  <div class="scanline-overlay" aria-hidden="true"></div>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- CABEÇALHO DO JOGO -->
+  <header class="hud-header">
+    <div class="hud-branding">
+      <div class="hud-logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="12 2 2 8.5 2 15.5 12 22 22 15.5 22 8.5 12 2"></polygon>
+          <line x1="12" y1="22" x2="12" y2="15.5"></line>
+          <polyline points="22 8.5 12 15.5 2 8.5"></polyline>
+          <polyline points="2 15.5 12 8.5 22 15.5"></polyline>
+        </svg>
+      </div>
+      <div class="hud-titles">
+        <span class="hud-sys-tag">SISTEMA NEURAL // UCE</span>
+        <h1 class="hud-title">PROTOCOLO LÓTUS</h1>
+      </div>
+    </div>
+
+    <div class="hud-status-bar">
+      <div class="status-indicator">
+        <span class="status-dot"></span>
+        <span class="status-text" id="hudConnectionStatus">CONECTADO</span>
+      </div>
+      <div class="hud-controls">
+        <button id="audioToggleBtn" class="hud-btn muted" title="Ligar ou desligar som">
+          <span class="btn-icon">🔇</span>
+          <span class="btn-label">SOM: OFF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ÁREA PRINCIPAL DO JOGO -->
+  <main class="terminal-container" id="app">
+    
+    <!-- 1. TELA INICIAL (INTRODUÇÃO DIRETA E ACESSÍVEL) -->
+    <section id="introScreen" class="game-screen active">
+      <div class="screen-card intro-card">
+        <div class="terminal-tag-bar">
+          <span class="term-badge cyan">FICÇÃO INTERATIVA</span>
+          <span class="term-code">5 DECISÕES ÉTICAS</span>
+        </div>
+
+        <div class="glitch-title-wrapper">
+          <h2 class="hero-title">PROTOCOLO LÓTUS</h2>
+          <p class="hero-subtitle">ATÉ ONDE VOCÊ IRIA PARA SALVAR QUEM AMA?</p>
+        </div>
+
+        <div class="intro-box">
+          <p class="intro-lead">
+            Você é <strong>Leo</strong>, estudante de programação neural. Você criou um código chamado <strong>Protocolo Lótus</strong>, capaz de bloquear a dor no cérebro. Mas há um custo terrível: se destravado, o código destrói todas as emoções e a empatia de quem o usa.
+          </p>
+
+          <div class="intro-rules-card">
+            <div class="rule-row">
+              <span class="rule-icon">🎮</span>
+              <span>Você enfrentará <strong>5 situações difíceis</strong> em sequência.</span>
+            </div>
+            <div class="rule-row">
+              <span class="rule-icon">⚖️</span>
+              <span>Cada escolha afeta sua pontuação em <strong>Humanidade</strong>, <strong>Sobrevivência</strong>, <strong>Lealdade</strong> e <strong>Responsabilidade</strong>.</span>
+            </div>
+            <div class="rule-row">
+              <span class="rule-icon">🧬</span>
+              <span>Ao final, o sistema revelará qual é a sua <strong>Personalidade Ética</strong>.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="intro-actions">
+          <button id="startBtn" class="cyber-btn primary-btn large-btn">
+            <span class="btn-glow"></span>
+            <span class="btn-content">INICIAR O JOGO ▶</span>
+          </button>
+        </div>
+
+        <div class="quick-tips">
+          <span>💡 <em>Dica:</em> Você também pode usar as teclas <strong>1</strong>, <strong>2</strong> e <strong>3</strong> (ou <strong>A</strong>, <strong>B</strong>, <strong>C</strong>) do teclado para escolher.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TELA DE CENÁRIO (NARRATIVA E ESCOLHAS) -->
+    <section id="scenarioScreen" class="game-screen hidden">
+      <div class="screen-card scenario-card">
+        <!-- Barra de Progresso Superior -->
+        <div class="scenario-meta">
+          <div class="meta-step">
+            <span class="step-label">FASE</span>
+            <span class="step-badge" id="scenarioStep">1 de 5</span>
+          </div>
+          <div class="scenario-progress-track">
+            <div class="progress-bar-fill" id="scenarioProgressFill"></div>
+          </div>
+          <div class="meta-location" id="scenarioLocation">INSTITUTO CENTRAL</div>
+        </div>
+
+        <div class="scenario-header">
+          <h2 class="scenario-title" id="scenarioTitle">O Pedido Desesperado</h2>
+        </div>
+
+        <!-- Bloco de História -->
+        <div class="narrative-box">
+          <div class="narrative-content" id="narrativeText">
+            <!-- Conteúdo inserido dinamicamente -->
+          </div>
+        </div>
+
+        <!-- Opções de Escolha -->
+        <div class="choices-section">
+          <div class="choices-prompt">QUAL É A SUA DECISÃO?</div>
+          <div class="choices-grid" id="choicesContainer">
+            <!-- Botões das 3 opções -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TELA DE RESOLUÇÃO (CONSEQUÊNCIA + DILEMA) -->
+    <section id="resolutionScreen" class="game-screen hidden">
+      <div class="screen-card resolution-card">
+        <div class="terminal-tag-bar">
+          <span class="term-badge purple">DECISÃO REGISTRADA</span>
+          <span class="term-code" id="resCycleTag">RESULTADO DA FASE 1</span>
+        </div>
+
+        <!-- Consequência Imediata -->
+        <div class="consequence-block">
+          <div class="block-label">
+            <span class="icon">💥</span>
+            <span>O QUE ACONTECEU AGORA</span>
+          </div>
+          <p class="consequence-text" id="consequenceText">
+            <!-- Texto da consequência -->
+          </p>
+        </div>
+
+        <!-- Dilema Moral Refletido -->
+        <div class="dilemma-block">
+          <div class="block-label">
+            <span class="icon">🤔</span>
+            <span>O DILEMA DA SUA ESCOLHA</span>
+          </div>
+          <blockquote class="dilemma-quote" id="dilemmaText">
+            <!-- Texto do dilema -->
+          </blockquote>
+        </div>
+
+        <div class="resolution-actions">
+          <button id="nextScenarioBtn" class="cyber-btn primary-btn">
+            <span class="btn-glow"></span>
+            <span class="btn-content" id="nextBtnText">CONTINUAR PARA A PRÓXIMA FASE ▶</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TELA FINAL: RESULTADO DA PERSONALIDADE -->
+    <section id="resultScreen" class="game-screen hidden">
+      <div class="screen-card result-card">
+        <div class="terminal-tag-bar">
+          <span class="term-badge gold">SIMULAÇÃO CONCLUÍDA</span>
+          <span class="term-code">DIAGNÓSTICO FINAL</span>
+        </div>
+
+        <div class="personality-hero">
+          <div class="personality-icon-badge" id="personalityIcon">🏆</div>
+          <div class="personality-classification">SUA PERSONALIDADE ÉTICA É:</div>
+          <h2 class="personality-title" id="personalityTitle">O Guardião Ético</h2>
+        </div>
+
+        <div class="personality-message-box">
+          <p class="personality-description" id="personalityDesc">
+            <!-- Mensagem descritiva da personalidade -->
+          </p>
+        </div>
+
+        <!-- BÚSSOLA ÉTICA (PONTUAÇÃO DAS 4 VARIÁVEIS) -->
+        <div class="values-breakdown">
+          <div class="section-subheading">
+            <span>SUA PONTUAÇÃO FINAL</span>
+            <small>Veja como suas escolhas afetaram cada um dos quatro pilares éticos:</small>
+          </div>
+
+          <div class="values-grid">
+            <div class="value-item">
+              <div class="val-header">
+                <span class="val-name">❤️ Humanidade & Empatia</span>
+                <span class="val-score" id="scoreHUM">0 pts</span>
+              </div>
+              <div class="val-bar-track">
+                <div class="val-bar-fill fill-cyan" id="barHUM"></div>
+              </div>
+              <div class="val-caption">Capacidade de sentir, se importar e respeitar o próximo.</div>
+            </div>
+
+            <div class="value-item">
+              <div class="val-header">
+                <span class="val-name">⚡ Sobrevivência & Eficácia</span>
+                <span class="val-score" id="scoreSOB">0 pts</span>
+              </div>
+              <div class="val-bar-track">
+                <div class="val-bar-fill fill-magenta" id="barSOB"></div>
+              </div>
+              <div class="val-caption">Vontade de vencer, ser prático e se proteger a todo custo.</div>
+            </div>
+
+            <div class="value-item">
+              <div class="val-header">
+                <span class="val-name">🤝 Lealdade</span>
+                <span class="val-score" id="scoreLEA">0 pts</span>
+              </div>
+              <div class="val-bar-track">
+                <div class="val-bar-fill fill-purple" id="barLEA"></div>
+              </div>
+              <div class="val-caption">Proteção incondicional ao seu amigo mais próximo.</div>
+            </div>
+
+            <div class="value-item">
+              <div class="val-header">
+                <span class="val-name">⚖️ Responsabilidade</span>
+                <span class="val-score" id="scoreRES">0 pts</span>
+              </div>
+              <div class="val-bar-track">
+                <div class="val-bar-fill fill-gold" id="barRES"></div>
+              </div>
+              <div class="val-caption">Respeito às regras éticas e cuidado com a sociedade.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HISTÓRICO DAS DECISÕES -->
+        <div class="history-section">
+          <button id="toggleHistoryBtn" class="hud-btn history-toggle-btn">
+            <span>📜 Ver o resumo das suas 5 escolhas</span>
+            <span class="toggle-icon">▼</span>
+          </button>
+          <div id="historyList" class="history-list collapsed">
+            <!-- Lista com as 5 decisões tomadas -->
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="restartBtn" class="cyber-btn primary-btn">
+            <span class="btn-glow"></span>
+            <span class="btn-content">🔄 JOGAR NOVAMENTE</span>
+          </button>
+          <button id="shareBtn" class="cyber-btn secondary-btn">
+            <span class="btn-content">📋 COPIAR MEU RESULTADO</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- RODAPÉ -->
+  <footer class="hud-footer">
+    <div>PROTOCOLO LÓTUS // UCE</div>
+    <div>DECISÕES ÉTICAS CYBERPUNK</div>
+  </footer>
+
+  <div id="toastNotification" class="toast-popup" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

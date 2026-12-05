@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "interactive-fiction": {
+      "commit": "929d6a598de2d9ca9ae30bf85051b78a31d0a81b",
+      "computedHash": "2874a89fe0d1bd5b4e0d23260550f2fdd1090de96e3e15d614b44c3e2421ef85",
+      "skillPath": "skills/interactive-fiction/SKILL.md",
+      "source": "danjdewhurst/story-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
