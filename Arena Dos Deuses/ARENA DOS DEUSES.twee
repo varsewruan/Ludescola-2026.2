@@ -1,0 +1,614 @@
+:: StoryTitle
+ARENA DOS DEUSES
+
+
+:: StoryData
+{
+  "ifid": "36A0903C-1705-4863-8F50-356786B941C1",
+  "format": "Harlowe",
+  "format-version": "3.3.9",
+  "start": "INICIO",
+  "zoom": 1
+}
+
+
+:: ARENA {"position":"1025,350","size":"100,100"}
+\:: Arena
+
+O sol atinge seu rosto.
+
+Você entra na arena.
+
+Ao redor, milhares de pessoas gritam seu nome.
+
+Então...
+
+BOOOOM!
+
+A primeira criatura surge da areia.
+
+Um enorme MINOTAURO.
+
+Seus chifres estão cobertos de sangue.
+
+Mas não está sozinho.
+
+Atrás dele, dezenas de criaturas menores começam a sair de túneis escondidos.
+
+Uma horda.
+
+Você aperta sua espada.
+
+O que fazer?
+
+[[Atacar o Minotauro->AtaqueMinotauro]]
+
+[[Atacar as criaturas menores->Horda]]
+
+[[Procurar uma posição defensiva->Defesa]]
+
+
+:: AtaqueMinotauro {"position":"900,475","size":"100,100"}
+\:: AtaqueMinotauro
+
+Você corre diretamente contra o monstro.
+
+O Minotauro abaixa a cabeça.
+
+Os dois avançam.
+
+No último instante, você salta para o lado.
+
+O chifre passa raspando pelo seu corpo.
+
+Você corta sua perna.
+
+O monstro cai.
+
+Mas ele se levanta novamente.
+
+Você está cansado.
+
+Sua espada está danificada.
+
+O Minotauro prepara seu último ataque.
+
+[[Atacar o coração->GolpeFinal]]
+
+[[Atacar os olhos->GolpeOlhos]]
+
+
+:: BatalhaFinal {"position":"762.5,1100","size":"100,100"}
+\:: BatalhaFinal
+
+O céu se abre.
+
+Raios atingem a arena.
+
+Uma figura desce das nuvens.
+
+Ares.
+
+O deus da guerra.
+
+Ele segura uma lança dourada.
+
+"Você derrotou minhas criaturas."
+
+Ares sorri.
+
+"Agora enfrente o criador delas."
+
+Você levanta sua espada.
+
+Não existe mais nenhuma saída.
+
+[[Lutar contra Ares->FinalHeroi]]
+
+[[Ajoelhar-se diante de Ares->FinalServo]]
+
+[[Atacar a arena e derrubar o templo->FinalSacrificio]]
+
+
+:: Ciclopes {"position":"575,850","size":"100,100"}
+\:: Ciclopes
+
+Você corre contra o maior dos Ciclopes.
+
+Ele levanta seu enorme machado.
+
+Você rola pela areia.
+
+O machado atinge o chão.
+
+Você sobe pela arma e alcança o braço da criatura.
+
+Um golpe.
+
+O Ciclope grita.
+
+Mas os outros dois estão vindo.
+
+Você não conseguirá derrotar os três sozinho.
+
+[[Continuar lutando->LutaCiclopes]]
+
+[[Correr para o sacerdote->Sacerdote]]
+
+
+:: Defesa {"position":"1150,475","size":"100,100"}
+\:: Defesa
+
+Você recua até uma das paredes da arena.
+
+As criaturas avançam.
+
+Agora elas precisam passar por um espaço estreito.
+
+Você sorri.
+
+Uma criatura pula.
+
+Você bloqueia.
+
+Outra tenta atacar por baixo.
+
+Você chuta sua cabeça.
+
+A estratégia funciona.
+
+Até que...
+
+CRAAASH!
+
+O Minotauro destrói parte da parede.
+
+Ele está furioso.
+
+[[Enfrentar o Minotauro->AtaqueMinotauro]]
+
+[[Procurar uma saída->Fuga]]
+
+
+:: DestruirCristal {"position":"762.5,975","size":"100,100"}
+\:: DestruirCristal
+
+Você reúne suas últimas forças.
+
+Corre.
+
+Salta.
+
+E enfia sua espada no cristal.
+
+CRACK.
+
+Uma luz vermelha explode pela arena.
+
+As criaturas param.
+
+As harpia caem do céu.
+
+Os Ciclopes desabam.
+
+O sacerdote olha para você, aterrorizado.
+
+"Você acaba de desafiar os próprios deuses."
+
+Você olha para o céu.
+
+"Então que eles venham."
+
+[[A batalha final->BatalhaFinal]]
+
+
+:: Desviar {"position":"1025,600","size":"100,100"}
+\:: Desviar
+
+Você percebe o Minotauro avançando em sua direção.
+
+No último instante, você se joga para o lado.
+
+O Minotauro passa por você e bate violentamente contra a parede da arena.
+
+Ele fica atordoado por alguns segundos.
+
+Você aproveita a oportunidade e corre até ele.
+
+Um golpe certeiro atravessa seu peito.
+
+O Minotauro cai.
+
+A multidão explode em gritos.
+
+Você sobreviveu à primeira horda.
+
+[[Continuar para a segunda arena->SegundaArena]]
+
+
+:: Esperar {"position":"825,850","size":"100,100"}
+\:: Esperar
+
+Você decide esperar.
+
+As criaturas começam a atacar umas às outras.
+
+As Harpias mergulham contra os Ciclopes, enquanto os gigantes tentam acertá-las com seus enormes machados.
+
+Você permanece escondido.
+
+Então percebe algo.
+
+O sacerdote está distraído.
+
+O cristal vermelho em suas mãos começa a brilhar cada vez mais.
+
+Talvez seja sua única chance.
+
+[[Correr até o sacerdote->Sacerdote]]
+
+[[Atacar os Ciclopes enquanto estão distraídos->Ciclopes]]
+
+
+:: FinalHeroi {"position":"637.5,1225","size":"100,100"}
+\:: FinalHeroi
+
+Ares avança.
+
+Você desvia da lança.
+
+Uma vez.
+
+Duas vezes.
+
+Na terceira, você consegue atingir seu braço.
+
+O deus olha para o próprio sangue.
+
+Ele começa a rir.
+
+"Interessante."
+
+Ares desaparece.
+
+As correntes que prendiam todos os gladiadores se quebram.
+
+As portas da arena se abrem.
+
+Você finalmente está livre.
+
+Mas agora os deuses sabem seu nome.
+
+## FIM — O GLADIADOR QUE DESAFIOU OS DEUSES
+
+
+:: FinalSacrificio {"position":"887.5,1225","size":"100,100"}
+\:: FinalSacrificio
+
+Você olha para o templo.
+
+Se Ares não pode ser derrotado...
+
+Talvez a arena possa.
+
+Você corre até uma das colunas.
+
+Golpeia.
+
+A pedra começa a rachar.
+
+Outra coluna cai.
+
+Depois outra.
+
+A arena inteira começa a desmoronar.
+
+Ares tenta escapar.
+
+Mas o templo desaba sobre ele.
+
+Tudo fica escuro.
+
+Quando os sobreviventes saem dos escombros, percebem que as portas estão abertas.
+
+Os gladiadores estão livres.
+
+Seu corpo nunca foi encontrado.
+
+Seu nome, porém, nunca foi esquecido.
+
+## FIM — A LENDA DA ARENA
+
+
+:: FinalServo {"position":"762.5,1225","size":"100,100"}
+\:: FinalServo
+
+Você se ajoelha.
+
+Ares observa em silêncio.
+
+"Você escolheu sobreviver."
+
+Ele toca sua testa.
+
+Uma marca aparece em sua pele.
+
+Você recebe uma armadura dourada.
+
+Mas as correntes continuam em seus pulsos.
+
+Você não é mais um gladiador.
+
+Agora é um guerreiro dos deuses.
+
+## FIM — O CAMPEÃO DE ARES
+
+
+:: Fuga {"position":"1150,600","size":"100,100"}
+\:: Fuga
+
+Você decide não enfrentar o Minotauro.
+
+Enquanto ele destrói a parede, você corre em direção a uma pequena passagem escondida na arena.
+
+Você consegue escapar do ataque.
+
+Porém, quando atravessa o túnel, percebe que ele leva diretamente para outra parte da arena.
+
+As portas se fecham atrás de você.
+
+Uma voz ecoa:
+
+"Você achou que poderia fugir?"
+
+As portas à sua frente começam a se abrir.
+
+[[Entrar na segunda arena->SegundaArena]]
+
+
+:: GolpeFinal {"position":"700,600","size":"100,100"}
+\:: GolpeFinal
+
+Você segura a espada com as duas mãos.
+
+Quando o Minotauro avança, você enfia a lâmina em seu peito.
+
+Silêncio.
+
+O monstro cai.
+
+Por alguns segundos, ninguém fala.
+
+Então a arena explode em aplausos.
+
+Você venceu.
+
+Mas uma voz ecoa pelo céu.
+
+"UMA VITÓRIA NÃO SIGNIFICA LIBERDADE."
+
+Você olha para cima.
+
+Um símbolo aparece entre as nuvens.
+
+A marca de Ares.
+
+[[Continuar->SegundaArena]]
+
+
+:: GolpeOlhos {"position":"837.5,600","size":"100,100"}
+\:: GolpeOlhos
+
+Você espera o momento certo.
+
+Quando o Minotauro avança, você joga areia em seus olhos.
+
+O monstro perde a visão.
+
+Você corre para trás dele.
+
+Um golpe.
+
+Depois outro.
+
+O Minotauro cai.
+
+Você venceu.
+
+Mas percebe que está ferido.
+
+A segunda arena será ainda pior.
+
+[[Continuar->SegundaArena]]
+
+
+:: Horda {"position":"1025,475","size":"100,100"}
+\:: Horda
+
+Você decide eliminar primeiro as criaturas menores.
+
+Elas avançam rapidamente.
+
+Você gira sua espada e derruba a primeira.
+
+Depois outra.
+
+E outra.
+
+A multidão começa a gritar.
+
+Mas você percebe algo tarde demais.
+
+O Minotauro desapareceu.
+
+Você olha para trás.
+
+Ele está correndo em sua direção.
+
+[[Tentar desviar->Desviar]]
+
+[[Enfrentar o Minotauro->AtaqueMinotauro]]
+
+
+:: INICIO {"position":"850,350","size":"100,100"}
+\:: Inicio
+
+O rugido de milhares de pessoas ecoa pelas paredes de pedra.
+
+Você abre os olhos.
+
+Correntes prendem seus pulsos. À sua frente existe apenas uma enorme porta de ferro.
+
+Do outro lado, algo grita.
+
+Um som profundo. Selvagem.
+
+Um soldado se aproxima.
+
+"Gladiador Aren. Você foi escolhido para participar dos Jogos dos Deuses."
+
+As correntes são retiradas.
+
+"Se sobreviver às três arenas, sua liberdade será concedida."
+
+A porta começa a subir.
+
+Você segura sua espada.
+
+[[Entrar na arena->ARENA]]
+
+
+:: LutaCiclopes {"position":"575,975","size":"100,100"}
+\:: LutaCiclopes
+
+Você não tem escolha.
+
+Corre contra os três Ciclopes.
+
+O primeiro tenta esmagá-lo com seu machado.
+
+Você desvia.
+
+O segundo tenta acertá-lo com o punho.
+
+Você rola pela areia.
+
+Você consegue atingir sua perna.
+
+O gigante cai.
+
+Mas o terceiro Ciclope levanta sua arma.
+
+Antes que ele consiga atacar...
+
+Uma Harpia mergulha sobre sua cabeça.
+
+O Ciclope perde o equilíbrio.
+
+Essa é sua oportunidade.
+
+Você corre em direção ao sacerdote.
+
+[[Enfrentar o sacerdote->Sacerdote]]
+
+
+:: MatarSacerdote {"position":"900,975","size":"100,100"}
+\:: MatarSacerdote
+
+Você ignora o cristal.
+
+Seu alvo é o sacerdote.
+
+Você avança contra ele.
+
+O sacerdote tenta lançar outra rajada de energia.
+
+Você se esquiva.
+
+Chega perto.
+
+E atravessa seu peito com a espada.
+
+O cristal cai no chão.
+
+Por alguns segundos, nada acontece.
+
+Então...
+
+CRACK!
+
+O cristal começa a rachar sozinho.
+
+Uma enorme explosão de energia toma conta da arena.
+
+Você é lançado contra uma parede.
+
+Quando abre os olhos...
+
+As criaturas desapareceram.
+
+Mas o céu está completamente vermelho.
+
+Algo muito maior está chegando.
+
+[[Descobrir o que está acontecendo->BatalhaFinal]]
+
+
+:: Sacerdote {"position":"700,850","size":"100,100"}
+\:: Sacerdote
+
+Você ignora as criaturas.
+
+Corre pelas escadas da arena.
+
+O sacerdote percebe.
+
+"Você não deveria estar aqui!"
+
+Ele ergue o cristal.
+
+Uma explosão de energia atinge seu peito.
+
+Você cai.
+
+Mas ainda está vivo.
+
+O cristal parece ser a fonte de poder.
+
+Você precisa destruí-lo.
+
+[[Atacar o cristal->DestruirCristal]]
+
+[[Atacar o sacerdote->MatarSacerdote]]
+
+
+:: SegundaArena {"position":"700,725","size":"100,100"}
+\:: SegundaArena
+
+As portas se abrem.
+
+Desta vez, não existe apenas uma criatura.
+
+O céu escurece.
+
+Harpias descem das nuvens.
+
+No chão, três Ciclopes entram na arena.
+
+E então você percebe algo pior.
+
+As criaturas estão sendo controladas.
+
+No alto da arena está um sacerdote.
+
+Ele segura um cristal vermelho.
+
+Você entende.
+
+Se destruir o cristal, talvez consiga parar as criaturas.
+
+[[Atacar os Ciclopes->Ciclopes]]
+
+[[Tentar alcançar o sacerdote->Sacerdote]]
+
+[[Esperar as criaturas atacarem umas às outras->Esperar]]
